@@ -1,8 +1,8 @@
 {
   "status": "published",
-  "plan_sha256": "8a69794e6fdbed2d69a692577327d66edbd074d26a5d7aa5833a1b1bcd54d386",
+  "plan_sha256": "26744946762f9a31cd964df8ac89cea56cdd6e51bdd0ed877eb687f7fc1d41d5",
   "playbook_sha256": "2b6e2c0b23569d8edec21ebfa2f4556f6caacca0026777b865796145377e7f02",
-  "catalog_digest": "275fb6899cbda5ebb4f30b8ea238c2df7ef65863557df19be428b343128d2479",
+  "catalog_digest": "ca66ade62e993aa63c187db8a8b0662982cad07b04b643594820036dc13ec9e9",
   "inputs": {
     ".agents/skills/blender-agent-core/SKILL.md": "2668920805d7e86f7dcccba670d997d11533cc859785a1b5cbd627671f51d667",
     ".claude/skills/blender-agent-core/SKILL.md": "2668920805d7e86f7dcccba670d997d11533cc859785a1b5cbd627671f51d667",
@@ -434,7 +434,7 @@
     "scripts/samples/native-iteration-build.py": "2c3ba670461300c5fa744c609b0bc6964598d71e208d29390512cf5c9093f57d",
     "scripts/samples/native-iteration-review.py": "cc2d2ffabd62ef185bc791f9ea4e54077d0f87dab3188b26ae468d4c6dbcf289",
     "scripts/samples/native_iteration_coupon.py": "9499c0638cbf877117eb968c475020ee743dbaeb582d8e101b07a3d3a44b1aab",
-    "scripts/sanitize-delivery-assets.py": "2e42a2f34b6d7f4838c7e344ad31d73787f29311c1782ff91efcd13384ed4970",
+    "scripts/sanitize-delivery-assets.py": "cb9536cc43653237912b569e24cc58dfb8529cb543ca23d701badf5c104bb4e2",
     "scripts/self_check.py": "66d578345476c5c74c705187288dc7c9beaef605815f70ef90a5cc5610793a14",
     "scripts/turntable-preview.py": "b6bea4e24732a9088a75d4ac0f14280b2bc8f0a01d4dfbcb1c3d3d631a65d243",
     "scripts/verify-3dprint-tolerances.py": "77d4cbe20431d8c51802bafec03454c2d9a8039df155d172c94c360ca311b69e",
