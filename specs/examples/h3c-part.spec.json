@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "units": "mm",
+  "project": "Bambu Lab H3C parametric functional enclosure (example spec)",
+  "printer_preset": "bambu-lab-h3c",
+  "brim_margin_mm": 5.0,
+  "parts": [
+    {
+      "id": "enclosure-base",
+      "object": "enclosure-base",
+      "target_dims_mm": [120.0, 80.0, 35.0],
+      "tol_mm": 0.2,
+      "material": "PETG (AMS 3H dried 65 C / 8H, Flow Ratio 0.95)",
+      "process": "Bambu Lab H3C FDM, 0.4 mm hardened steel nozzle, 0.20 mm layers, Gyroid infill, Cooling Mode",
+      "orientation_up": "+z",
+      "min_wall_mm": 1.6,
+      "max_overhang_deg": 45.0,
+      "max_overhang_area_pct": 10.0,
+      "expected_shells": 1,
+      "features": [
+        {
+          "id": "mount_m3_fl",
+          "type": "hole",
+          "axis": "z",
+          "center_mm": [50.0, 30.0, 0.0],
+          "diameter_mm": 3.4,
+          "tol_mm": 0.15,
+          "fastener": {
+            "standard": "ISO 4762",
+            "size": "M3",
+            "series": "medium"
+          }
+        },
+        {
+          "id": "insert_m3_post",
+          "type": "hole",
+          "axis": "z",
+          "center_mm": [0.0, 0.0, 28.0],
+          "diameter_mm": 4.0,
+          "depth_mm": 7.0,
+          "tol_mm": 0.15,
+          "fastener": {
+            "standard": "heatset",
+            "size": "M3"
+          }
+        }
+      ]
+    }
+  ],
+  "fasteners": [
+    {
+      "standard": "ISO 4762",
+      "size": "M3",
+      "length_mm": 10,
+      "grade": "12.9",
+      "qty": 4
+    }
+  ],
+  "physical_evidence": [
+    "Wash H3C Textured PEI plate with warm water and oil-free dish detergent (water-film test pass; no acetone)",
+    "Dry PETG in AMS 3H at 65 C for 8H; verify Flow Dynamics (PA) before Flow Rate (0.93-0.96)",
+    "Print physical M3 clearance + Ruthex heat-set fit coupon before full-size enclosure run"
+  ]
+}

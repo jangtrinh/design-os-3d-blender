@@ -10,13 +10,15 @@ from __future__ import annotations
 
 from . import meshprep
 from .report import check
+from .spec import (
+    A1_MINI_VOLUME_MM,
+    DEFAULT_VOLUME_MM,
+    H3C_VOLUME_MM,
+    PRINTER_PRESETS_MM,
+    resolve_print_volume_mm as _resolve_volume,
+)
 
-# X1C / P1S / A1 share this bed; the largest common Bambu bed (controller
-# ruling 2026-09-07: existing builds must not newly fail the gate).
-DEFAULT_VOLUME_MM = (256.0, 256.0, 256.0)
 DEFAULT_BRIM_MARGIN_MM = 5.0
-# A1 mini's smaller bed; informational compatibility check only.
-A1_MINI_VOLUME_MM = (180.0, 180.0, 180.0)
 
 
 def _resolve(part, spec, field, default):
@@ -40,7 +42,7 @@ def _fits_xy(footprint_xy, usable_xy):
 def checks(bm, part, spec, prefix=""):
     dims = meshprep.bbox_mm(bm)
     footprint_xy, height = dims[:2], dims[2]
-    volume, vol_source = _resolve(part, spec, "print_volume_mm", list(DEFAULT_VOLUME_MM))
+    volume, vol_source = _resolve_volume(part, spec)
     margin, _margin_source = _resolve(part, spec, "brim_margin_mm", DEFAULT_BRIM_MARGIN_MM)
     volume = [float(v) for v in volume]
     margin = float(margin)
@@ -72,4 +74,12 @@ def checks(bm, part, spec, prefix=""):
         "informational only, never fails the gate: does footprint + brim "
         "margin and height fit an A1 mini (%s mm) bed"
         % (list(A1_MINI_VOLUME_MM),)))
+    h3c_usable_xy = [H3C_VOLUME_MM[0] - 2.0 * margin, H3C_VOLUME_MM[1] - 2.0 * margin]
+    h3c_ok = _fits_xy(footprint_xy, h3c_usable_xy) and height < H3C_VOLUME_MM[2]
+    out.append(check(
+        prefix + "bed_fit_h3c_compatible", "info", h3c_ok,
+        {"bed_mm": list(H3C_VOLUME_MM), "brim_margin_mm": margin},
+        "informational only, never fails the gate: does footprint + brim "
+        "margin and height fit a Bambu Lab H3C (%s mm) bed"
+        % (list(H3C_VOLUME_MM),)))
     return out, measured

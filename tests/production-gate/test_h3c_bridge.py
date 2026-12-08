@@ -1,0 +1,81 @@
+"""Tests for Bambu Lab H3C printer_preset and the prepare-for-h3c bridge."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "scripts"))
+
+from production_gate import spec as spec_mod  # noqa: E402
+
+BLENDER = os.environ.get("BLENDER_BIN", "/Applications/Blender.app/Contents/MacOS/Blender")
+
+
+def test_h3c_example_spec_validates():
+    loaded = spec_mod.load(str(REPO / "specs" / "examples" / "h3c-part.spec.json"))
+    assert loaded["printer_preset"] == "bambu-lab-h3c"
+    vol, src = spec_mod.resolve_print_volume_mm(loaded["parts"][0], loaded)
+    assert vol == [330.0, 320.0, 325.0]
+    assert src == "spec_preset:bambu-lab-h3c"
+
+
+def test_resolve_volume_precedence():
+    assert spec_mod.resolve_print_volume_mm({}, {}) == ([256.0, 256.0, 256.0], "default")
+    assert spec_mod.resolve_print_volume_mm({}, {"printer_preset": "bambu-lab-h3c"}) == (
+        [330.0, 320.0, 325.0], "spec_preset:bambu-lab-h3c"
+    )
+    assert spec_mod.resolve_print_volume_mm(
+        {"printer_preset": "bambu-a1-mini"}, {"printer_preset": "bambu-lab-h3c"}
+    ) == ([180.0, 180.0, 180.0], "part_preset:bambu-a1-mini")
+    assert spec_mod.resolve_print_volume_mm(
+        {"print_volume_mm": [300.0, 300.0, 300.0], "printer_preset": "bambu-lab-h3c"}, {}
+    ) == ([300.0, 300.0, 300.0], "part")
+
+
+@pytest.mark.skipif(not Path(BLENDER).is_file(), reason="Blender binary not installed")
+def test_prepare_for_h3c_multipart_e2e(tmp_path):
+    # Create a real 2-part watertight .blend (simulating a 2-tool SwapTek assembly, 280x260x40 mm —
+    # larger than X1C 256x256 but fits H3C 330x320x325!)
+    blend_path = tmp_path / "h3c_twopart.blend"
+    mk = (
+        "import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); "
+        "bpy.context.scene.unit_settings.system='METRIC'; "
+        "bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0.02)); "
+        "a=bpy.context.active_object; a.name='base_plate'; a.scale=(0.28, 0.26, 0.04); "
+        "bpy.ops.object.transform_apply(scale=True); "
+        "bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0.05)); "
+        "b=bpy.context.active_object; b.name='accent_cap'; b.scale=(0.10, 0.08, 0.02); "
+        "bpy.ops.object.transform_apply(scale=True); "
+        f"bpy.ops.wm.save_as_mainfile(filepath={str(blend_path)!r})"
+    )
+    r0 = subprocess.run([BLENDER, "--factory-startup", "-b", "--python-exit-code", "1", "--python-expr", mk],
+                        capture_output=True, text=True)
+    assert r0.returncode == 0, r0.stderr
+
+    out_dir = tmp_path / "h3c_out"
+    res = subprocess.run(
+        [sys.executable, str(REPO / "scripts" / "prepare-for-h3c.py"),
+         "--input", str(blend_path), "--out-dir", str(out_dir),
+         "--profile", "display-smooth", "--ground-z0"],
+        capture_output=True, text=True,
+    )
+    assert res.returncode == 0, res.stdout + "\n" + res.stderr
+    sentinel = [ln for ln in res.stdout.splitlines() if ln.startswith("AGENT_OK ")]
+    assert sentinel, res.stdout
+    plan = json.loads((out_dir / "h3c_print_plan.json").read_text(encoding="utf-8"))
+    assert plan["summary"] == {
+        "part_count": 2,
+        "swaptek_9_tool_ok": True,
+        "all_manifold": True,
+        "all_fit_h3c_bed": True,
+        "bambu_3mf_valid": True,
+    }
+    assert (out_dir / "h3c_twopart_h3c.3mf").is_file()
+    assert (out_dir / "stls" / "base_plate.stl").is_file()
+    assert (out_dir / "stls" / "accent_cap.stl").is_file()

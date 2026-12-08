@@ -7,6 +7,7 @@ were built end to end in Blender 5.2 by an agent. This is the distillation of th
 
 The incident-level table for CK-001 lives in [the CK-001 retrospective](ck-001-session-retrospective.md);
 the MC-RB5320 retrospective lives in [the MC-RB5320 retrospective](mc-rb5320-session-retrospective.md);
+the multi-material Bambu Lab H3C and MakerWorld launch playbook lives in [the ZF8U-H3C MakerWorld case study](zf8u-h3c-makerworld-case-study.md);
 the publishing leg lives in [delivery review publication](delivery-review-publication.md). This
 file is the cross-build view: the shape of the pipeline, the failures that cost the most, and
 which lessons are now code rather than prose.

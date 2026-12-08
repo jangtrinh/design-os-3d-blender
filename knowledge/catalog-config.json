@@ -1104,10 +1104,10 @@
           ],
           "review": {
             "kind": "static-routing-review",
-            "by": "Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (KEEP; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: Controller re-read after the DC-01/CK-001 cross-build distillation, 2026-09-18: motion contract and pass-inventory rows added, qualification enforcement row corrected, two new procedures routed.",
+            "by": "Controller re-read 2026-12-02 (MC-RB5320 and ZF8U-H3C links/code-enforced table entries added to native-build-pipeline-lessons.md). Prior: Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (KEEP; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: Controller re-read after the DC-01/CK-001 cross-build distillation, 2026-09-18: motion contract and pass-inventory rows added, qualification enforcement row corrected, two new procedures routed.",
             "source_hashes": {
               "docs/ck-001-session-retrospective.md": "9b3a2cfedbb2fe84af493543b55d03282513a870d36d9e74f37585d3e4950c4e",
-              "docs/native-build-pipeline-lessons.md": "f3bce9c77b38489998cbf42f9ee068b382a8ad09f782182a5ad61f784c38accb",
+              "docs/native-build-pipeline-lessons.md": "408b1f885e74cf3c76ec54e883624a724f60cbe1f1ae09dbad3d5d2ba5cd1920",
               "docs/product-workflow-template.md": "dcb71ea9d00a8f1773215bd4dd676ea37d0acfa7e30e665f58fd72ca622bb89b",
               "knowledge/60-pipeline/native-agent-iteration.md": "1404e3ddccf19689bc26431bb3cb3c2fc67d1cd89bbe4e94965b8f7b41025a78",
               "CONTEXT.md": "52552875d8a7d144a28fd5224fd97ee16e3f6ac2e8679f5db90f0dac31cb7833"
@@ -1971,6 +1971,33 @@
             "source_hashes": {
               "knowledge/60-pipeline/dfam-3dprinting-production.md": "d391e808cc31aa478792ac6804b0b998c65bb19c1a9eb3ebac225ccbe9e408eb",
               "knowledge/60-pipeline/3d-printing.md": "dbeb2fdbc055332cc1dd3ef2f1e71f98b4ac4a6d8ed9e805d34a64b328cc4d66"
+            }
+          }
+        },
+        "h3c-multi-material-makerworld": {
+          "when": "When building multi-material 3D-printed assemblies for Bambu Lab H3C (TPU 75A/PLA/PETG/Silk+) or producing a MakerWorld launch pack with CAD wireframe wipes and gallery cards.",
+          "sources": [
+            "docs/zf8u-h3c-makerworld-case-study.md"
+          ],
+          "steps": [
+            "Dissect any reference .3mf STLs and Metadata/*.txt first, then lock dimensions, tolerances, tools, and Slot 8 (2.85 mm TPU) mapping in design-parameters.json with a single-material ~30 min Fit-Test kit.",
+            "Elevate TPU parts on rigid cradles (Z_min >= 1.05 mm, 0 TPU brim moves), use flared undercut dovetails and blind 45-degree dimples, lock integer interlocking_depth >= 1, match different_settings_to_system length (N + 2), and enforce 1:1 <part id>/<component objectid> XML parity.",
+            "Run 2-agent red-team debate and real BambuStudio CLI --slice 0 + G-code inspection BEFORE media work; calibrate Cycles shaders with AgX - Punchy, deep-chroma low-luminance linear RGB, and WEIGHTED_NORMAL (36 deg), then run animatic + 6-keyframe macro checks and continuity/bitstream gates."
+          ],
+          "gates": [
+            "Real BambuStudio CLI --slice 0 reports 0 config errors, 0 TPU moves on PEI (Z <= 0.25 mm), 0 TPU brim moves, 0 Silk+ support moves, and active adaptive layer heights; manufacture stays BLOCKED pending physical fit-test.",
+            "Each continuous video shot passes scripts/check-sequence-continuity.py and every final MP4 passes scripts/verify-video-bitstream.py (distinct_ratio = 1.0, h264, yuv420p, bt709, +faststart).",
+            "Delivered .blend and .3mf SHA-256 hashes remain immutable across final verification and MakerWorld gallery/listing generation."
+          ],
+          "limitations": [
+            "Playbook constants (e.g., Z_min = 1.05 mm, dovetail head/neck, 6-tool Bambu H3C Slot 8 mapping, AgX Vivid Orange RGB) come from the ZF8U-H3C build and require adaptation per geometry and printer.",
+            "MakerWorld launch deliverables in builds/z-fold-8-ultra-case/ remain manufacture: BLOCKED pending physical Fit-Test verification."
+          ],
+          "review": {
+            "kind": "static-routing-review",
+            "by": "Controller static-routing review 2026-12-02 against docs/zf8u-h3c-makerworld-case-study.md.",
+            "source_hashes": {
+              "docs/zf8u-h3c-makerworld-case-study.md": "4f42855d42453b6fd27e63093ff3befc517fa8a9bb72575404212b0eca1976b3"
             }
           }
         }
@@ -3224,10 +3251,10 @@
           ],
           "review": {
             "kind": "static-routing-review",
-            "by": "Written from the CK-001 r01/r02 and DC-01 R02/R03 publications and verified on the live pages, 2026-09-18.",
+            "by": "Controller re-read 2026-12-02 (MC-RB5320 and ZF8U-H3C pipeline references added to native-build-pipeline-lessons.md). Prior: Written from the CK-001 r01/r02 and DC-01 R02/R03 publications and verified on the live pages, 2026-09-18.",
             "source_hashes": {
               "docs/delivery-review-publication.md": "2544a0be212b1a5e1e4e906b99342b85e3a710e8659e58b1e5e5f5262c36de55",
-              "docs/native-build-pipeline-lessons.md": "f3bce9c77b38489998cbf42f9ee068b382a8ad09f782182a5ad61f784c38accb",
+              "docs/native-build-pipeline-lessons.md": "408b1f885e74cf3c76ec54e883624a724f60cbe1f1ae09dbad3d5d2ba5cd1920",
               "scripts/check-html-tag-balance.py": "3fb3f1033942e519dd4aa2c05c307d5a31503dcf783d806723056330467bfefd"
             }
           }
@@ -3254,10 +3281,10 @@
           ],
           "review": {
             "kind": "static-routing-review",
-            "by": "Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (AMEND; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: JEV System One 3D Pipeline Auditor",
+            "by": "Controller re-read 2026-12-02 (Hybrid 3D+SVG cinematics, verify-video-bitstream.py gate, and Apple Silicon Metal persistent_data shader-drop R11 update verified). Prior: Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (AMEND; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: JEV System One 3D Pipeline Auditor",
             "source_hashes": {
-              "knowledge/30-lighting-render/video-animation-cinematics.md": "3919a180a8f3b7c701f1d76d1aa3ee8fbe567d5aa642ea935abe91bad2023bfd",
-              "knowledge/30-lighting-render/render-engines.md": "8595211d0143cfccfbab43c1656f2bf9b495b358a4531b46ef230f1d730ac2e8"
+              "knowledge/30-lighting-render/video-animation-cinematics.md": "d6136f9cfe91d1313a0ec4d9588b9f0029eff81f1ceb1022468b1d7ec92f3d6d",
+              "knowledge/30-lighting-render/render-engines.md": "3e8a81e8a1d8fdacaf67351755cce901a2f8de1a5a91ceb4e54e0565dd48ab33"
             }
           }
         },

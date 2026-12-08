@@ -41,7 +41,7 @@ Build from reference images, silhouette, topology, and softly filleted bodies us
 When: When starting a serious product project or converting a completed session into reusable workflow and skills.
 
 - `docs/ck-001-session-retrospective.md` — read; SHA256 `9b3a2cfedbb2fe84af493543b55d03282513a870d36d9e74f37585d3e4950c4e`
-- `docs/native-build-pipeline-lessons.md` — read; SHA256 `7cf7e1ded1cfc92bcdc348e77c845cdc1e81fcbad8ae8c5099192788f4a402ff`
+- `docs/native-build-pipeline-lessons.md` — read; SHA256 `408b1f885e74cf3c76ec54e883624a724f60cbe1f1ae09dbad3d5d2ba5cd1920`
 - `docs/product-workflow-template.md` — read; SHA256 `dcb71ea9d00a8f1773215bd4dd676ea37d0acfa7e30e665f58fd72ca622bb89b`
 - `knowledge/60-pipeline/native-agent-iteration.md` — read-verify; SHA256 `1404e3ddccf19689bc26431bb3cb3c2fc67d1cd89bbe4e94965b8f7b41025a78`
 - `CONTEXT.md` — read; SHA256 `52552875d8a7d144a28fd5224fd97ee16e3f6ac2e8679f5db90f0dac31cb7833`
@@ -793,6 +793,29 @@ When: When designing parts for FDM, SLA, or SLS 3D printing, sizing heat-set ins
 - FDM Z-axis strength is lower than in-plane (module: S5 'significantly lower'); the 40-60% ratio and PLA MPa figures are UNVERIFIED, so test.
 - Printed threads wear/strip with repeated assembly; the M6 cut-off and '2-3 cycles' are UNVERIFIED, so prefer inserts and test the actual thread.
 - Module is trust_tier draft: bridge span 10-15 mm vs 3d-printing 5-10 mm is an unresolved conflict; wall/hole numbers are not printer-qualified.
+
+### Topic: h3c-multi-material-makerworld
+
+When: When building multi-material 3D-printed assemblies for Bambu Lab H3C (TPU 75A/PLA/PETG/Silk+) or producing a MakerWorld launch pack with CAD wireframe wipes and gallery cards.
+
+- `docs/zf8u-h3c-makerworld-case-study.md` — read; SHA256 `4f42855d42453b6fd27e63093ff3befc517fa8a9bb72575404212b0eca1976b3`
+
+**Steps**
+
+- Dissect any reference .3mf STLs and Metadata/*.txt first, then lock dimensions, tolerances, tools, and Slot 8 (2.85 mm TPU) mapping in design-parameters.json with a single-material ~30 min Fit-Test kit.
+- Elevate TPU parts on rigid cradles (Z_min >= 1.05 mm, 0 TPU brim moves), use flared undercut dovetails and blind 45-degree dimples, lock integer interlocking_depth >= 1, match different_settings_to_system length (N + 2), and enforce 1:1 <part id>/<component objectid> XML parity.
+- Run 2-agent red-team debate and real BambuStudio CLI --slice 0 + G-code inspection BEFORE media work; calibrate Cycles shaders with AgX - Punchy, deep-chroma low-luminance linear RGB, and WEIGHTED_NORMAL (36 deg), then run animatic + 6-keyframe macro checks and continuity/bitstream gates.
+
+**Gates**
+
+- Real BambuStudio CLI --slice 0 reports 0 config errors, 0 TPU moves on PEI (Z <= 0.25 mm), 0 TPU brim moves, 0 Silk+ support moves, and active adaptive layer heights; manufacture stays BLOCKED pending physical fit-test.
+- Each continuous video shot passes scripts/check-sequence-continuity.py and every final MP4 passes scripts/verify-video-bitstream.py (distinct_ratio = 1.0, h264, yuv420p, bt709, +faststart).
+- Delivered .blend and .3mf SHA-256 hashes remain immutable across final verification and MakerWorld gallery/listing generation.
+
+**Limitations**
+
+- Playbook constants (e.g., Z_min = 1.05 mm, dovetail head/neck, 6-tool Bambu H3C Slot 8 mapping, AgX Vivid Orange RGB) come from the ZF8U-H3C build and require adaptation per geometry and printer.
+- MakerWorld launch deliverables in builds/z-fold-8-ultra-case/ remain manufacture: BLOCKED pending physical Fit-Test verification.
 
 ## precision-assembly-metrology
 
@@ -1841,7 +1864,7 @@ When: When auto-framing the camera or exporting GLB/STL through an adapter.
 When: When a delivered package must be published as a public review page, or an existing published revision is superseded.
 
 - `docs/delivery-review-publication.md` — read; SHA256 `2544a0be212b1a5e1e4e906b99342b85e3a710e8659e58b1e5e5f5262c36de55`
-- `docs/native-build-pipeline-lessons.md` — read; SHA256 `7cf7e1ded1cfc92bcdc348e77c845cdc1e81fcbad8ae8c5099192788f4a402ff`
+- `docs/native-build-pipeline-lessons.md` — read; SHA256 `408b1f885e74cf3c76ec54e883624a724f60cbe1f1ae09dbad3d5d2ba5cd1920`
 - `scripts/check-html-tag-balance.py` — inspect-adapt; SHA256 `3fb3f1033942e519dd4aa2c05c307d5a31503dcf783d806723056330467bfefd`
   Caution: Nesting only: it says nothing about layout, accessibility, tokens, copy or whether the page's claims are supported. It is the cheapest rung, not the gate.
 

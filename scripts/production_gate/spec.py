@@ -17,6 +17,28 @@ SCHEMA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
 _TYPES = {"object": dict, "array": list, "string": str, "integer": int,
           "number": (int, float), "boolean": bool}
 
+DEFAULT_VOLUME_MM = (256.0, 256.0, 256.0)
+A1_MINI_VOLUME_MM = (180.0, 180.0, 180.0)
+H3C_VOLUME_MM = (330.0, 320.0, 325.0)
+PRINTER_PRESETS_MM = {
+    "bambu-x1c-p1s-a1": DEFAULT_VOLUME_MM,
+    "bambu-a1-mini": A1_MINI_VOLUME_MM,
+    "bambu-lab-h3c": H3C_VOLUME_MM,
+}
+
+
+def resolve_print_volume_mm(part, spec):
+    """part print_volume_mm > part printer_preset > spec print_volume_mm > spec printer_preset > default."""
+    if "print_volume_mm" in part:
+        return list(part["print_volume_mm"]), "part"
+    if "printer_preset" in part and part["printer_preset"] in PRINTER_PRESETS_MM:
+        return list(PRINTER_PRESETS_MM[part["printer_preset"]]), "part_preset:%s" % part["printer_preset"]
+    if "print_volume_mm" in spec:
+        return list(spec["print_volume_mm"]), "spec"
+    if "printer_preset" in spec and spec["printer_preset"] in PRINTER_PRESETS_MM:
+        return list(PRINTER_PRESETS_MM[spec["printer_preset"]]), "spec_preset:%s" % spec["printer_preset"]
+    return list(DEFAULT_VOLUME_MM), "default"
+
 
 class SpecError(Exception):
     """Raised for any contract violation. Callers map this to exit code 2."""

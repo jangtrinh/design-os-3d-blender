@@ -56,6 +56,8 @@ Getting this wrong costs a rebuild, not a tweak: `render-only` geometry cannot b
 | MCP connection error | addon not Connected | tell the user, do not retry |
 | Gate `wall_thickness_screen` fails at ~1 mm on a lathe part that is 2.5 mm thick everywhere | a bore/opening meets a curved inner wall → knife edge at the lip (watch winder shell: 0.9 mm) | truncate the cavity with a flat ceiling one wall below the rim; a D-keyed hole needs `keyed_flat_mm` + `keyed_flat_dir` in the spec, not a wider `tol_mm` |
 | Boolean cuts a hole with no walls / leaves boundary edges, or `DIFFERENCE` empties the target | target or cutter mesh is inside-out (signed volume < 0 — procedural lathes/fans are the usual culprit) | assert signed volume > 0 and 0 non-contiguous edges on BOTH operands before adding the modifier (`builds/watch-winder-capsule/scripts/ww_mesh.py::orient_outward`) |
+| BambuStudio CLI / H3C multi-material slicing failure (TPU on 55°C PEI, exit 238, `PrintConfig.cpp:10409`, Silk+ supports, `part_id` mismatch) | TPU on heated PEI or brim, float `interlocking_depth`, wrong `different_settings_to_system` length, unpinned `support_filament`, or `<part id>` != `<component objectid>` | Elevate TPU to `Z_min = 1.05 mm` on rigid cradles, set integer `interlocking_depth >= 1`, match `N + 2` settings length, lock `support_filament = 1` + PETG interface, assert 1:1 XML parity, and verify with real BambuStudio CLI `--slice 0` (`docs/zf8u-h3c-makerworld-case-study.md`) |
+| `AgX` pastel color washout on vivid plastics / blurry macro callouts | High-luminance linear RGB under `AgX`, uncalibrated `luma_in_range`, or unanchored DOF/text overlays | Use `AgX - Punchy` with deep-chroma low-luminance linear RGB + explicit `luma_in_range`, lock `focus_distance` to evaluated target mesh, and export `world_to_camera_view` 2D anchors into dark margins (`docs/zf8u-h3c-makerworld-case-study.md`) |
 
 ## Product evidence and recovery
 
@@ -142,10 +144,12 @@ new folder, the old one stays online. Gate ladder before and after publishing:
 | Reference image available | `.agents/skills/blender-image-to-3d/SKILL.md` |
 | Reading pack for the task | `python3 scripts/blender-knowledge.py list` / `route <workflow-id>` (skill `blender-knowledge-workbench`) |
 | 3 foundation KB files (mandatory) | `knowledge/00-foundations/{blender-version-matrix,bpy-scripting-core,agent-workflow-loop}.md` |
-| Production spec/gate | `specs/README.md`, `scripts/production-gate.py` |
+| Production spec/gate | `specs/README.md`, `scripts/production-gate.py` (`printer_preset: "bambu-lab-h3c"` => `330x320x325 mm`, example `specs/examples/h3c-part.spec.json`) |
+| Bambu Lab H3C print bridge & knowledge | `scripts/prepare-for-h3c.py` (bridges `.blend`, `TripoSG` `.glb`, or `PartCrafter` multi-part dirs to mm STLs + validated `.3mf` + `h3c_print_plan.json`); read `~/Products/jang-knowledge/3d-printing/h3c-design-to-print/` & `~/Products/jang-knowledge/3d-printing/bambu-lab-h3c/` |
 | Sense organs inside bpy | `scripts/agent-verify-lib.py` (safe read-only; `preview_render` restores state; `verify_export` runs a separate process) |
 | Fast preview / image comparison | `scripts/turntable-preview.py`, `scripts/make-comparison-sheet.sh` |
 | Lessons from two full product builds | `docs/native-build-pipeline-lessons.md` |
+| Multi-material Bambu Lab H3C + MakerWorld launch case study & 7-phase playbook (`ZF8U-H3C`) | `docs/zf8u-h3c-makerworld-case-study.md` & cloneable template `builds/z-fold-8-ultra-case/` |
 | Every authored pass declared and run | `scripts/check-pass-coverage.py`, `tests/pass-coverage/` |
 | Publishing a package as a public review page | `docs/delivery-review-publication.md`, `scripts/page-checks/` |
 | Architecture, backlog | `docs/system-architecture.md`, `docs/blender-workflow-improvement-backlog.md` |

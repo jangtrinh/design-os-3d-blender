@@ -2,11 +2,11 @@
   "boundaries": "Local text inventory; no execution or technical certification. research/tools, binaries, caches, generated media and unselected builds excluded. Imported text retained as provenance; only explicitly portable references route by default.",
   "counts": {
     "asset-example": 30,
-    "execution-source": 165,
+    "execution-source": 168,
     "imported-reference": 47,
     "knowledge": 61,
-    "research-synthesis": 77,
-    "workflow": 57
+    "research-synthesis": 76,
+    "workflow": 59
   },
   "dependency_edges": 175,
   "foundations": [
@@ -3399,29 +3399,29 @@
           "text": "Failure map (from real records, not theory)"
         },
         {
-          "line": 60,
+          "line": 62,
           "text": "Product evidence and recovery"
         },
         {
-          "line": 109,
+          "line": 111,
           "text": "Visual feedback for the user (MANDATORY)"
         },
         {
-          "line": 112,
+          "line": 114,
           "text": "Delivery"
         },
         {
-          "line": 138,
+          "line": 140,
           "text": "Resource map"
         }
       ],
       "kind": "workflow",
-      "lines": 153,
+      "lines": 157,
       "loads_with": [],
       "name": null,
       "path": "AGENTS.md",
       "related": [],
-      "sha256": "6f97b37688520d94e082cb5e8889a4094d970c673d111650c7589398bf743b57",
+      "sha256": "3285af15c229646125ce170d1ecb4d153fa2c6f0485578b3d370fb2efe820313",
       "tags": [],
       "title": "AGENTS.md — Blender AI Orchestration (primary operational file)",
       "use": "read"
@@ -4760,6 +4760,37 @@
       "headings": [
         {
           "line": 1,
+          "text": "Asset provenance"
+        },
+        {
+          "line": 3,
+          "text": "Clay marks"
+        },
+        {
+          "line": 10,
+          "text": "Covers, flow diagrams, and social preview"
+        },
+        {
+          "line": 19,
+          "text": "Real builds (`builds/`)"
+        }
+      ],
+      "kind": "workflow",
+      "lines": 33,
+      "loads_with": [],
+      "name": null,
+      "path": "docs/images/readme/PROVENANCE.md",
+      "related": [],
+      "sha256": "18bc28321326ad7490abf4694f64c4bbdb9d88453a8f1a2f2beda6990f9f44b9",
+      "tags": [],
+      "title": "Asset provenance",
+      "use": "read"
+    },
+    {
+      "description": "",
+      "headings": [
+        {
+          "line": 1,
           "text": "From reference image to reviewable component"
         }
       ],
@@ -4829,33 +4860,33 @@
           "text": "Three full product builds: the pipeline that ran, and what it cost"
         },
         {
-          "line": 14,
+          "line": 15,
           "text": "The shape both builds converged on"
         },
         {
-          "line": 32,
+          "line": 33,
           "text": "What actually cost the most"
         },
         {
-          "line": 50,
+          "line": 51,
           "text": "The ten rules worth carrying to the next build"
         },
         {
-          "line": 74,
+          "line": 75,
           "text": "Enforced by code today"
         },
         {
-          "line": 94,
+          "line": 95,
           "text": "Still controller discipline, not code"
         }
       ],
       "kind": "workflow",
-      "lines": 108,
+      "lines": 109,
       "loads_with": [],
       "name": null,
       "path": "docs/native-build-pipeline-lessons.md",
       "related": [],
-      "sha256": "7cf7e1ded1cfc92bcdc348e77c845cdc1e81fcbad8ae8c5099192788f4a402ff",
+      "sha256": "408b1f885e74cf3c76ec54e883624a724f60cbe1f1ae09dbad3d5d2ba5cd1920",
       "tags": [],
       "title": "Three full product builds: the pipeline that ran, and what it cost",
       "use": "read"
@@ -5864,6 +5895,53 @@
       "sha256": "e70185f20ecacf702ec5292c8ab869ea24a91dcff90059b846887408623031fc",
       "tags": [],
       "title": "Native integration of Meshy, Dream-loop and Text-to-CAD patterns",
+      "use": "read"
+    },
+    {
+      "description": "",
+      "headings": [
+        {
+          "line": 1,
+          "text": "ZF8U-H3C Case Study & Playbook: Bambu Lab H3C Multi-Material Case & MakerWorld Launch Pack"
+        },
+        {
+          "line": 7,
+          "text": "1. Case Summary & Reference Artifacts (Clone-Ready Template)"
+        },
+        {
+          "line": 19,
+          "text": "Reusable Template Assets (`builds/z-fold-8-ultra-case/`)"
+        },
+        {
+          "line": 34,
+          "text": "2. The Golden 7-Phase Playbook (Run in THIS Exact Order Next Time)"
+        },
+        {
+          "line": 65,
+          "text": "3. The 15 Paid-For Traps & Deterministic Fixes"
+        },
+        {
+          "line": 67,
+          "text": "A. Bambu Lab H3C & Slicer Traps (1–7)"
+        },
+        {
+          "line": 79,
+          "text": "B. Foldable Case & Ergonomics Traps (8–11)"
+        },
+        {
+          "line": 88,
+          "text": "C. Cycles Metal, Macro & MakerWorld Media Traps (12–15)"
+        }
+      ],
+      "kind": "workflow",
+      "lines": 95,
+      "loads_with": [],
+      "name": null,
+      "path": "docs/zf8u-h3c-makerworld-case-study.md",
+      "related": [],
+      "sha256": "4f42855d42453b6fd27e63093ff3befc517fa8a9bb72575404212b0eca1976b3",
+      "tags": [],
+      "title": "ZF8U-H3C Case Study & Playbook: Bambu Lab H3C Multi-Material Case & MakerWorld Launch Pack",
       "use": "read"
     },
     {
@@ -13336,12 +13414,12 @@
       "description": "",
       "headings": [],
       "kind": "workflow",
-      "lines": 3806,
+      "lines": 3833,
       "loads_with": [],
       "name": null,
       "path": "knowledge/catalog-config.json",
       "related": [],
-      "sha256": "b4e9cec098d8bbdf834f25b3cb0f8a614fac849dabe379bb3f41692a816d4686",
+      "sha256": "756c648361b37765830b1b3415a4ed93f5a83ce9516650b69c77ba1a94b39deb",
       "tags": [],
       "title": "catalog-config.json",
       "use": "read"
@@ -13539,336 +13617,340 @@
         },
         {
           "line": 797,
+          "text": "Topic: h3c-multi-material-makerworld"
+        },
+        {
+          "line": 820,
           "text": "precision-assembly-metrology"
         },
         {
-          "line": 801,
+          "line": 824,
           "text": "Base reading"
         },
         {
-          "line": 809,
+          "line": 832,
           "text": "Steps"
         },
         {
-          "line": 816,
+          "line": 839,
           "text": "Gates"
         },
         {
-          "line": 822,
+          "line": 845,
           "text": "Limitations"
         },
         {
-          "line": 827,
+          "line": 850,
           "text": "Topic: production-coverage-audit"
         },
         {
-          "line": 856,
+          "line": 879,
           "text": "Topic: geometry-diagnostics"
         },
         {
-          "line": 886,
+          "line": 909,
           "text": "Topic: manufacturing-evidence"
         },
         {
-          "line": 916,
+          "line": 939,
           "text": "Topic: parametric-source-contract"
         },
         {
-          "line": 944,
+          "line": 967,
           "text": "Topic: compliant-tendon-motion"
         },
         {
-          "line": 974,
+          "line": 997,
           "text": "Topic: precision-material-tessellation"
         },
         {
-          "line": 999,
+          "line": 1022,
           "text": "Topic: hardware-interface-geometry"
         },
         {
-          "line": 1027,
+          "line": 1050,
           "text": "Topic: industrial-connector-panel-packaging"
         },
         {
-          "line": 1058,
+          "line": 1081,
           "text": "Topic: enclosure-sealing-emc-harness"
         },
         {
-          "line": 1085,
+          "line": 1108,
           "text": "Topic: cad-step-roundtrip-dfm"
         },
         {
-          "line": 1112,
+          "line": 1135,
           "text": "mechanisms-transmissions"
         },
         {
-          "line": 1116,
+          "line": 1139,
           "text": "Base reading"
         },
         {
-          "line": 1126,
+          "line": 1149,
           "text": "Steps"
         },
         {
-          "line": 1133,
+          "line": 1156,
           "text": "Gates"
         },
         {
-          "line": 1140,
+          "line": 1163,
           "text": "Limitations"
         },
         {
-          "line": 1146,
+          "line": 1169,
           "text": "Topic: contact-wear-sealing"
         },
         {
-          "line": 1172,
+          "line": 1195,
           "text": "Topic: cycloid-profile-kinematics"
         },
         {
-          "line": 1196,
+          "line": 1219,
           "text": "Topic: actuator-duty-thermal"
         },
         {
-          "line": 1216,
+          "line": 1239,
           "text": "Topic: parametric-gear-profile"
         },
         {
-          "line": 1237,
+          "line": 1260,
           "text": "robotics-links-simulation"
         },
         {
-          "line": 1241,
+          "line": 1264,
           "text": "Base reading"
         },
         {
-          "line": 1252,
+          "line": 1275,
           "text": "Steps"
         },
         {
-          "line": 1259,
+          "line": 1282,
           "text": "Gates"
         },
         {
-          "line": 1266,
+          "line": 1289,
           "text": "Limitations"
         },
         {
-          "line": 1272,
+          "line": 1295,
           "text": "Topic: dynamic-harness-routing"
         },
         {
-          "line": 1302,
+          "line": 1325,
           "text": "Topic: actuator-foc-motion-control"
         },
         {
-          "line": 1326,
+          "line": 1349,
           "text": "Topic: sensor-fusion-state-estimation"
         },
         {
-          "line": 1350,
+          "line": 1373,
           "text": "Topic: embedded-realtime-bus-safety"
         },
         {
-          "line": 1375,
+          "line": 1398,
           "text": "Topic: production-mechatronics-gate"
         },
         {
-          "line": 1401,
+          "line": 1424,
           "text": "Topic: thermal-management-actuator-cooling"
         },
         {
-          "line": 1426,
+          "line": 1449,
           "text": "Topic: power-distribution-bms-protection"
         },
         {
-          "line": 1451,
+          "line": 1474,
           "text": "Topic: functional-safety-iso13849"
         },
         {
-          "line": 1476,
+          "line": 1499,
           "text": "Topic: impedance-admittance-control"
         },
         {
-          "line": 1501,
+          "line": 1524,
           "text": "Topic: kinematic-calibration-metrology"
         },
         {
-          "line": 1527,
+          "line": 1550,
           "text": "Topic: joint-bearing-preload-life"
         },
         {
-          "line": 1553,
+          "line": 1576,
           "text": "Topic: robot-pcb-layout-power"
         },
         {
-          "line": 1578,
+          "line": 1601,
           "text": "Topic: ros2-realtime-control"
         },
         {
-          "line": 1603,
+          "line": 1626,
           "text": "Topic: emc-environmental-qualification"
         },
         {
-          "line": 1628,
+          "line": 1651,
           "text": "render-export-delivery"
         },
         {
-          "line": 1632,
+          "line": 1655,
           "text": "Base reading"
         },
         {
-          "line": 1641,
+          "line": 1664,
           "text": "Steps"
         },
         {
-          "line": 1648,
+          "line": 1671,
           "text": "Gates"
         },
         {
-          "line": 1655,
+          "line": 1678,
           "text": "Limitations"
         },
         {
-          "line": 1661,
+          "line": 1684,
           "text": "Topic: native-render-delivery"
         },
         {
-          "line": 1690,
+          "line": 1713,
           "text": "Topic: native-task-lifecycle"
         },
         {
-          "line": 1719,
+          "line": 1742,
           "text": "Topic: evaluated-camera-screen"
         },
         {
-          "line": 1744,
+          "line": 1767,
           "text": "Topic: renderer-diagnostics"
         },
         {
-          "line": 1770,
+          "line": 1793,
           "text": "Topic: participating-media"
         },
         {
-          "line": 1791,
+          "line": 1814,
           "text": "Topic: color-denoise-delivery"
         },
         {
-          "line": 1815,
+          "line": 1838,
           "text": "Topic: framing-export-contract"
         },
         {
-          "line": 1839,
+          "line": 1862,
           "text": "Topic: public-review-publication"
         },
         {
-          "line": 1866,
+          "line": 1889,
           "text": "Topic: cinematic-animation-render"
         },
         {
-          "line": 1890,
+          "line": 1913,
           "text": "Topic: visual-fidelity-image-matching"
         },
         {
-          "line": 1916,
+          "line": 1939,
           "text": "Topic: studio-catalogue-ai-refine"
         },
         {
-          "line": 1942,
+          "line": 1965,
           "text": "native-procedural-simulation"
         },
         {
-          "line": 1946,
+          "line": 1969,
           "text": "Base reading"
         },
         {
-          "line": 1956,
+          "line": 1979,
           "text": "Steps"
         },
         {
-          "line": 1963,
+          "line": 1986,
           "text": "Gates"
         },
         {
-          "line": 1970,
+          "line": 1993,
           "text": "Limitations"
         },
         {
-          "line": 1975,
+          "line": 1998,
           "text": "Topic: modifier-input-contract"
         },
         {
-          "line": 2003,
+          "line": 2026,
           "text": "Topic: fields-parametric-solids"
         },
         {
-          "line": 2033,
+          "line": 2056,
           "text": "Topic: simulation-repeat-budgets"
         },
         {
-          "line": 2060,
+          "line": 2083,
           "text": "Topic: sdf-feature-preservation"
         },
         {
-          "line": 2082,
+          "line": 2105,
           "text": "Topic: graded-lattice-reinforcement"
         },
         {
-          "line": 2104,
+          "line": 2127,
           "text": "Topic: procedural-component-adapters"
         },
         {
-          "line": 2128,
+          "line": 2151,
           "text": "Topic: geometry-nodes-production"
         },
         {
-          "line": 2154,
+          "line": 2177,
           "text": "native-character-creature"
         },
         {
-          "line": 2158,
+          "line": 2181,
           "text": "Base reading"
         },
         {
-          "line": 2170,
+          "line": 2193,
           "text": "Steps"
         },
         {
-          "line": 2178,
+          "line": 2201,
           "text": "Gates"
         },
         {
-          "line": 2186,
+          "line": 2209,
           "text": "Limitations"
         },
         {
-          "line": 2194,
+          "line": 2217,
           "text": "Topic: character-proportion-anatomy"
         },
         {
-          "line": 2225,
+          "line": 2248,
           "text": "Topic: animation-topology-facial-loops"
         },
         {
-          "line": 2250,
+          "line": 2273,
           "text": "Topic: facs-blendshape-targets"
         },
         {
-          "line": 2277,
+          "line": 2300,
           "text": "Topic: hair-curves-grooming-shading"
         },
         {
-          "line": 2308,
+          "line": 2331,
           "text": "Topic: character-rig-locomotion"
         }
       ],
       "kind": "knowledge",
-      "lines": 2336,
+      "lines": 2359,
       "loads_with": [],
       "name": null,
       "path": "knowledge/generated-workflows.md",
       "related": [],
-      "sha256": "afaa689b589e828a2761137ff3fc389ef354e438bc9472af6f053411bf2a2936",
+      "sha256": "2b6e2c0b23569d8edec21ebfa2f4556f6caacca0026777b865796145377e7f02",
       "tags": [],
       "title": "Generated Blender workflow playbook",
       "use": "read-verify"
@@ -13957,117 +14039,6 @@
       "sha256": "be10db74fd166a9a2f1ec3ca07f0be0643a338c0ca7ad3d8861e129c05f65bde",
       "tags": [],
       "title": "Research: turn Blender API findings into reusable contracts",
-      "use": "read-verify"
-    },
-    {
-      "description": "",
-      "headings": [
-        {
-          "line": 1,
-          "text": "Deep Repository Audit: LayerZero 3D Print Optimizer (`nnmduc/layerzero`)"
-        },
-        {
-          "line": 12,
-          "text": "1. Executive Summary & Verdict"
-        },
-        {
-          "line": 14,
-          "text": "1.1 What LayerZero Actually Is"
-        },
-        {
-          "line": 19,
-          "text": "1.2 Core Architectural Strength: Zero-Heavy-Dependency Pure NumPy Geometry"
-        },
-        {
-          "line": 24,
-          "text": "1.3 Key Realities vs Hype / Common Assumptions"
-        },
-        {
-          "line": 38,
-          "text": "2. Pinned Repository Identity & Licensing Audit"
-        },
-        {
-          "line": 51,
-          "text": "3. Module-by-Module Code Analysis with Exact Permalinks"
-        },
-        {
-          "line": 53,
-          "text": "3.1 3D Morphology & Vectorized Profiling (`backend/profiler.py`)"
-        },
-        {
-          "line": 57,
-          "text": "Key Algorithms & Mechanics:"
-        },
-        {
-          "line": 87,
-          "text": "3.2 Universal 3MF & STL Patcher (`backend/patcher.py`)"
-        },
-        {
-          "line": 91,
-          "text": "Key Algorithms & Mechanics:"
-        },
-        {
-          "line": 115,
-          "text": "3.3 Slicer Preset Resolution & Material Policies (`backend/filament_profiles.py`)"
-        },
-        {
-          "line": 119,
-          "text": "Key Algorithms & Mechanics:"
-        },
-        {
-          "line": 131,
-          "text": "3.4 Cross-Vendor Slicer Configuration Retargeting (`backend/cross_vendor_config.py`)"
-        },
-        {
-          "line": 135,
-          "text": "Key Algorithms & Mechanics:"
-        },
-        {
-          "line": 144,
-          "text": "3.5 AI Agent Stream Runner (`backend/ai_runner.py`)"
-        },
-        {
-          "line": 148,
-          "text": "Key Algorithms & Mechanics:"
-        },
-        {
-          "line": 158,
-          "text": "4. Applicability & Gap Matrix vs `design-os-3d-blender`"
-        },
-        {
-          "line": 175,
-          "text": "5. Detailed Breakdown of High-Leverage (P0) Adoptions"
-        },
-        {
-          "line": 177,
-          "text": "5.1 P0-1: First-Layer Adhesion & Contact Area Screen (`production_gate/adhesion.py`)"
-        },
-        {
-          "line": 187,
-          "text": "5.2 P0-2: Direct Headless STL-to-3MF Packager (`makerworld-pipeline/scripts/stl_to_bambu_3mf.py`)"
-        },
-        {
-          "line": 199,
-          "text": "5.3 P0-3: Mechanical Fastener Slicing Standards (`knowledge/30-3dprint/mechanical-fasteners-slicing.md`)"
-        },
-        {
-          "line": 224,
-          "text": "6. Proposed Mechanical Verification & Regression Suite"
-        },
-        {
-          "line": 239,
-          "text": "7. Conclusion"
-        }
-      ],
-      "kind": "research-synthesis",
-      "lines": 246,
-      "loads_with": [],
-      "name": null,
-      "path": "research/261111-layerzero-3d-print-optimizer.md",
-      "related": [],
-      "sha256": "75aa99a5befb5b7cde40c3835af7768cd367a55555004486454c82577715a03c",
-      "tags": [],
-      "title": "Deep Repository Audit: LayerZero 3D Print Optimizer (`nnmduc/layerzero`)",
       "use": "read-verify"
     },
     {
@@ -21477,6 +21448,20 @@
       "use": "inspect-adapt"
     },
     {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 222,
+      "loads_with": [],
+      "name": null,
+      "path": "scripts/h3c_bridge_in_blender.py",
+      "related": [],
+      "sha256": "e46e5320c16ca41984a3e6344ba641b2bfa8045aeb09caee17951fc80e9a360e",
+      "tags": [],
+      "title": "h3c_bridge_in_blender.py",
+      "use": "inspect-adapt"
+    },
+    {
       "annotation": {
         "basis": "Controller runtime verification 2026-09-06 (tests/execution/test_headless_run.py) | re-verified 2026-10-13 after portable mktemp fix (GNU/BSD): tests/execution/test_headless_run.py 13/13 on macOS 5.2.0 and in Linux CI",
         "caution": "Exit 0/1/2/3 derived from the last-line AGENT_OK/AGENT_FAIL sentinel; HEADLESS_RAW=1 bypasses the runtime and falls back to Blender's unreliable exit. Not a sandbox.",
@@ -21927,6 +21912,20 @@
       "use": "inspect-adapt"
     },
     {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 208,
+      "loads_with": [],
+      "name": null,
+      "path": "scripts/prepare-for-h3c.py",
+      "related": [],
+      "sha256": "13696424a31c7b4209cc3102ae71072389f60f89e213c06bb3a969e4446b4480",
+      "tags": [],
+      "title": "prepare-for-h3c.py",
+      "use": "inspect-adapt"
+    },
+    {
       "annotation": {
         "basis": "static scout; not runtime certification",
         "caution": "Selected-local scaffold only; preflight manifold/budget; destructive on working data.",
@@ -21978,29 +21977,16 @@
     },
     {
       "description": "",
-      "headings": [
-        {
-          "line": 14,
-          "text": "X1C / P1S / A1 share this bed; the largest common Bambu bed (controller"
-        },
-        {
-          "line": 15,
-          "text": "ruling 2026-09-07: existing builds must not newly fail the gate)."
-        },
-        {
-          "line": 18,
-          "text": "A1 mini's smaller bed; informational compatibility check only."
-        }
-      ],
+      "headings": [],
       "kind": "execution-source",
-      "lines": 75,
+      "lines": 85,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/bed_fit.py",
       "related": [],
-      "sha256": "20e6dff82ec9d319be61498941e5f6ecdc69c32e2307cf44a7a013287fa0cebb",
+      "sha256": "13b74015de6e7493f87a5452c75812c1d4eef62c5953d14b16ccf9286909007b",
       "tags": [],
-      "title": "X1C / P1S / A1 share this bed; the largest common Bambu bed (controller",
+      "title": "bed_fit.py",
       "use": "inspect-adapt"
     },
     {
@@ -22162,12 +22148,12 @@
       "description": "",
       "headings": [],
       "kind": "execution-source",
-      "lines": 141,
+      "lines": 163,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/spec.py",
       "related": [],
-      "sha256": "0eb9a678de71fc9ca41f92e6ede6f4ad99b22406cd502cabd08d3324136e2a56",
+      "sha256": "d66f627c364b3275ab6c53b1523c78dd816ec369c7497cdb8f872d49f9524c89",
       "tags": [],
       "title": "spec.py",
       "use": "inspect-adapt"
@@ -23274,6 +23260,20 @@
       "description": "",
       "headings": [],
       "kind": "execution-source",
+      "lines": 81,
+      "loads_with": [],
+      "name": null,
+      "path": "tests/production-gate/test_h3c_bridge.py",
+      "related": [],
+      "sha256": "c0ed1a0d0265a57152930550944a5e19e4116892b9aba3a70dd5caf519a08d4a",
+      "tags": [],
+      "title": "test_h3c_bridge.py",
+      "use": "inspect-adapt"
+    },
+    {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
       "lines": 93,
       "loads_with": [],
       "name": null,
@@ -23352,7 +23352,7 @@
     }
   },
   "schema": 1,
-  "source_digest": "80bb0bc676a1cf030fb38e64cb8b4b4b5f7fc350d42703a71071f091846fe051",
+  "source_digest": "275fb6899cbda5ebb4f30b8ea238c2df7ef65863557df19be428b343128d2479",
   "source_hashes": {
     ".agents/skills/blender-agent-core/SKILL.md": "2668920805d7e86f7dcccba670d997d11533cc859785a1b5cbd627671f51d667",
     ".agents/skills/blender-agent-core/references/assembly-sequences.md": "9488f39087d6e1f3d5827ec03cc571b95979247ccac162a212df0b367c97aef7",
@@ -23465,7 +23465,7 @@
     ".claude/skills/img2threejs/skills/cs2_technical_analysis.md": "1c69d17a3fed1219e7e98a277bfb27fc4abf3964211306b7a74f324c6dd87cb2",
     ".claude/skills/img2threejs/skills/generic-extract-skill.md": "1ca28b9a27d4318da7f863f348ba5ad14fbf1c15bd714e158544941644667d8d",
     ".project-agent.md": "8cde6609763c6f287717b23587c6f542f195e506e1c9fa283f40b3eaf65af82c",
-    "AGENTS.md": "6f97b37688520d94e082cb5e8889a4094d970c673d111650c7589398bf743b57",
+    "AGENTS.md": "3285af15c229646125ce170d1ecb4d153fa2c6f0485578b3d370fb2efe820313",
     "CLAUDE.md": "bb60b7245b282e45e5250e7bf6e318fcca9fc01198ca67ffda6782049c6bcc53",
     "CONTEXT.md": "52552875d8a7d144a28fd5224fd97ee16e3f6ac2e8679f5db90f0dac31cb7833",
     "builds/reference-keyboard/manufacturing/qualification/evidence_gate.py": "6de1db116ecd23f5c683e73334dc5189c12560fe3b9fa084a7e84d6950ede1fa",
@@ -23509,9 +23509,10 @@
     "docs/galleries/watch-winder.md": "01bf7ef3611e1efd9e52d08c55a3ec077b6c4548d4a28c378f9682d2b3ea0451",
     "docs/galleries/wellhead.md": "527d45bf296542c7a8a43788d59d0b521d3669b9ecefe70673e70e5da88c917e",
     "docs/hq-coverage-gate.md": "101c09d2f2adb265c5e96169a36cb80c6130240520a2742a88c269b8f5bd9b18",
+    "docs/images/readme/PROVENANCE.md": "18bc28321326ad7490abf4694f64c4bbdb9d88453a8f1a2f2beda6990f9f44b9",
     "docs/journals/orc-component-reconstruction.md": "c1da71e4925251a63f3d57a72125237c90390a412d5b8bbf2697f64264bb0a93",
     "docs/mc-rb5320-session-retrospective.md": "fa393a19bcf8ce8ffb2015f2ecc246b832bc974e8e85c92c5b0246bf65bb0595",
-    "docs/native-build-pipeline-lessons.md": "7cf7e1ded1cfc92bcdc348e77c845cdc1e81fcbad8ae8c5099192788f4a402ff",
+    "docs/native-build-pipeline-lessons.md": "408b1f885e74cf3c76ec54e883624a724f60cbe1f1ae09dbad3d5d2ba5cd1920",
     "docs/orc-component-brief-template.md": "c5c56946b063550ad27115d8475040e6c7b730dee0ace4a04242cf15b4b32326",
     "docs/orc-component-workflow.md": "18bc17390437d634cc92b079b3b76bd7aa50c526feec5db6ea64834b9f9dbad4",
     "docs/orc-separator-worked-example.md": "b22de7ddd8d962403b73bb83fb53084c7d6788c9625d02077121e5cabf1edfd1",
@@ -23534,6 +23535,7 @@
     "docs/reviews/nodestack/README.md": "b55665d453f5f5f46e9d65909c92ca153c07c657dfc11b5dc261f6efa093e87a",
     "docs/system-architecture.md": "26b32a8ffc313df02f51a2652e138d31783d256ee2e718e48cfa3c9b86dcfca4",
     "docs/upstream-agent-integration.md": "e70185f20ecacf702ec5292c8ab869ea24a91dcff90059b846887408623031fc",
+    "docs/zf8u-h3c-makerworld-case-study.md": "4f42855d42453b6fd27e63093ff3befc517fa8a9bb72575404212b0eca1976b3",
     "knowledge/00-foundations/agent-workflow-loop.md": "10cf7a8035403c380d90c7a8cecfdd7d32b5bd5229c7bbabef228d865f60bbf3",
     "knowledge/00-foundations/blender-addon-ecosystem.md": "80d2a42dc2bb1f586ee1c175d98c40ecb54e850422f7a35e1787c6fc8595195c",
     "knowledge/00-foundations/blender-version-matrix.md": "89fe7a4147177994095119876792f3191e480adbb5ab27be40b4e939b3c4b0a9",
@@ -23594,11 +23596,10 @@
     "knowledge/70-cad-precision-robotics/sensor-fusion-state-estimation.md": "eda812e52299751b0ae30b3f8adde753767850a395aa2d0670bbb7285d95dc87",
     "knowledge/70-cad-precision-robotics/thermal-management-actuator-cooling.md": "4bbc3c73cbfc60328b7d83eca45bb9a9f7f8aba28de1ffd48d2c71fc39b6be5a",
     "knowledge/INDEX.md": "cee3260720710a8b87724bc9eac66bce1fa7f89ee54791f11e8c3acbdd05e760",
-    "knowledge/catalog-config.json": "b4e9cec098d8bbdf834f25b3cb0f8a614fac849dabe379bb3f41692a816d4686",
-    "knowledge/generated-workflows.md": "afaa689b589e828a2761137ff3fc389ef354e438bc9472af6f053411bf2a2936",
+    "knowledge/catalog-config.json": "756c648361b37765830b1b3415a4ed93f5a83ce9516650b69c77ba1a94b39deb",
+    "knowledge/generated-workflows.md": "2b6e2c0b23569d8edec21ebfa2f4556f6caacca0026777b865796145377e7f02",
     "research/00-SYNTHESIS.md": "fe6dabff7659a61a30ea4c0169144cf138d27a56e33c070f111d90ac5936e3b9",
     "research/260917-blender-api-contracts.md": "be10db74fd166a9a2f1ec3ca07f0be0643a338c0ca7ad3d8861e129c05f65bde",
-    "research/261111-layerzero-3d-print-optimizer.md": "75aa99a5befb5b7cde40c3835af7768cd367a55555004486454c82577715a03c",
     "research/3d-printing-polymer-engineering/01-POLYMER-MATERIALS-TAXONOMY.md": "593b87a33135aa9734fb6e80857794eee902a539cc3a16a2c487fbd43483de57",
     "research/3d-printing-polymer-engineering/02-ANISOTROPY-INTERLAYER-BONDING.md": "619fc507661f1e78eb7e0d9c5b8f0d0f539f482c963f31669c76596cd5753dfc",
     "research/3d-printing-polymer-engineering/03-DFAM-GEOMETRIC-RULES-TOLERANCES.md": "9aca2284a2661c892c72c3eb4f85c4a27eac057999825766bb2557c2bbf31cd8",
@@ -23737,6 +23738,7 @@
     "scripts/generate-cycloid-drive.py": "1364eb417d11e4a4a189864b1a0bc126ed5cf56dc7ded9e8484bf828edd018e8",
     "scripts/generate-procedural-geonodes.py": "294e8ea053d503b169b622bd9bbc804b830f4ecb6161fa1efca9e5baec07e76d",
     "scripts/generate-procedural-rig.py": "2f77cb8f2da4017204e0b6b107248b579e9ac8a51a4f5f11991228cf27e7ab32",
+    "scripts/h3c_bridge_in_blender.py": "e46e5320c16ca41984a3e6344ba641b2bfa8045aeb09caee17951fc80e9a360e",
     "scripts/headless-run.sh": "10addcef6e93e60558f002882330593882b8050495e3c41a4760cf32efcc75f6",
     "scripts/hq-coverage-gate.py": "0a4310a9247a0b2fdd6674f64e50b560efb03407d481f8cd46e038864636e284",
     "scripts/hq_coverage/__init__.py": "bfbb15696445e3b07f50be8559ddb10aed83526114bfd49dea2131706c2e2e7a",
@@ -23759,10 +23761,11 @@
     "scripts/native_review/decision.py": "19ece8175b2d0fd33fac9511352ea594446bed0261ef4da81adb8242f892e9df",
     "scripts/native_review/evidence.py": "90fef1da272eb4adf7092f47b7085c03582f5b8495f27a84d74ee31243d31b12",
     "scripts/native_review/packets.py": "7eb1071820061527f63303b80aa2fb05cce7869064e0e378d2e218274f33f5ed",
+    "scripts/prepare-for-h3c.py": "13696424a31c7b4209cc3102ae71072389f60f89e213c06bb3a969e4446b4480",
     "scripts/prepare-qremeshify-input.py": "80ef45db24f36c2c86d70109308c9a0b394829e9a54e92be125a4562252326c7",
     "scripts/production-gate.py": "85ba67d838058a3419e29b951d7f2e8c31aaa07057a4e20bdd001230e95d7294",
     "scripts/production_gate/__init__.py": "109af94e2ef97a6a80d27bfb9d41dfe27bc264fc0f0893b51633f015170db5dc",
-    "scripts/production_gate/bed_fit.py": "20e6dff82ec9d319be61498941e5f6ecdc69c32e2307cf44a7a013287fa0cebb",
+    "scripts/production_gate/bed_fit.py": "13b74015de6e7493f87a5452c75812c1d4eef62c5953d14b16ccf9286909007b",
     "scripts/production_gate/coverage.py": "7877886e67a9be0522059dfc4345c9c171459ee20668b411092c96a103748c35",
     "scripts/production_gate/coverage_checks.py": "df07f20b16e9484198f1f41d2e1e2563db4cfbf80ee9366011b24b7cc7c27b7e",
     "scripts/production_gate/dimensions.py": "a3cedf54de7accca3ee65428cf47ff9ffc41811e52712a3330b1f67733c43a2a",
@@ -23772,7 +23775,7 @@
     "scripts/production_gate/meshprep.py": "c75f0725a7222557c079bed0527583af440760c9d44708c95d735f6740e042a4",
     "scripts/production_gate/report.py": "bc6634d495bf76b637840a23296668f6674cc8231b1abb5ab2b6ff10a8abbefd",
     "scripts/production_gate/run_in_blender.py": "186a9e86f48a8f507860cf54c628e71cb2b02006be8fc67c5c2c0a2add1e8002",
-    "scripts/production_gate/spec.py": "0eb9a678de71fc9ca41f92e6ede6f4ad99b22406cd502cabd08d3324136e2a56",
+    "scripts/production_gate/spec.py": "d66f627c364b3275ab6c53b1523c78dd816ec369c7497cdb8f872d49f9524c89",
     "scripts/production_gate/topology.py": "8c3b638fc3599f41f6b67b71039d400dc1b88c16d4fd24baa0c2c354888843a4",
     "scripts/production_gate/walls_overhang.py": "488c61bf10979a47074a94c61d56ad72f2bb69b51abd4a06bfa54e59096a9f4f",
     "scripts/qremeshify-headless-adapter.py": "0f52f3c4128ac38cad74d94e99a3273833c9e2215b86a7599cf5a69970f09454",
@@ -23843,6 +23846,7 @@
     "tests/production-gate/test_gate_bed_fit.py": "63b00968e4c664e61979342799fcc9a9530e79599250b0a6cc11a72745aded5d",
     "tests/production-gate/test_gate_contract.py": "5bf32b18dd9c0ad2d8102a2d39aae9392355f820938c309b8360b604fccd5cbe",
     "tests/production-gate/test_gate_predicates.py": "51a65586c3defae4d7ab94e99285c3a02277294a00a860660034be4f3154f09d",
+    "tests/production-gate/test_h3c_bridge.py": "c0ed1a0d0265a57152930550944a5e19e4116892b9aba3a70dd5caf519a08d4a",
     "tests/production-gate/test_large_span_features.py": "01774639f20a361bcabcb6b7ff44656383b90fbfb5b886506a39119714895712",
     "tests/production-gate/test_small_surface_walls.py": "f3fa0c23e4fcf4a36a536228456d1b8e856b40ffbeaa7f95bd2bb7078fc804d3",
     "tests/production-gate/test_wall_origin.py": "fdc220ad1b076a944f067e3c32184e66d870bf0e4e89f06d225170505e0bc05e"
@@ -23858,11 +23862,7 @@
     "Re-review annotation: knowledge/70-cad-precision-robotics/robotics-urdf-mechanisms.md",
     "Re-review annotation: scripts/boilerplates/bp_cad_step_roundtrip.py",
     "Re-review annotation: scripts/boilerplates/bp_organic_scaffold_splitter.py",
-    "Re-review annotation: scripts/production_gate/walls_overhang.py",
-    "Topic review stale: native-hard-surface/session-retrospective: docs/native-build-pipeline-lessons.md",
-    "Topic review stale: render-export-delivery/public-review-publication: docs/native-build-pipeline-lessons.md",
-    "Topic review stale: render-export-delivery/cinematic-animation-render: knowledge/30-lighting-render/video-animation-cinematics.md",
-    "Topic review stale: render-export-delivery/cinematic-animation-render: knowledge/30-lighting-render/render-engines.md"
+    "Re-review annotation: scripts/production_gate/walls_overhang.py"
   ],
   "workflows": {
     "mechanisms-transmissions": {
@@ -24696,12 +24696,12 @@
             "Worked constants and host-bound artifact scripts are not portable hardware presets; historical claims retain their original scope."
           ],
           "review": {
-            "by": "Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (KEEP; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: Controller re-read after the DC-01/CK-001 cross-build distillation, 2026-09-18: motion contract and pass-inventory rows added, qualification enforcement row corrected, two new procedures routed.",
+            "by": "Controller re-read 2026-12-02 (MC-RB5320 and ZF8U-H3C links/code-enforced table entries added to native-build-pipeline-lessons.md). Prior: Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (KEEP; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: Controller re-read after the DC-01/CK-001 cross-build distillation, 2026-09-18: motion contract and pass-inventory rows added, qualification enforcement row corrected, two new procedures routed.",
             "kind": "static-routing-review",
             "source_hashes": {
               "CONTEXT.md": "52552875d8a7d144a28fd5224fd97ee16e3f6ac2e8679f5db90f0dac31cb7833",
               "docs/ck-001-session-retrospective.md": "9b3a2cfedbb2fe84af493543b55d03282513a870d36d9e74f37585d3e4950c4e",
-              "docs/native-build-pipeline-lessons.md": "f3bce9c77b38489998cbf42f9ee068b382a8ad09f782182a5ad61f784c38accb",
+              "docs/native-build-pipeline-lessons.md": "408b1f885e74cf3c76ec54e883624a724f60cbe1f1ae09dbad3d5d2ba5cd1920",
               "docs/product-workflow-template.md": "dcb71ea9d00a8f1773215bd4dd676ea37d0acfa7e30e665f58fd72ca622bb89b",
               "knowledge/60-pipeline/native-agent-iteration.md": "1404e3ddccf19689bc26431bb3cb3c2fc67d1cd89bbe4e94965b8f7b41025a78"
             }
@@ -25301,6 +25301,33 @@
           ],
           "when": "When designing parts for FDM, SLA, or SLS 3D printing, sizing heat-set inserts, or avoiding overhang failures."
         },
+        "h3c-multi-material-makerworld": {
+          "gates": [
+            "Real BambuStudio CLI --slice 0 reports 0 config errors, 0 TPU moves on PEI (Z <= 0.25 mm), 0 TPU brim moves, 0 Silk+ support moves, and active adaptive layer heights; manufacture stays BLOCKED pending physical fit-test.",
+            "Each continuous video shot passes scripts/check-sequence-continuity.py and every final MP4 passes scripts/verify-video-bitstream.py (distinct_ratio = 1.0, h264, yuv420p, bt709, +faststart).",
+            "Delivered .blend and .3mf SHA-256 hashes remain immutable across final verification and MakerWorld gallery/listing generation."
+          ],
+          "limitations": [
+            "Playbook constants (e.g., Z_min = 1.05 mm, dovetail head/neck, 6-tool Bambu H3C Slot 8 mapping, AgX Vivid Orange RGB) come from the ZF8U-H3C build and require adaptation per geometry and printer.",
+            "MakerWorld launch deliverables in builds/z-fold-8-ultra-case/ remain manufacture: BLOCKED pending physical Fit-Test verification."
+          ],
+          "review": {
+            "by": "Controller static-routing review 2026-12-02 against docs/zf8u-h3c-makerworld-case-study.md.",
+            "kind": "static-routing-review",
+            "source_hashes": {
+              "docs/zf8u-h3c-makerworld-case-study.md": "4f42855d42453b6fd27e63093ff3befc517fa8a9bb72575404212b0eca1976b3"
+            }
+          },
+          "sources": [
+            "docs/zf8u-h3c-makerworld-case-study.md"
+          ],
+          "steps": [
+            "Dissect any reference .3mf STLs and Metadata/*.txt first, then lock dimensions, tolerances, tools, and Slot 8 (2.85 mm TPU) mapping in design-parameters.json with a single-material ~30 min Fit-Test kit.",
+            "Elevate TPU parts on rigid cradles (Z_min >= 1.05 mm, 0 TPU brim moves), use flared undercut dovetails and blind 45-degree dimples, lock integer interlocking_depth >= 1, match different_settings_to_system length (N + 2), and enforce 1:1 <part id>/<component objectid> XML parity.",
+            "Run 2-agent red-team debate and real BambuStudio CLI --slice 0 + G-code inspection BEFORE media work; calibrate Cycles shaders with AgX - Punchy, deep-chroma low-luminance linear RGB, and WEIGHTED_NORMAL (36 deg), then run animatic + 6-keyframe macro checks and continuity/bitstream gates."
+          ],
+          "when": "When building multi-material 3D-printed assemblies for Bambu Lab H3C (TPU 75A/PLA/PETG/Silk+) or producing a MakerWorld launch pack with CAD wireframe wipes and gallery cards."
+        },
         "plate-nesting-screen": {
           "gates": [
             "Oversize fixtures must be rejected; do not accept negative rectangles, parts outside the boundary, or duplicated/missing inventory.",
@@ -25792,11 +25819,11 @@
             "Aggressive denoising at low sample counts can make noise crawl between frames; thresholds here are practitioner guidance, not measured."
           ],
           "review": {
-            "by": "Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (AMEND; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: JEV System One 3D Pipeline Auditor",
+            "by": "Controller re-read 2026-12-02 (Hybrid 3D+SVG cinematics, verify-video-bitstream.py gate, and Apple Silicon Metal persistent_data shader-drop R11 update verified). Prior: Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (AMEND; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: JEV System One 3D Pipeline Auditor",
             "kind": "static-routing-review",
             "source_hashes": {
-              "knowledge/30-lighting-render/render-engines.md": "8595211d0143cfccfbab43c1656f2bf9b495b358a4531b46ef230f1d730ac2e8",
-              "knowledge/30-lighting-render/video-animation-cinematics.md": "3919a180a8f3b7c701f1d76d1aa3ee8fbe567d5aa642ea935abe91bad2023bfd"
+              "knowledge/30-lighting-render/render-engines.md": "3e8a81e8a1d8fdacaf67351755cce901a2f8de1a5a91ceb4e54e0565dd48ab33",
+              "knowledge/30-lighting-render/video-animation-cinematics.md": "d6136f9cfe91d1313a0ec4d9588b9f0029eff81f1ceb1022468b1d7ec92f3d6d"
             }
           },
           "sources": [
@@ -26003,11 +26030,11 @@
             "Live-URL checks prove loading, layout and console cleanliness; real-device touch and search indexing stay manual."
           ],
           "review": {
-            "by": "Written from the CK-001 r01/r02 and DC-01 R02/R03 publications and verified on the live pages, 2026-09-18.",
+            "by": "Controller re-read 2026-12-02 (MC-RB5320 and ZF8U-H3C pipeline references added to native-build-pipeline-lessons.md). Prior: Written from the CK-001 r01/r02 and DC-01 R02/R03 publications and verified on the live pages, 2026-09-18.",
             "kind": "static-routing-review",
             "source_hashes": {
               "docs/delivery-review-publication.md": "2544a0be212b1a5e1e4e906b99342b85e3a710e8659e58b1e5e5f5262c36de55",
-              "docs/native-build-pipeline-lessons.md": "f3bce9c77b38489998cbf42f9ee068b382a8ad09f782182a5ad61f784c38accb",
+              "docs/native-build-pipeline-lessons.md": "408b1f885e74cf3c76ec54e883624a724f60cbe1f1ae09dbad3d5d2ba5cd1920",
               "scripts/check-html-tag-balance.py": "3fb3f1033942e519dd4aa2c05c307d5a31503dcf783d806723056330467bfefd"
             }
           },
