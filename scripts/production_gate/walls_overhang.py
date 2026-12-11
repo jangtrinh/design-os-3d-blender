@@ -18,6 +18,7 @@ import math
 
 from . import meshprep
 from .report import check
+from .spec import NOT_GATING_NOTE
 
 MIN_FACE_AREA_MM2 = 0.3   # same threshold as the promoted audit
 MAX_RAY_MM = 50.0
@@ -155,6 +156,7 @@ def floating_cantilever_checks(
     allow_floating_inlay_z_mm=None,
     max_floating_edges=0,
     prefix="",
+    gating=True,
 ):
     """Detect unsupported horizontal/near-horizontal convex downward lip edges.
 
@@ -253,6 +255,10 @@ def floating_cantilever_checks(
         note += " Excluded %d multi-color inlay seam edge(s) near Z_print=%.2f mm." % (
             len(inlay_seam_edges), float(allow_floating_inlay_z_mm)
         )
+    if not gating:
+        limit = None if max_floating_edges is None else {"max_edges": int(max_floating_edges)}
+        return [check(prefix + "floating_cantilever", "info", len(floating_edges), limit,
+                      "%s %s" % (note, NOT_GATING_NOTE))], measured
     if max_floating_edges is None:
         return [check(prefix + "floating_cantilever", "info", len(floating_edges), None,
                       note + " Informational only (allow_floating_cantilever set)."

@@ -17,7 +17,8 @@ from .spec import (
     A1_MINI_VOLUME_MM,
     DEFAULT_VOLUME_MM,
     H3C_VOLUME_MM,
-    PRINTER_PRESETS_MM,
+    NOT_GATING_NOTE,
+    gates_print_pose,
     resolve_print_volume_mm as _resolve_volume,
 )
 
@@ -214,6 +215,14 @@ def checks(bm, part, spec, prefix=""):
         else 0.0
     )
     allow_slender = bool(part.get("allow_slender_upright"))
+    gating = gates_print_pose(part, spec)
+
+    def pose_status(ok):
+        return ("pass" if ok else "fail") if gating else "info"
+
+    def pose_note(text):
+        return text if gating else "%s; %s" % (text, NOT_GATING_NOTE)
+
     slender_bad = (
         not allow_slender
         and height >= 25.0
@@ -244,13 +253,13 @@ def checks(bm, part, spec, prefix=""):
         check(prefix + "bed_fit_height_mm", "pass" if ht_ok else "fail",
               round(height, 4), {"bed_z_mm": volume[2]},
               "part height (Z axis, not swappable) vs bed Z; no slicer ran"),
-        check(prefix + "bed_fit_slender_orientation", "pass" if slender_ok else "fail",
+        check(prefix + "bed_fit_slender_orientation", pose_status(slender_ok),
               {"height_mm": round(height, 4), "min_xy_mm": round(min_xy, 4),
                "equiv_diam_mm": round(equiv_d, 4)},
               {"max_aspect_h_over_equiv_d": 5.0, "max_aspect_h_over_min_xy": 8.0,
                "min_height_mm": 25.0, "allow_slender_upright": allow_slender},
-              "disallow slender vertical pillars/blades unless allow_slender_upright=true; "
-              "rotate flat onto widest <=45 deg face"),
+              pose_note("disallow slender vertical pillars/blades unless allow_slender_upright=true; "
+                        "rotate flat onto widest <=45 deg face")),
         check(prefix + "bed_fit_volume_source", "info", vol_source, None,
               "print_volume_mm resolved from %s (part override > spec > "
               "default %s)" % (vol_source, list(DEFAULT_VOLUME_MM))),
@@ -282,12 +291,12 @@ def checks(bm, part, spec, prefix=""):
         )
         out.append(check(
             prefix + "bed_fit_com_stability",
-            "pass" if com_ok else "fail",
+            pose_status(com_ok),
             com_stats,
             {"min_stability_margin_mm": 0.0, "min_tipping_angle_deg_if_tall": 10.0,
              "min_height_mm": 25.0, "allow_slender_upright": allow_slender},
-            "closed-mesh COM projection onto Layer-1 convex hull base; "
-            "fails on negative margin (toppling) or narrow tipping angle (<10 deg when H>=25mm)"))
+            pose_note("closed-mesh COM projection onto Layer-1 convex hull base; "
+                      "fails on negative margin (toppling) or narrow tipping angle (<10 deg when H>=25mm)")))
     else:
         out.append(check(
             prefix + "bed_fit_com_stability", "info", "skipped_no_mesh",

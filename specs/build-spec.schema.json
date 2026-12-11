@@ -29,7 +29,7 @@
       "type": "array", "description": "DECLARED ONLY. Physical trials the owner still owes (print, fit, torque, heat). Copied into report.exclusions.",
       "items": {"type": "string"}
     },
-    "printer_preset": {"type": "string", "enum": ["bambu-x1c-p1s-a1", "bambu-a1-mini", "bambu-lab-h3c"], "description": "Optional named printer build-volume preset used when print_volume_mm is omitted (bambu-lab-h3c => [330, 320, 325] mm)."},
+    "printer_preset": {"type": "string", "enum": ["bambu-x1c-p1s-a1", "bambu-a1-mini", "bambu-lab-h3c"], "description": "Optional named printer build-volume preset used when print_volume_mm is omitted (bambu-lab-h3c => [330, 320, 325] mm). bambu-lab-h3c also turns on print-pose gating: bed_fit_com_stability, bed_fit_slender_orientation and floating_cantilever can fail a part; under any other preset (or none) they are measured and reported as info."},
     "print_volume_mm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "exclusiveMinimum": 0}, "description": "Optional. Printer build volume X,Y,Z in mm, default [256, 256, 256] (X1C/P1S/A1 shared bed). Overridable per part with the same field name."},
     "brim_margin_mm": {"type": "number", "minimum": 0, "description": "Optional. Material added around the footprint by a brim, subtracted from usable bed X/Y, default 5. Overridable per part with the same field name."},
     "max_floating_cantilever_edges": {"type": "integer", "minimum": 0, "description": "Optional (default 0). Spec-wide default maximum allowed unsupported floating cantilever lip edges; overridable per part."}
@@ -50,8 +50,9 @@
         "max_overhang_deg": {"type": "number", "description": "Optional (default 45). Angle from the build axis beyond which a face counts as an overhang."},
         "max_overhang_area_pct": {"type": "number", "description": "Optional. If present the overhang screen becomes a gate; if absent it is reported as info only."},
         "allow_floating_inlay_z_mm": {"type": "number", "minimum": 0, "description": "Optional. Print-Z height (mm) of a multi-color SwapTek inlay backing seam excluded from floating_cantilever failures."},
-        "max_floating_cantilever_edges": {"type": "integer", "minimum": 0, "description": "Optional (default 0). Maximum allowed unsupported floating cantilever lip edges."},
+        "max_floating_cantilever_edges": {"type": "integer", "minimum": 0, "description": "Optional (default 0). Maximum allowed unsupported floating cantilever lip edges. Gates only where print-pose gating applies (printer_preset bambu-lab-h3c); elsewhere the count is reported as info."},
         "allow_floating_cantilever": {"type": "boolean", "description": "Optional (default false). If true, floating_cantilever is reported as info only."},
+        "allow_slender_upright": {"type": "boolean", "description": "Optional (default false). If true, a tall slender part is allowed to stand upright: it waives the slender-orientation limit and the tipping-angle limit of the COM stability check (a negative stability margin still fails). Only matters where print-pose gating applies (printer_preset bambu-lab-h3c)."},
         "expected_shells": {"type": "integer", "minimum": 1, "description": "Optional (default 1). Number of separate closed surfaces the part must have."},
         "features": {"type": "array", "items": {"$ref": "#/$defs/feature"}, "description": "Optional. Measured features. Anything not listed here is NOT measured."},
         "printer_preset": {"type": "string", "enum": ["bambu-x1c-p1s-a1", "bambu-a1-mini", "bambu-lab-h3c"], "description": "Optional per-part printer build-volume preset (overrides spec-level printer_preset when print_volume_mm is absent)."},

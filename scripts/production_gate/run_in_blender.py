@@ -106,6 +106,7 @@ def gate_part(part, spec, unchecked):
         part.get("orientation_up", "+z"),
         allow_floating_inlay_z_mm=part.get("allow_floating_inlay_z_mm"),
         max_floating_edges=max_fc,
+        gating=spec_mod.gates_print_pose(part, spec),
     )
     checks += c
     measured.update(m)

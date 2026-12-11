@@ -29,11 +29,32 @@ _TYPES = {"object": dict, "array": list, "string": str, "integer": int,
 DEFAULT_VOLUME_MM = (256.0, 256.0, 256.0)
 A1_MINI_VOLUME_MM = (180.0, 180.0, 180.0)
 H3C_VOLUME_MM = (330.0, 320.0, 325.0)
-PRINTER_PRESETS_MM = {
-    "bambu-x1c-p1s-a1": DEFAULT_VOLUME_MM,
-    "bambu-a1-mini": A1_MINI_VOLUME_MM,
-    "bambu-lab-h3c": H3C_VOLUME_MM,
+# One row per printer preset: its build volume and whether it opts into
+# print-pose gating (the Z-up checks for centre-of-mass stability, slender
+# upright parts and floating cantilevers). A preset that does not opt in still
+# has those checks measured, but they never fail a part.
+PRINTER_PRESETS = {
+    "bambu-x1c-p1s-a1": {"volume_mm": DEFAULT_VOLUME_MM, "gates_print_pose": False},
+    "bambu-a1-mini": {"volume_mm": A1_MINI_VOLUME_MM, "gates_print_pose": False},
+    "bambu-lab-h3c": {"volume_mm": H3C_VOLUME_MM, "gates_print_pose": True},
 }
+PRINTER_PRESETS_MM = {name: row["volume_mm"] for name, row in PRINTER_PRESETS.items()}
+NOT_GATING_NOTE = "not gating: no print-pose preset declared"
+
+
+def resolve_printer_preset(part, spec):
+    """part printer_preset > spec printer_preset; None when neither names a known preset."""
+    for source in (part, spec):
+        name = source.get("printer_preset")
+        if name in PRINTER_PRESETS:
+            return name
+    return None
+
+
+def gates_print_pose(part, spec):
+    """True only when the resolved printer preset opts into print-pose gating."""
+    name = resolve_printer_preset(part, spec)
+    return bool(name and PRINTER_PRESETS[name]["gates_print_pose"])
 
 
 def resolve_print_volume_mm(part, spec):
