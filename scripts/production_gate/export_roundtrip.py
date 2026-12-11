@@ -11,17 +11,24 @@ from __future__ import annotations
 
 import os
 import struct
+from pathlib import Path
 
 import bpy
 
-from . import dimensions, meshprep, topology
+from . import GATE_NAME, dimensions, meshprep, topology
 from .report import check, sha256_file
 
-HEADER = b"production-gate binary STL - millimetres - NOT MANUFACTURING APPROVED"
+HEADER = ("%s binary STL - millimetres - NOT MANUFACTURING APPROVED" % GATE_NAME).encode("ascii")
+# "<folder holding this package>/<entry script>", e.g. scripts/production-gate.py
+GENERATED_BY = "%s/%s.py" % (os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), GATE_NAME)
 
 
-def write_stl(tris, path):
-    """tris: list of (a, b, c) mathutils Vectors already in mm."""
+def write_stl(tris, path, export_dir=None):
+    """tris: list of (a, b, c) mathutils Vectors already in mm. The recorded
+    "file" is relative to export_dir, so it is the same on every run and never
+    depends on the current directory or on what the directory already holds.
+    Without export_dir there is no base to be relative to, so the absolute path
+    is recorded (scripts/prepare-for-h3c.py reads it back and opens it)."""
     with open(path, "wb") as fh:
         fh.write(HEADER.ljust(80, b" ")[:80])
         fh.write(struct.pack("<I", len(tris)))
@@ -30,14 +37,18 @@ def write_stl(tris, path):
             n = n.normalized() if n.length_squared > 0 else n
             fh.write(struct.pack("<12fH", n.x, n.y, n.z, a.x, a.y, a.z,
                                  b.x, b.y, b.z, c.x, c.y, c.z, 0))
-    return {"file": os.path.abspath(path), "triangles": len(tris),
+    recorded = (os.path.abspath(path) if export_dir is None
+                else Path(os.path.relpath(path, export_dir)).as_posix())
+    return {"file": recorded,
+            "_abs_file": os.path.abspath(path),
+            "triangles": len(tris),
             "sha256": sha256_file(path)}
 
 
 def export_part(bm, part, export_dir):
     tris = meshprep.triangles(bm)
     path = os.path.join(export_dir, "%s.stl" % part["id"])
-    entry = write_stl(tris, path)
+    entry = write_stl(tris, path, export_dir)
     entry.update({"id": part["id"], "object": part["object"],
                   "dims_mm": [round(v, 4) for v in meshprep.bbox_mm(bm)],
                   "units": "mm", "status": "UNRELEASED_DIGITAL_CHECK_ONLY"})
@@ -48,7 +59,8 @@ def verify_roundtrip(entry, part, prefix=""):
     """Wipe the file, re-import one STL, re-run topology + bbox. Returns checks."""
     bpy.ops.wm.read_homefile(use_empty=True)
     before = set(bpy.data.objects)
-    res = bpy.ops.wm.stl_import(filepath=entry["file"], global_scale=1.0,
+    stl_path = entry.get("_abs_file") or entry["file"]
+    res = bpy.ops.wm.stl_import(filepath=stl_path, global_scale=1.0,
                                 use_scene_unit=False, forward_axis="Y", up_axis="Z")
     new = [o for o in bpy.data.objects if o not in before]
     if res != {"FINISHED"} or len(new) != 1:
@@ -58,7 +70,7 @@ def verify_roundtrip(entry, part, prefix=""):
     obj = new[0]
     bm = meshprep.raw_mm_bmesh(obj.data, scale=1.0)
     checks = [check(prefix + "roundtrip_import", "pass",
-                    {"file": os.path.basename(entry["file"]),
+                    {"file": os.path.basename(stl_path),
                      "sha256": entry["sha256"], "triangles": entry["triangles"]},
                     None, "written in mm, re-parsed by Blender's STL reader")]
     topo, _m = topology.evaluate(bm, part.get("expected_shells", 1),
@@ -72,10 +84,11 @@ def verify_roundtrip(entry, part, prefix=""):
 
 
 def manifest(entries):
+    clean_entries = [{k: v for k, v in e.items() if not k.startswith("_")} for e in entries]
     return {
         "units": "mm",
-        "generated_by": "scripts/production-gate.py",
-        "parts": entries,
+        "generated_by": GENERATED_BY,
+        "parts": clean_entries,
         "status": "NOT_MANUFACTURING_APPROVED",
         "prohibited_claim": ("A watertight STL that matches its declared dimensions "
                              "does not establish load capability, assembly fit, print "

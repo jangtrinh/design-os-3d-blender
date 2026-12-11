@@ -9,6 +9,11 @@ The spec exists to stop the failure this repository has already paid for: a
 scene that looks right, is committed, and only later turns out to be the wrong
 size, unprintable, or missing a hole. Media that "looks right" is not acceptance.
 
+## Version and sync
+
+The gate (`scripts/production_gate/`, `scripts/production-gate.py`, this schema, `scripts/fit_check.py`) is the single source; other repos hold verified copies pinned by `scripts/production_gate/GATE_MANIFEST.json` (sha256 per file, `checker_version`).
+`generator_commit` is the HEAD the manifest was generated from (never the commit that contains it), so `python3 scripts/gate-manifest.py --check` compares only `checker_version` and file hashes; rerun `python3 scripts/gate-manifest.py` after any edit to those files.
+
 ## Read this first: what a PASS is, and is not
 
 A green gate is **digital evidence about the checks actually run**. It is not
@@ -43,9 +48,10 @@ gate did not make it.
    `orientation_up`, `max_overhang_deg`, and — if you want the overhang figure
    to be a gate rather than a note — `max_overhang_area_pct`.
 5. List every bore that matters under `features`. **A feature you do not list is
-   not measured.** Give `fastener` when the diameter comes from a standard; the
-   gate then also checks the declared diameter against the published table and
-   prints the `table_source` it used.
+   not measured, and a feature you list that the gate cannot measure FAILS** (see
+   "Pockets, slots and bays: probes and waivers"). Give `fastener` when the
+   diameter comes from a standard; the gate then also checks the declared
+   diameter against the published table and prints the `table_source` it used.
 6. Put the trials you still owe in `physical_evidence`, and any load case in
    `load_cases`. The gate never evaluates them; it copies them into
    `exclusions[]` so the gap stays visible in the record.
@@ -63,6 +69,69 @@ stage remains visible and does not remove physical manufacturing requirements.
 
 The field-by-field contract is `specs/build-spec.schema.json`; it is the single
 source of truth and `scripts/production_gate/spec.py` validates against it.
+
+## Pockets, slots and bays: probes and waivers
+
+Only `"type": "hole"` has a recogniser. A `boss`, a `slot` or a `probe` feature is
+measured by **probes you author from the design**, never read off the mesh:
+
+| Field | Each entry must be | Check name |
+|---|---|---|
+| `void_points_mm` | `[x, y, z]` OUTSIDE the solid | `feature_<id>_void[i]` |
+| `solid_points_mm` | `[x, y, z]` INSIDE the solid | `feature_<id>_solid[i]` |
+| `wall_at` | `{"from_mm": [x,y,z], "dir": [dx,dy,dz], "min_mm": n, "max_mm": n, "entry_max_mm": n}`: `from_mm` in void; thickness = distance between the first surface hit (entering) and the next hit (leaving) must lie in `[min_mm, max_mm]` (`min_mm` <= `max_mm`); the first hit must lie within `entry_max_mm` of `from_mm` (default 5.0), otherwise the line fails "no wall within entry_max_mm" because it would be measuring another wall; no hit fails | `feature_<id>_wall[i]` |
+
+- **Frame and units:** the same as `center_mm` of a hole: the scene's world space
+  after modifiers and `matrix_world`, in millimetres (1 Blender unit = 1 m).
+- Probe fields are optional on any feature. A `hole` keeps its own measurement and
+  the probes are extra checks. A feature of type `"probe"` (for a pocket or bay that is
+  not a hole/boss/slot) needs `id` and at least one probe field; `axis`, `center_mm`,
+  `diameter_mm`, `tol_mm` are not needed there. `hole`, `boss` and `slot` keep their
+  required fields.
+- **Finite numbers only.** Every probe coordinate, direction, limit and
+  `probe_surface_tol_mm` must be a finite number. NaN and Infinity (also `1e999`) are
+  rejected when the spec is loaded (exit 2), and a probe that still carries one fails
+  its own check instead of passing as empty space. A `dir` of zero length is invalid.
+- **Anchor to material.** A feature measured by probes (anything but a hole) needs at
+  least one `solid_points_mm` entry or one `wall_at` entry. Void points alone are
+  satisfied by space anywhere, also outside the part, so a void-only set fails the
+  check `feature_<id>_solid_anchor` ("void-only probe set: add a solid point just
+  outside the opening or a wall_at line"). Put a solid point 0.10 mm outside the
+  opening on each side you care about. The coverage audit requires this check to pass.
+- Each check carries the point and the measured value (`inside_solid`,
+  `surface_distance_mm`, `thickness_mm`, and for `wall_at` also `entry_distance_mm`). `probe_surface_tol_mm` (default 0.05) is
+  the distance under which a point is declared "on the surface, move it" and fails:
+  put points at least that far inside the opening, e.g. 0.10 mm inset from the
+  nominal corner of the cutout.
+- Inside/outside is decided by ray parity along five fixed non-axis-aligned
+  directions with a majority vote. If the part mesh is not a closed solid every probe
+  fails with that reason.
+- **No probe and no waiver = FAIL.** The check `feature_<id>_measured` fails and names
+  both ways out. There is no silent skip for a declared feature.
+- **Waiver:** on the feature, `"waiver": {"time": "<ISO date/time>", "owner_words":
+  "<verbatim owner sentence>"}`. Both must be non-empty strings, otherwise the
+  feature fails. A waived feature gets status `waived`: it does not fail the gate, it
+  is never a pass, it is listed under the report's top-level `waivers` and printed in
+  the run summary, and the coverage audit lists it under `waivers` too. Probes take
+  precedence: a feature with probes is measured and its waiver ignored. The same words
+  belong in `state.md` as `GATE WAIVED <time> "<owner words>"` (AGENTS.md).
+- A probe proves the listed points and lines only. It does not prove the space between
+  them, printed shrinkage, or that a real connector fits.
+
+Worked example (`specs/examples/cutout-probe.spec.json`): a 16.5 x 9.0 mm USB-C
+pass-through centred on the origin of a 10 mm thick block, with the four corner void
+points inset 0.10 mm, solid points just outside the long walls, and a 2.0 mm wall
+between the opening and the next bay:
+
+```json
+{"id": "usbc", "type": "slot", "axis": "z", "center_mm": [0, 0, 0], "diameter_mm": 9.0, "tol_mm": 0.1,
+ "void_points_mm": [[8.15, 4.4, 0], [-8.15, 4.4, 0], [8.15, -4.4, 0], [-8.15, -4.4, 0], [0, 0, 0]],
+ "solid_points_mm": [[8.35, 0, 0], [-8.35, 0, 0], [0, 4.6, 0]],
+ "wall_at": [{"from_mm": [8.0, 0, 0], "dir": [1, 0, 0], "min_mm": 1.8, "max_mm": 2.2}]}
+```
+
+The same opening printed at 12.0 x 5.2 mm fails `feature_usbc_void[0..3]` (the corner
+points land in material); a 1.8 mm wall against `min_mm` 2.0 fails `feature_usbc_wall[0]`.
 
 ## Running the gate
 
@@ -111,9 +180,15 @@ in the report and export manifest, with matching objects and current byte hashes
 
 Every declared part needs a positive authored wall limit, actual passing wall
 samples, topology/dimensions/units/scales/bed screens, declared feature checks and
-STL roundtrip results. Declared overhang limits must pass too. Additional generic
+STL roundtrip results. Declared overhang limits must pass too. A declared `boss`/`slot`/`probe`
+feature must carry probes (all passing) or a valid waiver; a waived feature is accepted as
+"declared, not measured, waived" and listed under `waivers` in the audit result. The audit takes
+the waived set from the SPEC: each spec-waived feature must read exactly `waived` in the report
+(a `pass` there is an edited report and is rejected), carry the spec's `time` and `owner_words`,
+and appear in the report's `waivers` list; a `waived` row or a `waivers` entry the spec does not
+back is rejected too. Additional generic
 `required_checks` apply per part. Explicit `feature_*` names require declared owners
-and apply to those parts only. Unsupported boss/slot measurements and skipped
+and apply to those parts only. A boss/slot with neither probes nor a valid waiver and skipped
 fastener-table checks remain incomplete. Legitimate informational exclusions, such
 as unconfigured overhang or no declared features, are retained rather than hidden.
 
@@ -146,7 +221,7 @@ source review, visual judgment and physical qualification separate.
 | `bbox_dims_mm` | The world-space bounding box matches the declared size within tolerance | That interior geometry is right — a bounding box is three numbers |
 | `scale_applied` | Object scale is 1,1,1, so local mesh data equals world geometry | Nothing else; but without it, correct world dimensions can hide a mesh that exports wrong |
 | `scene_unit_system`, `scene_scale_length` | Millimetres in the report mean millimetres | — |
-| `wall_thickness_screen` | **SCREEN.** Opposing-normal rays from sampled centroids meet the declared wall limit | Not exhaustive: primary selection uses faces at least 0.3 mm²; only an empty primary set enables the all-positive-face fallback in 1.0.2. Mixed-size faces can leave thin regions unsampled |
+| `wall_thickness_screen` | **SCREEN.** Opposing-normal rays from sampled centroids meet the declared wall limit | Not exhaustive: primary selection uses faces at least 0.3 mm²; only an empty primary set enables the all-positive-face fallback in 1.0.3. Mixed-size faces can leave thin regions unsampled |
 | `overhang_area_pct` | **SCREEN.** The share of surface area facing within `max_overhang_deg` of build-down | Not a printability verdict — bridging, support generation and slicer settings are not modelled |
 | `feature_*_bore_clear` | The axial probe passes through a through hole, or reaches the floor of a blind one | That the hole is in the right place relative to anything else |
 | `feature_*_diameter_mm` | The modelled bore measures that diameter at `center_mm` (median-filtered radial rays, verified to 0.05 mm against known 3.4 and 5.0 mm bores) | Printed diameter — FDM holes come out undersize; nothing about roundness away from `center_mm` |
@@ -158,6 +233,9 @@ source review, visual judgment and physical qualification separate.
 | `bed_fit_footprint_mm` | **SCREEN.** Sorted footprint (plus brim margin) fits within usable bed X/Y: `min(footprint_xy) < min(bed_xy - 2*brim)` and `max(footprint_xy) < max(bed_xy - 2*brim)`. 90° in-plane rotation is allowed (slicer may swap X/Y) | That a diagonal or off-centre placement is possible; that the part will adhere; that supports will fit |
 | `bed_fit_height_mm` | **SCREEN.** Part height (Z axis) fits within bed Z dimension: `height < bed_z` | Print success, bridging, slicing behaviour, or support clearance |
 | `bed_fit_volume_source` | **INFO.** `print_volume_mm` resolved from part override, spec-level declaration, or default `[256, 256, 256]` (X1C/P1S/A1 shared bed) | — |
+| `bed_fit_com_stability` | **SCREEN, print-pose gated.** The closed-mesh centre of mass projects inside the first-layer convex hull (margin > 0), and for parts 25 mm or taller the tipping angle is at least 10° unless `allow_slender_upright` | That the part adheres or survives vibration; it assumes the modelled pose is the print pose, Z up. Gates only under `printer_preset: bambu-lab-h3c`; otherwise `info` with the measured values and the note "not gating: no print-pose preset declared", and the report's `coverage.unchecked` gains one line per part ("print-pose checks not gating: no print-pose preset declared") |
+| `bed_fit_slender_orientation` | **SCREEN, print-pose gated.** No pillar or blade at 25 mm or taller with height over 5x its equivalent diameter or 8x its short side, unless `allow_slender_upright` | The best orientation; it only flags the modelled one. Same gating rule as above |
+| `floating_cantilever` | **SCREEN, print-pose gated.** Count of convex downward lip edges with open air below, against `max_floating_cantilever_edges` (default 0) | That supports are unnecessary elsewhere; edges shorter than 1.5 mm and the top 0.25 mm are not counted. Same gating rule; `allow_floating_cantilever` forces `info` |
 | `bed_fit_a1_mini_compatible` | **INFO.** Part footprint (plus brim margin) and height also fit within A1 mini bed `[180, 180, 180]` mm. Informational only; **never fails the gate** | Actual A1 mini print success or compatibility with other machines |
 
 Tables in use: ISO 273 clearance holes, ISO 4762 socket-head cap screw heads,

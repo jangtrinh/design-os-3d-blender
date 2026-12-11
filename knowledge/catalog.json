@@ -2,7 +2,7 @@
   "boundaries": "Local text inventory; no execution or technical certification. research/tools, binaries, caches, generated media and unselected builds excluded. Imported text retained as provenance; only explicitly portable references route by default.",
   "counts": {
     "asset-example": 30,
-    "execution-source": 168,
+    "execution-source": 177,
     "imported-reference": 47,
     "knowledge": 61,
     "research-synthesis": 76,
@@ -13419,7 +13419,7 @@
       "name": null,
       "path": "knowledge/catalog-config.json",
       "related": [],
-      "sha256": "756c648361b37765830b1b3415a4ed93f5a83ce9516650b69c77ba1a94b39deb",
+      "sha256": "ad2546fa83a3e07d2b912c670e9beb5f7d3d0de840fca3609158ad13b9b8b872",
       "tags": [],
       "title": "catalog-config.json",
       "use": "read"
@@ -13950,7 +13950,7 @@
       "name": null,
       "path": "knowledge/generated-workflows.md",
       "related": [],
-      "sha256": "2b6e2c0b23569d8edec21ebfa2f4556f6caacca0026777b865796145377e7f02",
+      "sha256": "63b5b9806f71860cb5bdaea500438c6dfb9d483881c50148ba549374be794512",
       "tags": [],
       "title": "Generated Blender workflow playbook",
       "use": "read-verify"
@@ -21382,6 +21382,34 @@
       "use": "inspect-adapt"
     },
     {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 622,
+      "loads_with": [],
+      "name": null,
+      "path": "scripts/fit_check.py",
+      "related": [],
+      "sha256": "a4ac9966fb8b1b91afbb7e035bef2d6d6b1bc5d07be4bfa7ad80ccfbc747c833",
+      "tags": [],
+      "title": "fit_check.py",
+      "use": "inspect-adapt"
+    },
+    {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 160,
+      "loads_with": [],
+      "name": null,
+      "path": "scripts/gate-manifest.py",
+      "related": [],
+      "sha256": "50426a33199a593662c2ca7ac78833a33f9740b2c2031da60805d70d125b991c",
+      "tags": [],
+      "title": "gate-manifest.py",
+      "use": "inspect-adapt"
+    },
+    {
       "annotation": {
         "basis": "Static scout report; routing review only, no runtime or physical certification.",
         "caution": "main deletes all objects; fixed profile sampling, incomplete drive/housing and no ratio/contact/manifold checks. Raw count/success text is not acceptance.",
@@ -21949,64 +21977,86 @@
     },
     {
       "description": "",
-      "headings": [],
+      "headings": [
+        {
+          "line": 37,
+          "text": "The same bytes ship in several repos under different names. The script name"
+        },
+        {
+          "line": 38,
+          "text": "(production-gate.py, part-gate.py) decides the package folder next to it"
+        },
+        {
+          "line": 39,
+          "text": "(production_gate/, part_gate/) and every label printed or written."
+        }
+      ],
       "kind": "execution-source",
-      "lines": 137,
+      "lines": 156,
       "loads_with": [],
       "name": null,
       "path": "scripts/production-gate.py",
       "related": [],
-      "sha256": "85ba67d838058a3419e29b951d7f2e8c31aaa07057a4e20bdd001230e95d7294",
+      "sha256": "d88f8fb1ec57e88742547cc9dbd4f4ad8696da99113711b6172abb6bff7e876e",
       "tags": [],
-      "title": "production-gate.py",
+      "title": "The same bytes ship in several repos under different names. The script name",
       "use": "inspect-adapt"
     },
     {
       "description": "",
-      "headings": [],
+      "headings": [
+        {
+          "line": 15,
+          "text": "Folder name with dashes (production_gate -> production-gate): labels the"
+        },
+        {
+          "line": 16,
+          "text": "entry script, STL header and manifest in whichever repo hosts this copy."
+        }
+      ],
       "kind": "execution-source",
-      "lines": 7,
+      "lines": 17,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/__init__.py",
       "related": [],
-      "sha256": "109af94e2ef97a6a80d27bfb9d41dfe27bc264fc0f0893b51633f015170db5dc",
+      "sha256": "5d445de8ed41156172c2a94f48a3bc871b29ebb5d753e61e63057303a168713e",
       "tags": [],
-      "title": "__init__.py",
+      "title": "Folder name with dashes (production_gate -> production-gate): labels the",
       "use": "inspect-adapt"
     },
     {
       "description": "",
       "headings": [],
       "kind": "execution-source",
-      "lines": 85,
+      "lines": 304,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/bed_fit.py",
       "related": [],
-      "sha256": "13b74015de6e7493f87a5452c75812c1d4eef62c5953d14b16ccf9286909007b",
+      "sha256": "6060866b5e9e1b8d18f13ca1eb9cf4a69aa37e3585d772ae9caecb2c6a05e77c",
       "tags": [],
       "title": "bed_fit.py",
       "use": "inspect-adapt"
     },
     {
       "annotation": {
-        "basis": "Independent source/caller review and read-only audit of the saved C03 twelve-family gate/STL evidence, 2026-09-18; behavioral regressions in test_coverage_audit.py.",
+        "basis": "Independent source/caller review and read-only audit of the saved C03 twelve-family gate/STL evidence, 2026-09-18; behavioral regressions in test_coverage_audit.py. Waiver derivation and output-path guards re-read and independently reviewed 2026-12-11.",
         "caution": "Coverage/current-byte audit only: does not remeasure geometry or authenticate reports, authored requirements or prior checker code. Covers declared parts/features, not all assembly objects. Original wall/feature sampling limits persist; manufacture remains BLOCKED.",
-        "effects": "Reads explicit scene/spec/gate/manifest/STL files and auditor source hashes. The CLI creates a new audit JSON outside the original export directory; original artifacts are not changed.",
-        "reviewed_sha256": "7877886e67a9be0522059dfc4345c9c171459ee20668b411092c96a103748c35",
+        "effects": "Reads explicit scene/spec/gate/manifest/STL files and auditor source hashes. The CLI creates a new audit JSON outside the original export directory (it replaces a previous audit only with --overwrite-audit-report); original artifacts are not changed.",
+        "reviewed_sha256": "edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f",
         "runtime": "Host Python standard library only; no Blender process or bpy import on the audit route"
       },
       "annotation_revision": "matched",
       "description": "",
       "headings": [],
       "kind": "execution-source",
-      "lines": 165,
+      "lines": 229,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/coverage.py",
       "related": [],
-      "sha256": "7877886e67a9be0522059dfc4345c9c171459ee20668b411092c96a103748c35",
+      "sha256": "edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f",
       "tags": [],
       "title": "coverage.py",
       "use": "inspect-adapt"
@@ -22015,12 +22065,12 @@
       "description": "",
       "headings": [],
       "kind": "execution-source",
-      "lines": 132,
+      "lines": 187,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/coverage_checks.py",
       "related": [],
-      "sha256": "df07f20b16e9484198f1f41d2e1e2563db4cfbf80ee9366011b24b7cc7c27b7e",
+      "sha256": "e0fd454ef19bdca96aa53bf8d9b35f4b5f5982462b1b4f1acdfe0bb1a8ab936d",
       "tags": [],
       "title": "coverage_checks.py",
       "use": "inspect-adapt"
@@ -22041,16 +22091,21 @@
     },
     {
       "description": "",
-      "headings": [],
+      "headings": [
+        {
+          "line": 22,
+          "text": "\"<folder holding this package>/<entry script>\", e.g. scripts/production-gate.py"
+        }
+      ],
       "kind": "execution-source",
-      "lines": 83,
+      "lines": 96,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/export_roundtrip.py",
       "related": [],
-      "sha256": "b4183f34747fc7f1d54af1ab00ac13454390f54f41d326e5b924e09a8878e92c",
+      "sha256": "7742309a030282d50357da03dd901cbed40686fb74b5e4fe1c09c94ae797964f",
       "tags": [],
-      "title": "export_roundtrip.py",
+      "title": "\"<folder holding this package>/<entry script>\", e.g. scripts/production-gate.py",
       "use": "inspect-adapt"
     },
     {
@@ -22092,12 +22147,26 @@
       "description": "",
       "headings": [],
       "kind": "execution-source",
-      "lines": 245,
+      "lines": 310,
+      "loads_with": [],
+      "name": null,
+      "path": "scripts/production_gate/feature_probes.py",
+      "related": [],
+      "sha256": "ed807b1a58cd68ce4f00788e06b4277c1c82d371c9e7bdbec12db67a7aef97c2",
+      "tags": [],
+      "title": "feature_probes.py",
+      "use": "inspect-adapt"
+    },
+    {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 263,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/features_fasteners.py",
       "related": [],
-      "sha256": "dc01148370ad6ae8c78ab8c65900409e504d095ed7e45e823f4ed70a68f610ad",
+      "sha256": "a17dd4900502266d9c5fb5ba41997b1b78b8f6241c05fe4f978111b76ef26793",
       "tags": [],
       "title": "features_fasteners.py",
       "use": "inspect-adapt"
@@ -22118,44 +22187,83 @@
     },
     {
       "description": "",
-      "headings": [],
+      "headings": [
+        {
+          "line": 12,
+          "text": "\"waived\" = a declared feature the owner chose not to measure (spec waiver)."
+        },
+        {
+          "line": 13,
+          "text": "It never fails the gate, is never a pass, and is listed under report[\"waivers\"]."
+        }
+      ],
       "kind": "execution-source",
-      "lines": 90,
+      "lines": 141,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/report.py",
       "related": [],
-      "sha256": "bc6634d495bf76b637840a23296668f6674cc8231b1abb5ab2b6ff10a8abbefd",
+      "sha256": "623f4f11139f621e68722b179f85401556ed58ee3057aaa2e90cec70a3d896a7",
       "tags": [],
-      "title": "report.py",
+      "title": "\"waived\" = a declared feature the owner chose not to measure (spec waiver).",
       "use": "inspect-adapt"
     },
     {
       "description": "",
-      "headings": [],
+      "headings": [
+        {
+          "line": 20,
+          "text": "Package folder name differs per repo; import by the folder this file lives in."
+        }
+      ],
       "kind": "execution-source",
-      "lines": 149,
+      "lines": 186,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/run_in_blender.py",
       "related": [],
-      "sha256": "186a9e86f48a8f507860cf54c628e71cb2b02006be8fc67c5c2c0a2add1e8002",
+      "sha256": "949be12d79e789e5e6178d682eca7e0b30d5f67aadd85c97d91bdb011b06c087",
       "tags": [],
-      "title": "run_in_blender.py",
+      "title": "Package folder name differs per repo; import by the folder this file lives in.",
       "use": "inspect-adapt"
     },
     {
       "description": "",
-      "headings": [],
+      "headings": [
+        {
+          "line": 19,
+          "text": "Copy shipped beside the package (a synced repo) wins; the generator repo keeps"
+        },
+        {
+          "line": 20,
+          "text": "the schema in specs/ two levels up."
+        },
+        {
+          "line": 33,
+          "text": "One row per printer preset: its build volume and whether it opts into"
+        },
+        {
+          "line": 34,
+          "text": "print-pose gating (the Z-up checks for centre-of-mass stability, slender"
+        },
+        {
+          "line": 35,
+          "text": "upright parts and floating cantilevers). A preset that does not opt in still"
+        },
+        {
+          "line": 36,
+          "text": "has those checks measured, but they never fail a part."
+        }
+      ],
       "kind": "execution-source",
-      "lines": 163,
+      "lines": 247,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/spec.py",
       "related": [],
-      "sha256": "d66f627c364b3275ab6c53b1523c78dd816ec369c7497cdb8f872d49f9524c89",
+      "sha256": "6948ab7e8561e1f16b29c1d07cb54bccc1b57a7133fbd21c2f5c3b02e9e29c4f",
       "tags": [],
-      "title": "spec.py",
+      "title": "Copy shipped beside the package (a synced repo) wins; the generator repo keeps",
       "use": "inspect-adapt"
     },
     {
@@ -22174,22 +22282,22 @@
     },
     {
       "annotation": {
-        "basis": "C03 source/caller review and Blender-backed thick/thin/empty/degenerate/coarse controls; historical 29 production regressions, 2026-09-17.",
+        "basis": "C03 source/caller review and Blender-backed thick/thin/empty/degenerate/coarse controls; historical 29 production regressions, 2026-09-17. Floating-edge screen added, re-read and independently reviewed 2026-12-11.",
         "caution": "Fallback samples positive-area triangles only when no nondegenerate triangle meets 0.3 mm2. Mixed-size faces can still hide unsampled thin regions. Rays and overhang percentages do not prove exhaustive thickness, printability, preload or physical strength.",
         "effects": "Copies and triangulates the input BMesh; returns numerical wall/overhang screens and sampling coverage without editing product geometry.",
-        "reviewed_sha256": "5da757ffa3f946e2b1a07158e07840bb82fb0c15ac34969d4e9f60cc4b63fd54",
+        "reviewed_sha256": "6bd44a3d6d8a079e8f108ca79c9e7ada8aea5c81b632a9eb953030344bca376d",
         "runtime": "Blender bmesh in a disposable gate process, world-space millimetres"
       },
-      "annotation_revision": "changed-since-review",
+      "annotation_revision": "matched",
       "description": "",
       "headings": [],
       "kind": "execution-source",
-      "lines": 149,
+      "lines": 269,
       "loads_with": [],
       "name": null,
       "path": "scripts/production_gate/walls_overhang.py",
       "related": [],
-      "sha256": "488c61bf10979a47074a94c61d56ad72f2bb69b51abd4a06bfa54e59096a9f4f",
+      "sha256": "6bd44a3d6d8a079e8f108ca79c9e7ada8aea5c81b632a9eb953030344bca376d",
       "tags": [],
       "title": "walls_overhang.py",
       "use": "inspect-adapt"
@@ -22429,36 +22537,44 @@
         },
         {
           "line": 12,
+          "text": "Version and sync"
+        },
+        {
+          "line": 17,
           "text": "Read this first: what a PASS is, and is not"
         },
         {
-          "line": 33,
+          "line": 38,
           "text": "Writing a spec"
         },
         {
-          "line": 67,
+          "line": 73,
+          "text": "Pockets, slots and bays: probes and waivers"
+        },
+        {
+          "line": 136,
           "text": "Running the gate"
         },
         {
-          "line": 92,
+          "line": 161,
           "text": "What each check proves — and does not"
         },
         {
-          "line": 94,
+          "line": 163,
           "text": "Audit existing coverage without rebuilding"
         },
         {
-          "line": 138,
+          "line": 213,
           "text": "Geometry predicates"
         }
       ],
       "kind": "workflow",
-      "lines": 166,
+      "lines": 244,
       "loads_with": [],
       "name": null,
       "path": "specs/README.md",
       "related": [],
-      "sha256": "6c032881cd113f59cdba8a37a871b73db0bf9b97327de32c17e64ec920e1cc84",
+      "sha256": "1fe3c1808ba00affc31f3ec6c9414c393e6c713313be4ac099e3e58269eb196a",
       "tags": [],
       "title": "Build specs and the production gate",
       "use": "read"
@@ -23181,7 +23297,7 @@
       "name": null,
       "path": "tests/production-gate/gate_harness.py",
       "related": [],
-      "sha256": "aa3647fd6bc733c4d6c892685cabc83ecc1b1ea3cce0db23431284e19db69602",
+      "sha256": "e233d403c5b1e12ce720c59caa2a852e11a7a674c6cd491aca7867c60c627c55",
       "tags": [],
       "title": "gate_harness.py",
       "use": "inspect-adapt"
@@ -23204,14 +23320,56 @@
       "description": "",
       "headings": [],
       "kind": "execution-source",
-      "lines": 253,
+      "lines": 66,
+      "loads_with": [],
+      "name": null,
+      "path": "tests/production-gate/make_probe_fixtures.py",
+      "related": [],
+      "sha256": "46ac3385f4c174ccd5360ca4ee149975d037c7a3ff5015ebcb8d97767b8c124d",
+      "tags": [],
+      "title": "make_probe_fixtures.py",
+      "use": "inspect-adapt"
+    },
+    {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 286,
       "loads_with": [],
       "name": null,
       "path": "tests/production-gate/test_coverage_audit.py",
       "related": [],
-      "sha256": "8411ef0d80356407ff7f95bbc9f4faefb2509246397b6a0e77a886cdc8fb1b32",
+      "sha256": "5e53b5708c7bc0cecdcaf14976c64ef352cdcca2f339f96dce449a2940ecf68a",
       "tags": [],
       "title": "test_coverage_audit.py",
+      "use": "inspect-adapt"
+    },
+    {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 126,
+      "loads_with": [],
+      "name": null,
+      "path": "tests/production-gate/test_feature_probe_contract.py",
+      "related": [],
+      "sha256": "8c74bcf97976c3764452218058e4329df5e78222e8f256830192aeaf1c3da991",
+      "tags": [],
+      "title": "test_feature_probe_contract.py",
+      "use": "inspect-adapt"
+    },
+    {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 319,
+      "loads_with": [],
+      "name": null,
+      "path": "tests/production-gate/test_feature_probes.py",
+      "related": [],
+      "sha256": "4a3f38654cf36a7138fd80b8c57d166c05a994c2b6556a89efc7188cc89cf25f",
+      "tags": [],
+      "title": "test_feature_probes.py",
       "use": "inspect-adapt"
     },
     {
@@ -23232,14 +23390,28 @@
       "description": "",
       "headings": [],
       "kind": "execution-source",
-      "lines": 112,
+      "lines": 124,
       "loads_with": [],
       "name": null,
       "path": "tests/production-gate/test_gate_contract.py",
       "related": [],
-      "sha256": "5bf32b18dd9c0ad2d8102a2d39aae9392355f820938c309b8360b604fccd5cbe",
+      "sha256": "f58159bf7cd80a44a516dd3d80184ec6f8c47ab6429f768436bebef4d7015520",
       "tags": [],
       "title": "test_gate_contract.py",
+      "use": "inspect-adapt"
+    },
+    {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 97,
+      "loads_with": [],
+      "name": null,
+      "path": "tests/production-gate/test_gate_manifest.py",
+      "related": [],
+      "sha256": "1067a96603abc0b1b4ebfd0779491e1b11243dc31f9aae2aae32322dbcd8c2a2",
+      "tags": [],
+      "title": "test_gate_manifest.py",
       "use": "inspect-adapt"
     },
     {
@@ -23282,6 +23454,34 @@
       "sha256": "01774639f20a361bcabcb6b7ff44656383b90fbfb5b886506a39119714895712",
       "tags": [],
       "title": "test_large_span_features.py",
+      "use": "inspect-adapt"
+    },
+    {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 157,
+      "loads_with": [],
+      "name": null,
+      "path": "tests/production-gate/test_print_pose_gating.py",
+      "related": [],
+      "sha256": "a4be28da77ce30df4b4ba5ed27782b474628fb9225d7522990079f375786272a",
+      "tags": [],
+      "title": "test_print_pose_gating.py",
+      "use": "inspect-adapt"
+    },
+    {
+      "description": "",
+      "headings": [],
+      "kind": "execution-source",
+      "lines": 368,
+      "loads_with": [],
+      "name": null,
+      "path": "tests/production-gate/test_probe_hardening.py",
+      "related": [],
+      "sha256": "e7268c7a254d6c23840a268b868ae6b3f6807bf68cd631aee091b94d2fa3b55a",
+      "tags": [],
+      "title": "test_probe_hardening.py",
       "use": "inspect-adapt"
     },
     {
@@ -23352,7 +23552,7 @@
     }
   },
   "schema": 1,
-  "source_digest": "ca66ade62e993aa63c187db8a8b0662982cad07b04b643594820036dc13ec9e9",
+  "source_digest": "f418c156c41449b40ada9161c935eb6fd674573a67582699cf4ec13f6e24ce27",
   "source_hashes": {
     ".agents/skills/blender-agent-core/SKILL.md": "2668920805d7e86f7dcccba670d997d11533cc859785a1b5cbd627671f51d667",
     ".agents/skills/blender-agent-core/references/assembly-sequences.md": "9488f39087d6e1f3d5827ec03cc571b95979247ccac162a212df0b367c97aef7",
@@ -23596,8 +23796,8 @@
     "knowledge/70-cad-precision-robotics/sensor-fusion-state-estimation.md": "eda812e52299751b0ae30b3f8adde753767850a395aa2d0670bbb7285d95dc87",
     "knowledge/70-cad-precision-robotics/thermal-management-actuator-cooling.md": "4bbc3c73cbfc60328b7d83eca45bb9a9f7f8aba28de1ffd48d2c71fc39b6be5a",
     "knowledge/INDEX.md": "cee3260720710a8b87724bc9eac66bce1fa7f89ee54791f11e8c3acbdd05e760",
-    "knowledge/catalog-config.json": "756c648361b37765830b1b3415a4ed93f5a83ce9516650b69c77ba1a94b39deb",
-    "knowledge/generated-workflows.md": "2b6e2c0b23569d8edec21ebfa2f4556f6caacca0026777b865796145377e7f02",
+    "knowledge/catalog-config.json": "ad2546fa83a3e07d2b912c670e9beb5f7d3d0de840fca3609158ad13b9b8b872",
+    "knowledge/generated-workflows.md": "63b5b9806f71860cb5bdaea500438c6dfb9d483881c50148ba549374be794512",
     "research/00-SYNTHESIS.md": "fe6dabff7659a61a30ea4c0169144cf138d27a56e33c070f111d90ac5936e3b9",
     "research/260917-blender-api-contracts.md": "be10db74fd166a9a2f1ec3ca07f0be0643a338c0ca7ad3d8861e129c05f65bde",
     "research/3d-printing-polymer-engineering/01-POLYMER-MATERIALS-TAXONOMY.md": "593b87a33135aa9734fb6e80857794eee902a539cc3a16a2c487fbd43483de57",
@@ -23735,6 +23935,8 @@
     "scripts/check-sequence-continuity.py": "538529d55ca141c88bca8081606756c0f46b92efd4633b4be9013bbe5c5cbffd",
     "scripts/compute-mesh-inertia.py": "5b381924096c47c2c1ae38bb7385447eb008edef85f2d39bed9097d8d9fc1c7d",
     "scripts/export-public-repo.sh": "f4a2e4c506e17d07c0edc347ed47e15ffced2773d500fdbb044ae5d850006116",
+    "scripts/fit_check.py": "a4ac9966fb8b1b91afbb7e035bef2d6d6b1bc5d07be4bfa7ad80ccfbc747c833",
+    "scripts/gate-manifest.py": "50426a33199a593662c2ca7ac78833a33f9740b2c2031da60805d70d125b991c",
     "scripts/generate-cycloid-drive.py": "1364eb417d11e4a4a189864b1a0bc126ed5cf56dc7ded9e8484bf828edd018e8",
     "scripts/generate-procedural-geonodes.py": "294e8ea053d503b169b622bd9bbc804b830f4ecb6161fa1efca9e5baec07e76d",
     "scripts/generate-procedural-rig.py": "2f77cb8f2da4017204e0b6b107248b579e9ac8a51a4f5f11991228cf27e7ab32",
@@ -23763,21 +23965,22 @@
     "scripts/native_review/packets.py": "7eb1071820061527f63303b80aa2fb05cce7869064e0e378d2e218274f33f5ed",
     "scripts/prepare-for-h3c.py": "13696424a31c7b4209cc3102ae71072389f60f89e213c06bb3a969e4446b4480",
     "scripts/prepare-qremeshify-input.py": "80ef45db24f36c2c86d70109308c9a0b394829e9a54e92be125a4562252326c7",
-    "scripts/production-gate.py": "85ba67d838058a3419e29b951d7f2e8c31aaa07057a4e20bdd001230e95d7294",
-    "scripts/production_gate/__init__.py": "109af94e2ef97a6a80d27bfb9d41dfe27bc264fc0f0893b51633f015170db5dc",
-    "scripts/production_gate/bed_fit.py": "13b74015de6e7493f87a5452c75812c1d4eef62c5953d14b16ccf9286909007b",
-    "scripts/production_gate/coverage.py": "7877886e67a9be0522059dfc4345c9c171459ee20668b411092c96a103748c35",
-    "scripts/production_gate/coverage_checks.py": "df07f20b16e9484198f1f41d2e1e2563db4cfbf80ee9366011b24b7cc7c27b7e",
+    "scripts/production-gate.py": "d88f8fb1ec57e88742547cc9dbd4f4ad8696da99113711b6172abb6bff7e876e",
+    "scripts/production_gate/__init__.py": "5d445de8ed41156172c2a94f48a3bc871b29ebb5d753e61e63057303a168713e",
+    "scripts/production_gate/bed_fit.py": "6060866b5e9e1b8d18f13ca1eb9cf4a69aa37e3585d772ae9caecb2c6a05e77c",
+    "scripts/production_gate/coverage.py": "edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f",
+    "scripts/production_gate/coverage_checks.py": "e0fd454ef19bdca96aa53bf8d9b35f4b5f5982462b1b4f1acdfe0bb1a8ab936d",
     "scripts/production_gate/dimensions.py": "a3cedf54de7accca3ee65428cf47ff9ffc41811e52712a3330b1f67733c43a2a",
-    "scripts/production_gate/export_roundtrip.py": "b4183f34747fc7f1d54af1ab00ac13454390f54f41d326e5b924e09a8878e92c",
+    "scripts/production_gate/export_roundtrip.py": "7742309a030282d50357da03dd901cbed40686fb74b5e4fe1c09c94ae797964f",
     "scripts/production_gate/fastener_tables.py": "6b533860dc236d0d79b4481e1c546c194f7eeedd7d60abdaeb825c78a3041d29",
-    "scripts/production_gate/features_fasteners.py": "dc01148370ad6ae8c78ab8c65900409e504d095ed7e45e823f4ed70a68f610ad",
+    "scripts/production_gate/feature_probes.py": "ed807b1a58cd68ce4f00788e06b4277c1c82d371c9e7bdbec12db67a7aef97c2",
+    "scripts/production_gate/features_fasteners.py": "a17dd4900502266d9c5fb5ba41997b1b78b8f6241c05fe4f978111b76ef26793",
     "scripts/production_gate/meshprep.py": "c75f0725a7222557c079bed0527583af440760c9d44708c95d735f6740e042a4",
-    "scripts/production_gate/report.py": "bc6634d495bf76b637840a23296668f6674cc8231b1abb5ab2b6ff10a8abbefd",
-    "scripts/production_gate/run_in_blender.py": "186a9e86f48a8f507860cf54c628e71cb2b02006be8fc67c5c2c0a2add1e8002",
-    "scripts/production_gate/spec.py": "d66f627c364b3275ab6c53b1523c78dd816ec369c7497cdb8f872d49f9524c89",
+    "scripts/production_gate/report.py": "623f4f11139f621e68722b179f85401556ed58ee3057aaa2e90cec70a3d896a7",
+    "scripts/production_gate/run_in_blender.py": "949be12d79e789e5e6178d682eca7e0b30d5f67aadd85c97d91bdb011b06c087",
+    "scripts/production_gate/spec.py": "6948ab7e8561e1f16b29c1d07cb54bccc1b57a7133fbd21c2f5c3b02e9e29c4f",
     "scripts/production_gate/topology.py": "8c3b638fc3599f41f6b67b71039d400dc1b88c16d4fd24baa0c2c354888843a4",
-    "scripts/production_gate/walls_overhang.py": "488c61bf10979a47074a94c61d56ad72f2bb69b51abd4a06bfa54e59096a9f4f",
+    "scripts/production_gate/walls_overhang.py": "6bd44a3d6d8a079e8f108ca79c9e7ada8aea5c81b632a9eb953030344bca376d",
     "scripts/qremeshify-headless-adapter.py": "0f52f3c4128ac38cad74d94e99a3273833c9e2215b86a7599cf5a69970f09454",
     "scripts/render-qremeshify-candidate.py": "4dba52ccc917dfb494193d1c91a22d9501869bf74c6ea76f75e3b770baefa923",
     "scripts/run-qremeshify.py": "ebaa502081eab5448e3d7897991d6ca254727c7a33bfc0587cc5fceca6da10bb",
@@ -23790,7 +23993,7 @@
     "scripts/turntable-preview.py": "b6bea4e24732a9088a75d4ac0f14280b2bc8f0a01d4dfbcb1c3d3d631a65d243",
     "scripts/verify-3dprint-tolerances.py": "77d4cbe20431d8c51802bafec03454c2d9a8039df155d172c94c360ca311b69e",
     "scripts/verify-video-bitstream.py": "91448423830cbec4cfe3fc15d00fa4785979f253fc2c6e50f4a85f944f3f2772",
-    "specs/README.md": "6c032881cd113f59cdba8a37a871b73db0bf9b97327de32c17e64ec920e1cc84",
+    "specs/README.md": "1fe3c1808ba00affc31f3ec6c9414c393e6c713313be4ac099e3e58269eb196a",
     "specs/examples/native-iteration-parameters.json": "e5f064002eaa91a35ed4ef92ae3a136d41d4b09418d15a8db037d50dacfbcd1b",
     "specs/examples/native-iteration-pipeline.json": "d15110027c9e274870d859628ae82c78d8902f2bf4afc6095b6678d450bac3f4",
     "tests/blender/native-drone-geometry-test.py": "37293fbbc288c363bb9f1ff1096adbcfdb985e54d14c2ff9454d077d47a52c8f",
@@ -23840,14 +24043,20 @@
     "tests/native-review/test_native_review.py": "b85203113b958d8b79c847f5a3d714ea2533cd3a732a6340384fd51add3df338",
     "tests/pass-coverage/test_check_pass_coverage.py": "aa6422320cfdc4794968a4c3eb4537d03c1b648c447ca5767cbdc14623ccad98",
     "tests/production-gate/fixture_specs.py": "de6195fea19f6c695a548c36b6e97335999ada1faf2044cb14784b3e6f2269e1",
-    "tests/production-gate/gate_harness.py": "aa3647fd6bc733c4d6c892685cabc83ecc1b1ea3cce0db23431284e19db69602",
+    "tests/production-gate/gate_harness.py": "e233d403c5b1e12ce720c59caa2a852e11a7a674c6cd491aca7867c60c627c55",
     "tests/production-gate/make_fixtures.py": "c0e4522a43badeac2ddddf94982cb36a5f88334f998a6f4b797f1ca8ac90c9bf",
-    "tests/production-gate/test_coverage_audit.py": "8411ef0d80356407ff7f95bbc9f4faefb2509246397b6a0e77a886cdc8fb1b32",
+    "tests/production-gate/make_probe_fixtures.py": "46ac3385f4c174ccd5360ca4ee149975d037c7a3ff5015ebcb8d97767b8c124d",
+    "tests/production-gate/test_coverage_audit.py": "5e53b5708c7bc0cecdcaf14976c64ef352cdcca2f339f96dce449a2940ecf68a",
+    "tests/production-gate/test_feature_probe_contract.py": "8c74bcf97976c3764452218058e4329df5e78222e8f256830192aeaf1c3da991",
+    "tests/production-gate/test_feature_probes.py": "4a3f38654cf36a7138fd80b8c57d166c05a994c2b6556a89efc7188cc89cf25f",
     "tests/production-gate/test_gate_bed_fit.py": "63b00968e4c664e61979342799fcc9a9530e79599250b0a6cc11a72745aded5d",
-    "tests/production-gate/test_gate_contract.py": "5bf32b18dd9c0ad2d8102a2d39aae9392355f820938c309b8360b604fccd5cbe",
+    "tests/production-gate/test_gate_contract.py": "f58159bf7cd80a44a516dd3d80184ec6f8c47ab6429f768436bebef4d7015520",
+    "tests/production-gate/test_gate_manifest.py": "1067a96603abc0b1b4ebfd0779491e1b11243dc31f9aae2aae32322dbcd8c2a2",
     "tests/production-gate/test_gate_predicates.py": "51a65586c3defae4d7ab94e99285c3a02277294a00a860660034be4f3154f09d",
     "tests/production-gate/test_h3c_bridge.py": "c0ed1a0d0265a57152930550944a5e19e4116892b9aba3a70dd5caf519a08d4a",
     "tests/production-gate/test_large_span_features.py": "01774639f20a361bcabcb6b7ff44656383b90fbfb5b886506a39119714895712",
+    "tests/production-gate/test_print_pose_gating.py": "a4be28da77ce30df4b4ba5ed27782b474628fb9225d7522990079f375786272a",
+    "tests/production-gate/test_probe_hardening.py": "e7268c7a254d6c23840a268b868ae6b3f6807bf68cd631aee091b94d2fa3b55a",
     "tests/production-gate/test_small_surface_walls.py": "f3fa0c23e4fcf4a36a536228456d1b8e856b40ffbeaa7f95bd2bb7078fc804d3",
     "tests/production-gate/test_wall_origin.py": "fdc220ad1b076a944f067e3c32184e66d870bf0e4e89f06d225170505e0bc05e"
   },
@@ -23861,8 +24070,7 @@
     "Re-review annotation: knowledge/70-cad-precision-robotics/polymer-3dprinting-cad.md",
     "Re-review annotation: knowledge/70-cad-precision-robotics/robotics-urdf-mechanisms.md",
     "Re-review annotation: scripts/boilerplates/bp_cad_step_roundtrip.py",
-    "Re-review annotation: scripts/boilerplates/bp_organic_scaffold_splitter.py",
-    "Re-review annotation: scripts/production_gate/walls_overhang.py"
+    "Re-review annotation: scripts/boilerplates/bp_organic_scaffold_splitter.py"
   ],
   "workflows": {
     "mechanisms-transmissions": {
@@ -25533,24 +25741,24 @@
         },
         "geometry-diagnostics": {
           "gates": [
-            "Filled bores, thin walls, empty/degenerate meshes and deliberate overtravel must be rejected by their applicable controls.",
+            "Filled bores, thin walls, empty/degenerate meshes and deliberate overtravel must be rejected by their applicable controls; a declared non-hole feature with neither probes nor a recorded waiver must fail rather than skip.",
             "Fine-face fallback activates only for an empty primary eligible set; minimum wall and geometry density remain unchanged, and the wall verdict must not depend on world offset (samples are taken in the bbox-centered `wall_sampling_frame`).",
             "Tolerance extrema and sampling scope must match the claim (nominal 3.0 mm plus worst case 3.2 mm, plus a negative overtravel control); export vertex splitting alone is not geometry loss."
           ],
           "limitations": [
             "Centroid/ring/surface samples are not exhaustive thickness, continuous collision or Hausdorff proof.",
             "The production mesh preparer uses the input object matrix; use a verified identity bake for constrained parts rather than infer evaluated-transform parity.",
-            "Thread pilots and nominal support contact do not establish final thread strength, preload, bearing or factory fit.",
+            "Thread pilots and nominal support contact do not establish final thread strength, preload, bearing or factory fit; point probes sample the listed points only, and the floating-edge screen gates only under a printer preset that opts in.",
             "Recentring the wall samples cannot restore detail an input mesh has already quantized away (huge world offsets)."
           ],
           "review": {
-            "by": "Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (AMEND; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: Controller and geometry reviewer, actual source and session failures, 2026-09-17.",
+            "by": "Controller source re-read plus two independent source reviews of the probe, unmeasured-feature and floating-edge changes, 2026-12-11; hashes re-bound. Prior: independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (AMEND; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller and geometry reviewer, actual source and session failures, 2026-09-17.",
             "kind": "static-routing-review",
             "source_hashes": {
               "builds/reference-keyboard/scripts/export_compare.py": "906a0cbfb1a196c469c0f38bc45bd3ef5c2ce978e7dc87b35ddcb913b24be6cf",
               "knowledge/60-pipeline/geometry-diagnostic-workflow.md": "ea5b21d001d858ae48344d08f431476075d7ca5c6eab75b894f9793a0fe2b32a",
-              "scripts/production_gate/features_fasteners.py": "dc01148370ad6ae8c78ab8c65900409e504d095ed7e45e823f4ed70a68f610ad",
-              "scripts/production_gate/walls_overhang.py": "488c61bf10979a47074a94c61d56ad72f2bb69b51abd4a06bfa54e59096a9f4f",
+              "scripts/production_gate/features_fasteners.py": "a17dd4900502266d9c5fb5ba41997b1b78b8f6241c05fe4f978111b76ef26793",
+              "scripts/production_gate/walls_overhang.py": "6bd44a3d6d8a079e8f108ca79c9e7ada8aea5c81b632a9eb953030344bca376d",
               "tests/production-gate/test_small_surface_walls.py": "f3fa0c23e4fcf4a36a536228456d1b8e856b40ffbeaa7f95bd2bb7078fc804d3"
             }
           },
@@ -25734,9 +25942,9 @@
         },
         "production-coverage-audit": {
           "gates": [
-            "Every declared part must have a positive wall limit and passing non-skipped topology, dimension, wall, declared-feature and STL roundtrip checks.",
-            "Missing/duplicate parts or checks, unowned feature requirements, unsupported feature measurements and stale scene/spec/export bytes prevent coverage acceptance.",
-            "The audit route must work without Blender, preserve input files, reject existing output paths and keep manufacture BLOCKED."
+            "Every declared part must have a positive wall limit and passing non-skipped topology, dimension, wall, declared-feature and STL roundtrip checks; a declared feature with no probes counts only as waived, with the waiver read from the spec and listed in the audit.",
+            "Missing/duplicate parts or checks, unowned feature requirements, unsupported feature measurements, a waived status or waiver text that differs from the spec, and stale scene/spec/export bytes prevent coverage acceptance.",
+            "The audit route must work without Blender, preserve input files, reject an existing output path unless --overwrite-audit-report is passed (never an input or gate source file) and keep manufacture BLOCKED."
           ],
           "limitations": [
             "Report coverage does not authenticate reports or establish that the declared part/feature inventory exhausts the product requirements.",
@@ -25744,14 +25952,14 @@
             "Roundtrip display bounds use the existing v1 four-decimal representation; consistency auditing is not a new measurement or a tolerance change."
           ],
           "review": {
-            "by": "Controller and independent source review, actual C03 evidence audit, 2026-09-18; declared coverage and current bytes only.",
+            "by": "Controller source re-read plus two independent source reviews of the waiver, probe and audit-output changes, 2026-12-11; hashes re-bound. Prior: Controller and independent source review, actual C03 evidence audit, 2026-09-18; declared coverage and current bytes only.",
             "kind": "static-routing-review",
             "source_hashes": {
-              "scripts/production-gate.py": "85ba67d838058a3419e29b951d7f2e8c31aaa07057a4e20bdd001230e95d7294",
-              "scripts/production_gate/coverage.py": "7877886e67a9be0522059dfc4345c9c171459ee20668b411092c96a103748c35",
-              "scripts/production_gate/coverage_checks.py": "df07f20b16e9484198f1f41d2e1e2563db4cfbf80ee9366011b24b7cc7c27b7e",
-              "specs/README.md": "6c032881cd113f59cdba8a37a871b73db0bf9b97327de32c17e64ec920e1cc84",
-              "tests/production-gate/test_coverage_audit.py": "8411ef0d80356407ff7f95bbc9f4faefb2509246397b6a0e77a886cdc8fb1b32"
+              "scripts/production-gate.py": "d88f8fb1ec57e88742547cc9dbd4f4ad8696da99113711b6172abb6bff7e876e",
+              "scripts/production_gate/coverage.py": "edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f",
+              "scripts/production_gate/coverage_checks.py": "e0fd454ef19bdca96aa53bf8d9b35f4b5f5982462b1b4f1acdfe0bb1a8ab936d",
+              "specs/README.md": "1fe3c1808ba00affc31f3ec6c9414c393e6c713313be4ac099e3e58269eb196a",
+              "tests/production-gate/test_coverage_audit.py": "5e53b5708c7bc0cecdcaf14976c64ef352cdcca2f339f96dce449a2940ecf68a"
             }
           },
           "sources": [
@@ -25763,7 +25971,7 @@
           ],
           "steps": [
             "Identify the authored spec, exact saved scene, original v1 gate report and existing binary-STL export directory.",
-            "Run production-gate.py --audit-report with those explicit inputs and a new --report path; do not use --parts or rebuild the product.",
+            "Run production-gate.py --audit-report with those explicit inputs and a new --report path (--overwrite-audit-report replaces a previous audit only on request); do not use --parts or rebuild the product.",
             "Review per-part problems, byte pins and original exclusions; retain the separate physical manufacturing decision."
           ],
           "when": "When final exported-part delivery needs proof that every declared part has current non-skipped geometry, wall, feature and roundtrip evidence."

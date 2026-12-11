@@ -1,0 +1,24 @@
+{
+  "checker_version": "1.1.0",
+  "files": {
+    "scripts/fit_check.py": "a4ac9966fb8b1b91afbb7e035bef2d6d6b1bc5d07be4bfa7ad80ccfbc747c833",
+    "scripts/production-gate.py": "d88f8fb1ec57e88742547cc9dbd4f4ad8696da99113711b6172abb6bff7e876e",
+    "scripts/production_gate/__init__.py": "5d445de8ed41156172c2a94f48a3bc871b29ebb5d753e61e63057303a168713e",
+    "scripts/production_gate/bed_fit.py": "6060866b5e9e1b8d18f13ca1eb9cf4a69aa37e3585d772ae9caecb2c6a05e77c",
+    "scripts/production_gate/coverage.py": "edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f",
+    "scripts/production_gate/coverage_checks.py": "e0fd454ef19bdca96aa53bf8d9b35f4b5f5982462b1b4f1acdfe0bb1a8ab936d",
+    "scripts/production_gate/dimensions.py": "a3cedf54de7accca3ee65428cf47ff9ffc41811e52712a3330b1f67733c43a2a",
+    "scripts/production_gate/export_roundtrip.py": "7742309a030282d50357da03dd901cbed40686fb74b5e4fe1c09c94ae797964f",
+    "scripts/production_gate/fastener_tables.py": "6b533860dc236d0d79b4481e1c546c194f7eeedd7d60abdaeb825c78a3041d29",
+    "scripts/production_gate/feature_probes.py": "ed807b1a58cd68ce4f00788e06b4277c1c82d371c9e7bdbec12db67a7aef97c2",
+    "scripts/production_gate/features_fasteners.py": "a17dd4900502266d9c5fb5ba41997b1b78b8f6241c05fe4f978111b76ef26793",
+    "scripts/production_gate/meshprep.py": "c75f0725a7222557c079bed0527583af440760c9d44708c95d735f6740e042a4",
+    "scripts/production_gate/report.py": "623f4f11139f621e68722b179f85401556ed58ee3057aaa2e90cec70a3d896a7",
+    "scripts/production_gate/run_in_blender.py": "949be12d79e789e5e6178d682eca7e0b30d5f67aadd85c97d91bdb011b06c087",
+    "scripts/production_gate/spec.py": "6948ab7e8561e1f16b29c1d07cb54bccc1b57a7133fbd21c2f5c3b02e9e29c4f",
+    "scripts/production_gate/topology.py": "8c3b638fc3599f41f6b67b71039d400dc1b88c16d4fd24baa0c2c354888843a4",
+    "scripts/production_gate/walls_overhang.py": "6bd44a3d6d8a079e8f108ca79c9e7ada8aea5c81b632a9eb953030344bca376d",
+    "specs/build-spec.schema.json": "5a3e1ad4334cc1e8b261824c072c57ae50b1014619d93ddf81f52b0dded35a2a"
+  },
+  "generator_commit": "9e087ef846902eade4089c4c944f7ffc8d70170f"
+}

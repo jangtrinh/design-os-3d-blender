@@ -1,27 +1,44 @@
-"""In-Blender half of the production gate. Never run this against a live scene:
-the export round trip wipes the file. scripts/production-gate.py always starts a
+"""In-Blender half of the part gate. Never run this against a live scene:
+the export round trip wipes the file. The package entry script always starts a
 fresh --factory-startup -b process for it.
 """
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
 import sys
 import time
 import traceback
 
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import bpy  # noqa: E402
 
-from production_gate import (bed_fit, dimensions, export_roundtrip,  # noqa: E402
-                             features_fasteners, meshprep, report,
-                             spec as spec_mod, topology, walls_overhang)
+# Package folder name differs per repo; import by the folder this file lives in.
+PACKAGE = os.path.basename(os.path.dirname(os.path.abspath(__file__)))
+GATE_NAME = PACKAGE.replace("_", "-")
+
+
+def _load(name):
+    return importlib.import_module("%s.%s" % (PACKAGE, name))
+
+
+bed_fit = _load("bed_fit")
+dimensions = _load("dimensions")
+export_roundtrip = _load("export_roundtrip")
+features_fasteners = _load("features_fasteners")
+meshprep = _load("meshprep")
+report = _load("report")
+spec_mod = _load("spec")
+topology = _load("topology")
+walls_overhang = _load("walls_overhang")
 
 
 def parse_args(argv):
-    ap = argparse.ArgumentParser(prog="production-gate(blender)")
+    ap = argparse.ArgumentParser(prog="%s(blender)" % GATE_NAME)
     ap.add_argument("--scene", default=None)
     ap.add_argument("--spec", required=True)
     ap.add_argument("--report", required=True)
@@ -34,7 +51,7 @@ def sentinel(ok, exit_code, error=None, **post):
     if not ok and error is None:
         error = {"type": "GateFailure", "message": post.get("message", "gate failed"),
                  "traceback": None}
-    payload = {"step": "production-gate",
+    payload = {"step": GATE_NAME,
                "postconditions": dict(post, exit_code=exit_code),
                "error": None if ok else error}
     print(("AGENT_OK " if ok else "AGENT_FAIL ") + json.dumps(payload, default=str))
@@ -76,6 +93,26 @@ def gate_part(part, spec, unchecked):
     if part.get("max_overhang_area_pct") is None:
         unchecked.append("part %s: overhang reported but not gated "
                          "(no max_overhang_area_pct)" % part["id"])
+    if part.get("allow_floating_cantilever"):
+        max_fc = None
+    elif "max_floating_cantilever_edges" in part:
+        max_fc = part["max_floating_cantilever_edges"]
+    elif "max_floating_cantilever_edges" in spec:
+        max_fc = spec["max_floating_cantilever_edges"]
+    else:
+        max_fc = 0
+    if not spec_mod.gates_print_pose(part, spec):
+        unchecked.append("part %s: print-pose checks not gating: no print-pose preset declared"
+                         % part["id"])
+    c, m = walls_overhang.floating_cantilever_checks(
+        bm,
+        part.get("orientation_up", "+z"),
+        allow_floating_inlay_z_mm=part.get("allow_floating_inlay_z_mm"),
+        max_floating_edges=max_fc,
+        gating=spec_mod.gates_print_pose(part, spec),
+    )
+    checks += c
+    measured.update(m)
     c, m, u = features_fasteners.evaluate(bm, part.get("features"),
                                            part_dims_mm=part.get("target_dims_mm"))
     checks += c
@@ -128,7 +165,7 @@ def main(argv):
         json.dump(rep, fh, indent=2, default=str)
     bad = bool(rep["failed"]) or bool(rep["required_checks_missing"])
     sentinel(not bad, 1 if bad else 0, report=os.path.abspath(args.report),
-             failed=rep["failed"], parts=len(results),
+             failed=rep["failed"], parts=len(results), waivers=rep["waivers"],
              message="parts failed: %s" % ", ".join(rep["failed"]) if bad else "ok")
     return 1 if bad else 0
 

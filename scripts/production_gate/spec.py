@@ -9,10 +9,20 @@ Any violation is a CONTRACT error -> the gate exits 2.
 from __future__ import annotations
 
 import json
+import math
 import os
 
-SCHEMA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__)))), "specs", "build-spec.schema.json")
+from .feature_probes import MIN_DIR_LENGTH, PROBE_FIELDS, finite_vector
+
+_SCHEMA_NAME = "build-spec.schema.json"
+_PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Copy shipped beside the package (a synced repo) wins; the generator repo keeps
+# the schema in specs/ two levels up.
+SCHEMA_PATH = next(
+    (path for path in (os.path.join(_PACKAGE_DIR, _SCHEMA_NAME),
+                       os.path.join(os.path.dirname(os.path.dirname(_PACKAGE_DIR)), "specs", _SCHEMA_NAME))
+     if os.path.isfile(path)),
+    os.path.join(_PACKAGE_DIR, _SCHEMA_NAME))
 
 _TYPES = {"object": dict, "array": list, "string": str, "integer": int,
           "number": (int, float), "boolean": bool}
@@ -20,28 +30,59 @@ _TYPES = {"object": dict, "array": list, "string": str, "integer": int,
 DEFAULT_VOLUME_MM = (256.0, 256.0, 256.0)
 A1_MINI_VOLUME_MM = (180.0, 180.0, 180.0)
 H3C_VOLUME_MM = (330.0, 320.0, 325.0)
-PRINTER_PRESETS_MM = {
-    "bambu-x1c-p1s-a1": DEFAULT_VOLUME_MM,
-    "bambu-a1-mini": A1_MINI_VOLUME_MM,
-    "bambu-lab-h3c": H3C_VOLUME_MM,
+# One row per printer preset: its build volume and whether it opts into
+# print-pose gating (the Z-up checks for centre-of-mass stability, slender
+# upright parts and floating cantilevers). A preset that does not opt in still
+# has those checks measured, but they never fail a part.
+PRINTER_PRESETS = {
+    "bambu-x1c-p1s-a1": {"volume_mm": DEFAULT_VOLUME_MM, "gates_print_pose": False},
+    "bambu-a1-mini": {"volume_mm": A1_MINI_VOLUME_MM, "gates_print_pose": False},
+    "bambu-lab-h3c": {"volume_mm": H3C_VOLUME_MM, "gates_print_pose": True},
 }
+PRINTER_PRESETS_MM = {name: row["volume_mm"] for name, row in PRINTER_PRESETS.items()}
+NOT_GATING_NOTE = "not gating: no print-pose preset declared"
+
+
+class SpecError(Exception):
+    """Raised for any contract violation. Callers map this to exit code 2."""
+
+
+def _known_preset(name):
+    """The preset name, or a SpecError: an unknown name is never read as "no preset"."""
+    if not isinstance(name, str) or name not in PRINTER_PRESETS:
+        raise SpecError("printer_preset %r is not a known preset (known: %s)"
+                        % (name, ", ".join(sorted(PRINTER_PRESETS))))
+    return name
+
+
+def resolve_printer_preset(part, spec):
+    """part printer_preset > spec printer_preset; None when neither declares one.
+    A declared but unknown name raises SpecError instead of turning gating off."""
+    for source in (part, spec):
+        if "printer_preset" in source:
+            return _known_preset(source["printer_preset"])
+    return None
+
+
+def gates_print_pose(part, spec):
+    """True only when the resolved printer preset opts into print-pose gating."""
+    name = resolve_printer_preset(part, spec)
+    return bool(name and PRINTER_PRESETS[name]["gates_print_pose"])
 
 
 def resolve_print_volume_mm(part, spec):
     """part print_volume_mm > part printer_preset > spec print_volume_mm > spec printer_preset > default."""
     if "print_volume_mm" in part:
         return list(part["print_volume_mm"]), "part"
-    if "printer_preset" in part and part["printer_preset"] in PRINTER_PRESETS_MM:
-        return list(PRINTER_PRESETS_MM[part["printer_preset"]]), "part_preset:%s" % part["printer_preset"]
+    if "printer_preset" in part:
+        name = _known_preset(part["printer_preset"])
+        return list(PRINTER_PRESETS_MM[name]), "part_preset:%s" % name
     if "print_volume_mm" in spec:
         return list(spec["print_volume_mm"]), "spec"
-    if "printer_preset" in spec and spec["printer_preset"] in PRINTER_PRESETS_MM:
-        return list(PRINTER_PRESETS_MM[spec["printer_preset"]]), "spec_preset:%s" % spec["printer_preset"]
+    if "printer_preset" in spec:
+        name = _known_preset(spec["printer_preset"])
+        return list(PRINTER_PRESETS_MM[name]), "spec_preset:%s" % name
     return list(DEFAULT_VOLUME_MM), "default"
-
-
-class SpecError(Exception):
-    """Raised for any contract violation. Callers map this to exit code 2."""
 
 
 def _resolve(root, node):
@@ -59,12 +100,16 @@ def _resolve(root, node):
 def _validate(root, node, value, path, errors):
     node = _resolve(root, node)
     if "anyOf" in node:
+        closest = None
         for sub in node["anyOf"]:
             trial = []
             _validate(root, sub, value, path, trial)
             if not trial:
                 return
-        errors.append("%s: matches none of the allowed forms" % path)
+            if closest is None or len(trial) < len(closest):
+                closest = trial
+        errors.append("%s: matches none of the allowed forms (closest form: %s)"
+                      % (path, "; ".join(closest or [])))
         return
     t = node.get("type")
     if t:
@@ -101,6 +146,31 @@ def _validate(root, node, value, path, errors):
                 _validate(root, props[key], v, "%s.%s" % (path, key), errors)
 
 
+def _non_finite(node, path, errors):
+    """Every NaN or +-Infinity anywhere in the spec is a contract error: a probe that
+    carries one would otherwise be classified as plain empty space."""
+    if isinstance(node, float):
+        if not math.isfinite(node):
+            errors.append("%s: %r is not a finite number" % (path, node))
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            _non_finite(value, "%s.%s" % (path, key), errors)
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            _non_finite(value, "%s[%d]" % (path, i), errors)
+
+
+def _reject_constant(text):
+    raise ValueError("invalid JSON constant %s: coordinates and limits must be finite numbers" % text)
+
+
+def _finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("number %s is outside the finite range" % text)
+    return value
+
+
 def load_schema(path=SCHEMA_PATH):
     with open(path, "r", encoding="utf-8") as fh:
         return json.load(fh)
@@ -112,6 +182,7 @@ def validate(spec, schema=None):
     errors = []
     if not isinstance(spec, dict):
         raise SpecError("spec root must be a JSON object")
+    _non_finite(spec, "spec", errors)
     _validate(schema, schema, spec, "spec", errors)
     ids = set()
     for i, part in enumerate(spec.get("parts", []) if isinstance(spec.get("parts"), list) else []):
@@ -133,6 +204,19 @@ def validate(spec, schema=None):
             if fid in fids:
                 errors.append("spec.parts[%d].features[%d]: duplicate feature id %r" % (i, j, fid))
             fids.add(fid)
+            where = "spec.parts[%d].features[%d]" % (i, j)
+            if feat.get("type") == "probe" and not any(feat.get(k) for k in PROBE_FIELDS):
+                errors.append("%s: type 'probe' needs at least one of %s"
+                              % (where, ", ".join(PROBE_FIELDS)))
+            for k, wall in enumerate(feat.get("wall_at") or []):
+                if not isinstance(wall, dict):
+                    continue
+                lo, hi, direction = wall.get("min_mm"), wall.get("max_mm"), wall.get("dir")
+                if isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and lo > hi:
+                    errors.append("%s.wall_at[%d]: min_mm %s is above max_mm %s" % (where, k, lo, hi))
+                vector = finite_vector(direction)
+                if vector is not None and math.hypot(*vector) < MIN_DIR_LENGTH:
+                    errors.append("%s.wall_at[%d]: dir must not be a zero-length vector" % (where, k))
     if errors:
         raise SpecError("; ".join(errors))
     return spec
@@ -145,7 +229,7 @@ def load(path):
     except OSError as exc:
         raise SpecError("cannot read spec: %s" % exc)
     try:
-        spec = json.loads(raw)
+        spec = json.loads(raw, parse_constant=_reject_constant, parse_float=_finite_float)
     except ValueError as exc:
         raise SpecError("spec is not valid JSON: %s" % exc)
     return validate(spec)

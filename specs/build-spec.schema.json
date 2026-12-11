@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://blender.local/specs/build-spec.schema.json",
   "title": "Blender production build spec, v1",
-  "description": "Declares, BEFORE detailing, what a physical part must measure. scripts/production-gate.py enforces it against a .blend. Every field is in millimetres. Passing the gate is DIGITAL evidence only: geometry, dimensions and screens. It is not load, fit-trial, thermal or slicer evidence.",
+  "description": "Declares, BEFORE detailing, what a physical part must measure. the part gate enforces it against a .blend. Every field is in millimetres. Passing the gate is DIGITAL evidence only: geometry, dimensions and screens. It is not load, fit-trial, thermal or slicer evidence.",
   "type": "object",
   "required": ["units", "parts"],
   "properties": {
@@ -29,9 +29,10 @@
       "type": "array", "description": "DECLARED ONLY. Physical trials the owner still owes (print, fit, torque, heat). Copied into report.exclusions.",
       "items": {"type": "string"}
     },
-    "printer_preset": {"type": "string", "enum": ["bambu-x1c-p1s-a1", "bambu-a1-mini", "bambu-lab-h3c"], "description": "Optional named printer build-volume preset used when print_volume_mm is omitted (bambu-lab-h3c => [330, 320, 325] mm)."},
+    "printer_preset": {"type": "string", "enum": ["bambu-x1c-p1s-a1", "bambu-a1-mini", "bambu-lab-h3c"], "description": "Optional named printer build-volume preset used when print_volume_mm is omitted (bambu-lab-h3c => [330, 320, 325] mm). bambu-lab-h3c also turns on print-pose gating: bed_fit_com_stability, bed_fit_slender_orientation and floating_cantilever can fail a part; under any other preset (or none) they are measured and reported as info."},
     "print_volume_mm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "exclusiveMinimum": 0}, "description": "Optional. Printer build volume X,Y,Z in mm, default [256, 256, 256] (X1C/P1S/A1 shared bed). Overridable per part with the same field name."},
-    "brim_margin_mm": {"type": "number", "minimum": 0, "description": "Optional. Material added around the footprint by a brim, subtracted from usable bed X/Y, default 5. Overridable per part with the same field name."}
+    "brim_margin_mm": {"type": "number", "minimum": 0, "description": "Optional. Material added around the footprint by a brim, subtracted from usable bed X/Y, default 5. Overridable per part with the same field name."},
+    "max_floating_cantilever_edges": {"type": "integer", "minimum": 0, "description": "Optional (default 0). Spec-wide default maximum allowed unsupported floating cantilever lip edges; overridable per part."}
   },
   "$defs": {
     "part": {
@@ -48,6 +49,10 @@
         "min_wall_mm": {"type": "number", "exclusiveMinimum": 0, "description": "Optional. Minimum material thickness. Enforced by a RAY SCREEN, not an exhaustive proof."},
         "max_overhang_deg": {"type": "number", "description": "Optional (default 45). Angle from the build axis beyond which a face counts as an overhang."},
         "max_overhang_area_pct": {"type": "number", "description": "Optional. If present the overhang screen becomes a gate; if absent it is reported as info only."},
+        "allow_floating_inlay_z_mm": {"type": "number", "minimum": 0, "description": "Optional. Print-Z height (mm) of a multi-color SwapTek inlay backing seam excluded from floating_cantilever failures."},
+        "max_floating_cantilever_edges": {"type": "integer", "minimum": 0, "description": "Optional (default 0). Maximum allowed unsupported floating cantilever lip edges. Gates only where print-pose gating applies (printer_preset bambu-lab-h3c); elsewhere the count is reported as info."},
+        "allow_floating_cantilever": {"type": "boolean", "description": "Optional (default false). If true, floating_cantilever is reported as info only."},
+        "allow_slender_upright": {"type": "boolean", "description": "Optional (default false). If true, a tall slender part is allowed to stand upright: it waives the slender-orientation limit and the tipping-angle limit of the COM stability check (a negative stability margin still fails). Only matters where print-pose gating applies (printer_preset bambu-lab-h3c)."},
         "expected_shells": {"type": "integer", "minimum": 1, "description": "Optional (default 1). Number of separate closed surfaces the part must have."},
         "features": {"type": "array", "items": {"$ref": "#/$defs/feature"}, "description": "Optional. Measured features. Anything not listed here is NOT measured."},
         "printer_preset": {"type": "string", "enum": ["bambu-x1c-p1s-a1", "bambu-a1-mini", "bambu-lab-h3c"], "description": "Optional per-part printer build-volume preset (overrides spec-level printer_preset when print_volume_mm is absent)."},
@@ -56,11 +61,41 @@
       }
     },
     "feature": {
+      "description": "A declared feature: a hole/boss/slot with its axis and size, or a 'probe' feature (pocket, bay, pass-through) described only by probes. A declared feature the gate cannot measure FAILS unless it carries probes or a waiver.",
+      "anyOf": [{"$ref": "#/$defs/solid_feature"}, {"$ref": "#/$defs/probe_feature"}]
+    },
+    "point_mm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "direction": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}, "description": "3-number direction. Every component must be finite; a zero-length direction is rejected."},
+    "wall_probe": {
+      "type": "object",
+      "required": ["from_mm", "dir", "min_mm", "max_mm"],
+      "properties": {
+        "from_mm": {"$ref": "#/$defs/point_mm"},
+        "dir": {"$ref": "#/$defs/direction"},
+        "min_mm": {"type": "number", "minimum": 0},
+        "max_mm": {"type": "number", "minimum": 0},
+        "entry_max_mm": {"type": "number", "exclusiveMinimum": 0, "default": 5.0, "description": "Optional, default 5.0 mm. The first surface hit must lie within this distance of from_mm, otherwise the line fails with 'no wall within entry_max_mm' (it would be measuring a different wall). The measured distance is recorded as entry_distance_mm."}
+      },
+      "description": "Thickness of the material met along dir: the distance between the first surface hit (entering the solid) and the next hit (leaving it) must lie in [min_mm, max_mm], with min_mm <= max_mm. from_mm must be in the void and within entry_max_mm of that first hit. No hit fails. Every number must be finite (no NaN or Infinity)."
+    },
+    "void_points_mm": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/point_mm"}, "description": "Optional. Points that must lie OUTSIDE the solid (world mm, same frame and units as center_mm). Every coordinate must be finite. Void points alone prove nothing about the part, so a probe-measured feature (anything but a hole) needs at least one solid_points_mm entry or one wall_at entry too: without one the check feature_<id>_solid_anchor fails ('void-only probe set'). Checks: feature_<id>_void[i]."},
+    "solid_points_mm": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/point_mm"}, "description": "Optional. Points that must lie INSIDE the solid. Every coordinate must be finite. Place at least one just outside the opening: it anchors the probe set to the part (check feature_<id>_solid_anchor). Checks: feature_<id>_solid[i]."},
+    "wall_at": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/wall_probe"}, "description": "Optional. Wall-thickness lines. Checks: feature_<id>_wall[i]."},
+    "probe_surface_tol_mm": {"type": "number", "exclusiveMinimum": 0, "description": "Optional, default 0.05 mm, must be finite. A void/solid point closer than this to the surface fails with 'on the surface' instead of passing by luck."},
+    "waiver": {
+      "type": "object",
+      "properties": {
+        "time": {"description": "ISO date/time of the owner decision. Non-empty string, checked by the gate."},
+        "owner_words": {"description": "The owner's own sentence, verbatim. Non-empty string, checked by the gate."}
+      },
+      "description": "Owner waiver for a declared feature that nothing measures. Both fields must be non-empty strings, otherwise the feature FAILS. A waived feature is never a pass: it is listed under report.waivers. Ignored when the feature carries probes."
+    },
+    "solid_feature": {
       "type": "object",
       "required": ["type", "axis", "center_mm", "diameter_mm", "tol_mm"],
       "properties": {
         "id": {"type": "string", "description": "Optional. Defaults to f<index>."},
-        "type": {"type": "string", "enum": ["hole", "boss", "slot"], "description": "REQUIRED. Only 'hole' is measured in v1; boss and slot are recorded and reported as unchecked."},
+        "type": {"type": "string", "enum": ["hole", "boss", "slot"], "description": "REQUIRED. 'hole' is measured directly. 'boss' and 'slot' are measured by their probe fields; with none they fail unless waived."},
         "axis": {"description": "REQUIRED. 'x' | 'y' | 'z' or a 3-number direction.", "anyOf": [{"type": "string", "enum": ["x", "y", "z"]}, {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}]},
         "center_mm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}, "description": "REQUIRED. A point on the feature axis, world mm."},
         "diameter_mm": {"type": "number", "exclusiveMinimum": 0, "description": "REQUIRED. Nominal diameter."},
@@ -68,7 +103,24 @@
         "tol_mm": {"type": "number", "exclusiveMinimum": 0, "description": "REQUIRED. Symmetric tolerance on the measured diameter (and depth if declared)."},
         "keyed_flat_mm": {"type": "number", "exclusiveMinimum": 0, "description": "Optional. Present => D-shaped (keyed) hole: nominal axis-to-flat distance. The diameter is then measured on the round part only and the flat is measured as its own check. Requires keyed_flat_dir."},
         "keyed_flat_dir": {"description": "Optional. Direction from the axis towards the flat ('x' | 'y' | 'z' or a 3-number direction, world). Required with keyed_flat_mm.", "anyOf": [{"type": "string", "enum": ["x", "y", "z"]}, {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}]},
-        "fastener": {"$ref": "#/$defs/fastener"}
+        "fastener": {"$ref": "#/$defs/fastener"},
+        "void_points_mm": {"$ref": "#/$defs/void_points_mm"},
+        "solid_points_mm": {"$ref": "#/$defs/solid_points_mm"},
+        "wall_at": {"$ref": "#/$defs/wall_at"},
+        "probe_surface_tol_mm": {"$ref": "#/$defs/probe_surface_tol_mm"},
+        "waiver": {"$ref": "#/$defs/waiver"}
+      }
+    },
+    "probe_feature": {
+      "type": "object",
+      "required": ["type", "id"],
+      "properties": {
+        "id": {"type": "string", "description": "REQUIRED. Names the checks: feature_<id>_void[i] / _solid[i] / _wall[i]."},
+        "type": {"type": "string", "enum": ["probe"], "description": "A pocket, bay or pass-through that is not a hole/boss/slot, described only by probes. At least one of void_points_mm, solid_points_mm, wall_at is required, and a void-only set fails the check feature_<id>_solid_anchor (both checked by the gate, not by this schema)."},
+        "void_points_mm": {"$ref": "#/$defs/void_points_mm"},
+        "solid_points_mm": {"$ref": "#/$defs/solid_points_mm"},
+        "wall_at": {"$ref": "#/$defs/wall_at"},
+        "probe_surface_tol_mm": {"$ref": "#/$defs/probe_surface_tol_mm"}
       }
     },
     "fastener": {
