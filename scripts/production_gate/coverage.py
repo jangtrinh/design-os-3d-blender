@@ -7,8 +7,10 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import struct
+import tempfile
 
 from . import GATE_NAME, spec as spec_mod
 from .coverage_checks import feature_checks, index_rows, inspect_part
@@ -168,11 +170,36 @@ def audit_with_pins(scene, spec_path, gate_path, export_dir):
             raw_pins)
 
 
+def protected_gate_path(output):
+    """True when output is a file the gate ships: anything in its package folder,
+    the entry script or the build-spec schema."""
+    package = Path(__file__).resolve().parent
+    shipped = {(Path(__file__).parents[1] / (GATE_NAME + '.py')).resolve(), Path(spec_mod.SCHEMA_PATH).resolve()}
+    return output in shipped or output.is_relative_to(package)
+
+
+def write_report_atomically(output, text):
+    """Write beside output under a name nothing else owns, then replace output."""
+    handle = tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=output.parent,
+                                         prefix=output.name + '.', suffix='.tmp', delete=False)
+    try:
+        with handle:
+            handle.write(text)
+        os.replace(handle.name, output)
+    except BaseException:
+        Path(handle.name).unlink(missing_ok=True)
+        raise
+
+
 def audit_command(args, emit):
     try:
         if args.parts or not args.export_dir:
             raise ValueError('--audit-report needs --export-dir and does not allow --parts')
         output = Path(args.report).resolve()
+        if output.suffix.lower() != '.json':
+            raise ValueError('audit output must be a .json file')
+        if protected_gate_path(output):
+            raise ValueError('audit output would overwrite a gate source file')
         if output.is_relative_to(Path(args.export_dir).resolve()):
             raise ValueError('audit output must be outside the original export directory')
         if output.exists() and not getattr(args, 'overwrite_audit_report', False):
@@ -181,9 +208,7 @@ def audit_command(args, emit):
         if output in raw_pins:
             raise ValueError('audit output would overwrite an input')
         output.parent.mkdir(parents=True, exist_ok=True)
-        tmp_output = output.with_suffix(output.suffix + '.tmp')
-        tmp_output.write_text(json.dumps(result, indent=2, allow_nan=False) + '\n', encoding='utf-8')
-        tmp_output.replace(output)
+        write_report_atomically(output, json.dumps(result, indent=2, allow_nan=False) + '\n')
         passed = result['status'] == 'PASS_DECLARED_PART_COVERAGE'
         return emit(passed, 0 if passed else 1, result['status'], report=display_relpath(output),
                     parts=len(result['parts']), failed=result['failed'], manufacture='BLOCKED')

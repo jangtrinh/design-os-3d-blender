@@ -248,6 +248,39 @@ class TestCoverageAudit(unittest.TestCase):
                               capture_output=True, text=True)
         self.assertEqual(proc.returncode, 2, proc.stdout)
 
+    def audit_args(self, dest, *extra):
+        return [sys.executable, GATE, '--scene', str(self.scene), '--spec', str(self.spec),
+                '--audit-report', str(self.report), '--export-dir', str(self.export),
+                '--blender', str(self.root / 'not-installed'), '--report', str(dest), *extra]
+
+    def test_cli_audit_refuses_gate_files_and_non_json_output(self):
+        package = Path(GATE).parent / 'production_gate'
+        schema = Path(GATE).parents[1] / 'specs' / 'build-spec.schema.json'
+        manifest = package / 'GATE_MANIFEST.json'
+        guarded = [package / 'coverage.py', manifest, Path(GATE), schema]
+        before = {path: sha256_file(path) for path in guarded}
+        for dest in guarded:
+            proc = subprocess.run(self.audit_args(dest, '--overwrite-audit-report'),
+                                  capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 2, '%s\n%s' % (dest, proc.stdout))
+        for name in ('audit.txt', 'audit', 'audit.py'):
+            dest = self.root / name
+            proc = subprocess.run(self.audit_args(dest), capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 2, '%s\n%s' % (name, proc.stdout))
+            self.assertIn('.json', proc.stdout)
+            self.assertFalse(dest.exists())
+        self.assertEqual(before, {path: sha256_file(path) for path in guarded})
+
+    def test_cli_audit_leaves_a_preexisting_tmp_file_alone(self):
+        output = self.root / 'audit.json'
+        stale = self.root / 'audit.json.tmp'
+        stale.write_text('someone else owns this', encoding='utf-8')
+        proc = subprocess.run(self.audit_args(output), capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(stale.read_text(encoding='utf-8'), 'someone else owns this')
+        self.assertEqual(json.loads(output.read_text(encoding='utf-8'))['status'], 'PASS_DECLARED_PART_COVERAGE')
+        self.assertEqual(sorted(p.name for p in self.root.glob('audit.json*')), ['audit.json', 'audit.json.tmp'])
+
 
 if __name__ == '__main__':
     unittest.main()
