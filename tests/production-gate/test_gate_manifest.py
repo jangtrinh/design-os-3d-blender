@@ -60,6 +60,38 @@ class GateManifestTest(unittest.TestCase):
             self.assertEqual(run(tmp, "--commit", "a" * 40).returncode, 0)
             self.assertEqual(run(tmp, "--check").returncode, 0)
 
+    def test_write_refuses_uncommitted_pinned_files(self):
+        def git(tmp, *args):
+            return subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-C", tmp, *args],
+                capture_output=True, text=True, check=True).stdout.strip()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            copy_tree(tmp)
+            git(tmp, "init", "-q")
+            git(tmp, "add", "-A")
+            git(tmp, "commit", "-q", "-m", "gate files")
+            target = Path(tmp) / "scripts/production_gate/bed_fit.py"
+            with open(target, "a") as fh:
+                fh.write("\n# edited\n")
+            before = (Path(tmp) / MANIFEST).read_bytes()
+            proc = run(tmp)
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            self.assertIn("scripts/production_gate/bed_fit.py", proc.stdout)
+            self.assertEqual((Path(tmp) / MANIFEST).read_bytes(), before)
+            fresh = Path(tmp) / "scripts/production_gate/new_module.py"
+            fresh.write_text("X = 1\n")
+            proc = run(tmp)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("new_module.py", proc.stdout)
+            git(tmp, "add", "-A")
+            git(tmp, "commit", "-q", "-m", "edit")
+            proc = run(tmp)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            written = json.loads((Path(tmp) / MANIFEST).read_text())
+            self.assertEqual(written["generator_commit"], git(tmp, "rev-parse", "HEAD"))
+            self.assertIn("scripts/production_gate/new_module.py", written["files"])
+
 
 if __name__ == "__main__":
     unittest.main()

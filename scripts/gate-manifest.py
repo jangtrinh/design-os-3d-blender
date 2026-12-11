@@ -9,11 +9,16 @@ gate package, the build-spec schema, the gate entry script and the fit kernel.
 Consumers (see tooling/sync-part-gate.py in the studio) verify their copies
 against it.
 
+Writing refuses (exit 1) while any pinned file has uncommitted changes, so
+generator_commit always names a commit that contains the pinned bytes. Commit
+first, then write the manifest, then commit the manifest.
+
 generator_commit records the commit the files were generated from (HEAD, or
 --commit). The manifest cannot name the commit that contains it, so --check
 compares only checker_version and the file hashes, never generator_commit.
 
-Exit codes: 0 ok, 1 stale or missing manifest (--check), 2 input error.
+Exit codes: 0 ok, 1 stale or missing manifest (--check) or uncommitted pinned
+files (write), 2 input error.
 """
 from __future__ import annotations
 
@@ -74,6 +79,15 @@ def head_commit(root: Path) -> str:
     return sha
 
 
+def uncommitted_files(root: Path, rels: list[str]) -> list[str] | None:
+    """Pinned files git reports as modified, staged or untracked; None when root is not a git work tree."""
+    proc = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--"] + rels,
+                          capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        return None
+    return [line[3:] for line in proc.stdout.splitlines() if line.strip()]
+
+
 def render(manifest: dict) -> str:
     return json.dumps(manifest, indent=2, sort_keys=True) + "\n"
 
@@ -119,11 +133,20 @@ def main(argv=None) -> int:
                 return 1
             print("GATE_MANIFEST_OK " + checker_version(root))
             return 0
+        files = build_files(root)
+        dirty = uncommitted_files(root, list(files))
+        if dirty:
+            for rel in dirty:
+                print("GATE_MANIFEST_DIRTY uncommitted pinned file: " + rel)
+            print("commit these files first, then write the manifest", file=sys.stderr)
+            return 1
+        if dirty is None and not args.commit:
+            raise ValueError("%s is not a git work tree (pass --commit SHA)" % root)
         commit = args.commit or head_commit(root)
         if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
             raise ValueError("--commit must be a hex git sha")
         manifest = {"checker_version": checker_version(root), "generator_commit": commit,
-                    "files": build_files(root)}
+                    "files": files}
         (root / MANIFEST_PATH).write_text(render(manifest), encoding="utf-8")
         print("wrote %s (%d files, version %s, commit %s)"
               % (MANIFEST_PATH, len(manifest["files"]), manifest["checker_version"], commit[:12]))
