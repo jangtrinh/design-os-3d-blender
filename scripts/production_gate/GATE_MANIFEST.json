@@ -1,23 +1,24 @@
 {
-  "checker_version": "1.0.3",
+  "checker_version": "1.1.0",
   "files": {
     "scripts/fit_check.py": "a4ac9966fb8b1b91afbb7e035bef2d6d6b1bc5d07be4bfa7ad80ccfbc747c833",
-    "scripts/production-gate.py": "26380388aa4e6c9a41de4724de9d4d4d1d1a1f440410fb574ce94b608cca7c78",
-    "scripts/production_gate/__init__.py": "7a60c78e29558cee67484709845f60bc2615221df499d81214b41a1cc35019fc",
+    "scripts/production-gate.py": "d88f8fb1ec57e88742547cc9dbd4f4ad8696da99113711b6172abb6bff7e876e",
+    "scripts/production_gate/__init__.py": "5d445de8ed41156172c2a94f48a3bc871b29ebb5d753e61e63057303a168713e",
     "scripts/production_gate/bed_fit.py": "ab949275345967d1370f9b1ecb68b425e6affdb83449c6c9379163e4c7c51eb5",
-    "scripts/production_gate/coverage.py": "0d7b2a1d2810006fd51309c19a34d218172a0c4d8e9c4f88ec7f9eb8b6097c6a",
-    "scripts/production_gate/coverage_checks.py": "df07f20b16e9484198f1f41d2e1e2563db4cfbf80ee9366011b24b7cc7c27b7e",
+    "scripts/production_gate/coverage.py": "4256338319cc06a9375007635298c00008facfc5845268e2dacb5a9562a36633",
+    "scripts/production_gate/coverage_checks.py": "96143622082b304d61fdc27bebde598dad1c5c942478d0ac32334ef0d350dacd",
     "scripts/production_gate/dimensions.py": "a3cedf54de7accca3ee65428cf47ff9ffc41811e52712a3330b1f67733c43a2a",
     "scripts/production_gate/export_roundtrip.py": "6421facd74f75f9492613a98dd2b9d4717fd27c0c79642a2dba54b53c2db86eb",
     "scripts/production_gate/fastener_tables.py": "6b533860dc236d0d79b4481e1c546c194f7eeedd7d60abdaeb825c78a3041d29",
-    "scripts/production_gate/features_fasteners.py": "12496b04d87fc3b7eee248bad64ed9e8e11d7da915fc6fd3b7eadaa8137a2053",
+    "scripts/production_gate/feature_probes.py": "02284129622bb592995418ab681e79eb3b8ab32ee1b88365ecc9dbd70e542ce3",
+    "scripts/production_gate/features_fasteners.py": "a17dd4900502266d9c5fb5ba41997b1b78b8f6241c05fe4f978111b76ef26793",
     "scripts/production_gate/meshprep.py": "c75f0725a7222557c079bed0527583af440760c9d44708c95d735f6740e042a4",
-    "scripts/production_gate/report.py": "924b9d9033f13d6f3d69d52f24c2b865bf10cd570d6ab98e88d6763535cbd73c",
-    "scripts/production_gate/run_in_blender.py": "3c35ae36d672f9609721ff69b695dfa5405248b136e327e9c8618b215fc794ac",
-    "scripts/production_gate/spec.py": "74ac355157ec602d5d711788956f573cf8ef5160e7e60129de1fda63e01b8710",
+    "scripts/production_gate/report.py": "3c5f346536466125f79fd319db858294ee4e2be41acbabcfa79aeb64c9fe0664",
+    "scripts/production_gate/run_in_blender.py": "d059b9ca67b38a732ce640adfc7029e6737c04ed61ee1d5e9e83a77eb37f311f",
+    "scripts/production_gate/spec.py": "aa7c87e45b6e2fdebc6265ea3f2fe376ff07d80162beaea0f03fa197fb7a831d",
     "scripts/production_gate/topology.py": "8c3b638fc3599f41f6b67b71039d400dc1b88c16d4fd24baa0c2c354888843a4",
     "scripts/production_gate/walls_overhang.py": "9421db12694137e486de849af3f6cb751a74dfea6bd3bf6603ad7a16b0f79c1e",
-    "specs/build-spec.schema.json": "a4250d6b21684478f29eb38857941a217551aa93f0641c61bc2999e94854c757"
+    "specs/build-spec.schema.json": "695ea99e83f0ff2094e32c23515438dcf311d9acc66f6e44acf879f89a19805c"
   },
-  "generator_commit": "377af1e522401641456a555d7a3d0cefd0d48411"
+  "generator_commit": "661b77040cd0ca8d1c148bf87ae218fa5a42b0ee"
 }
