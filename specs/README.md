@@ -9,6 +9,11 @@ The spec exists to stop the failure this repository has already paid for: a
 scene that looks right, is committed, and only later turns out to be the wrong
 size, unprintable, or missing a hole. Media that "looks right" is not acceptance.
 
+## Version and sync
+
+The gate (`scripts/production_gate/`, `scripts/production-gate.py`, this schema, `scripts/fit_check.py`) is the single source; other repos hold verified copies pinned by `scripts/production_gate/GATE_MANIFEST.json` (sha256 per file, `checker_version`).
+`generator_commit` is the HEAD the manifest was generated from (never the commit that contains it), so `python3 scripts/gate-manifest.py --check` compares only `checker_version` and file hashes; rerun `python3 scripts/gate-manifest.py` after any edit to those files.
+
 ## Read this first: what a PASS is, and is not
 
 A green gate is **digital evidence about the checks actually run**. It is not
@@ -146,7 +151,7 @@ source review, visual judgment and physical qualification separate.
 | `bbox_dims_mm` | The world-space bounding box matches the declared size within tolerance | That interior geometry is right — a bounding box is three numbers |
 | `scale_applied` | Object scale is 1,1,1, so local mesh data equals world geometry | Nothing else; but without it, correct world dimensions can hide a mesh that exports wrong |
 | `scene_unit_system`, `scene_scale_length` | Millimetres in the report mean millimetres | — |
-| `wall_thickness_screen` | **SCREEN.** Opposing-normal rays from sampled centroids meet the declared wall limit | Not exhaustive: primary selection uses faces at least 0.3 mm²; only an empty primary set enables the all-positive-face fallback in 1.0.2. Mixed-size faces can leave thin regions unsampled |
+| `wall_thickness_screen` | **SCREEN.** Opposing-normal rays from sampled centroids meet the declared wall limit | Not exhaustive: primary selection uses faces at least 0.3 mm²; only an empty primary set enables the all-positive-face fallback in 1.0.3. Mixed-size faces can leave thin regions unsampled |
 | `overhang_area_pct` | **SCREEN.** The share of surface area facing within `max_overhang_deg` of build-down | Not a printability verdict — bridging, support generation and slicer settings are not modelled |
 | `feature_*_bore_clear` | The axial probe passes through a through hole, or reaches the floor of a blind one | That the hole is in the right place relative to anything else |
 | `feature_*_diameter_mm` | The modelled bore measures that diameter at `center_mm` (median-filtered radial rays, verified to 0.05 mm against known 3.4 and 5.0 mm bores) | Printed diameter — FDM holes come out undersize; nothing about roundness away from `center_mm` |

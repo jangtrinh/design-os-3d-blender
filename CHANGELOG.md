@@ -2,6 +2,11 @@
 
 All notable changes to `design-os-3d-blender` are documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Production gate 1.0.3: merged the drifted studio copy (floating-cantilever, slender-orientation and COM-stability checks, repo-relative report paths); package is path-agnostic so the same files run in another repo. Added `scripts/gate-manifest.py` + `GATE_MANIFEST.json` to pin the shipped files, and tracked `scripts/fit_check.py`. `--overwrite-audit-report` opts in to replacing an existing audit output.
+
 ## [1.0.0] - 2026-10-14
 
 ### Added
