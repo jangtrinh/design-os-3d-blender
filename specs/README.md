@@ -48,9 +48,10 @@ gate did not make it.
    `orientation_up`, `max_overhang_deg`, and — if you want the overhang figure
    to be a gate rather than a note — `max_overhang_area_pct`.
 5. List every bore that matters under `features`. **A feature you do not list is
-   not measured.** Give `fastener` when the diameter comes from a standard; the
-   gate then also checks the declared diameter against the published table and
-   prints the `table_source` it used.
+   not measured, and a feature you list that the gate cannot measure FAILS** (see
+   "Pockets, slots and bays: probes and waivers"). Give `fastener` when the
+   diameter comes from a standard; the gate then also checks the declared
+   diameter against the published table and prints the `table_source` it used.
 6. Put the trials you still owe in `physical_evidence`, and any load case in
    `load_cases`. The gate never evaluates them; it copies them into
    `exclusions[]` so the gap stays visible in the record.
@@ -68,6 +69,59 @@ stage remains visible and does not remove physical manufacturing requirements.
 
 The field-by-field contract is `specs/build-spec.schema.json`; it is the single
 source of truth and `scripts/production_gate/spec.py` validates against it.
+
+## Pockets, slots and bays: probes and waivers
+
+Only `"type": "hole"` has a recogniser. A `boss`, a `slot` or a `probe` feature is
+measured by **probes you author from the design**, never read off the mesh:
+
+| Field | Each entry must be | Check name |
+|---|---|---|
+| `void_points_mm` | `[x, y, z]` OUTSIDE the solid | `feature_<id>_void[i]` |
+| `solid_points_mm` | `[x, y, z]` INSIDE the solid | `feature_<id>_solid[i]` |
+| `wall_at` | `{"from_mm": [x,y,z], "dir": [dx,dy,dz], "min_mm": n, "max_mm": n}`: `from_mm` in void; thickness = distance between the first surface hit (entering) and the next hit (leaving) must lie in `[min_mm, max_mm]`; no hit fails | `feature_<id>_wall[i]` |
+
+- **Frame and units:** the same as `center_mm` of a hole: the scene's world space
+  after modifiers and `matrix_world`, in millimetres (1 Blender unit = 1 m).
+- Probe fields are optional on any feature. A `hole` keeps its own measurement and
+  the probes are extra checks. A feature of type `"probe"` (for a pocket or bay that is
+  not a hole/boss/slot) needs `id` and at least one probe field; `axis`, `center_mm`,
+  `diameter_mm`, `tol_mm` are not needed there. `hole`, `boss` and `slot` keep their
+  required fields.
+- Each check carries the point and the measured value (`inside_solid`,
+  `surface_distance_mm`, `thickness_mm`). `probe_surface_tol_mm` (default 0.05) is
+  the distance under which a point is declared "on the surface, move it" and fails:
+  put points at least that far inside the opening, e.g. 0.10 mm inset from the
+  nominal corner of the cutout.
+- Inside/outside is decided by ray parity along five fixed non-axis-aligned
+  directions with a majority vote. If the part mesh is not a closed solid every probe
+  fails with that reason.
+- **No probe and no waiver = FAIL.** The check `feature_<id>_measured` fails and names
+  both ways out. There is no silent skip for a declared feature.
+- **Waiver:** on the feature, `"waiver": {"time": "<ISO date/time>", "owner_words":
+  "<verbatim owner sentence>"}`. Both must be non-empty strings, otherwise the
+  feature fails. A waived feature gets status `waived`: it does not fail the gate, it
+  is never a pass, it is listed under the report's top-level `waivers` and printed in
+  the run summary, and the coverage audit lists it under `waivers` too. Probes take
+  precedence: a feature with probes is measured and its waiver ignored. The same words
+  belong in `state.md` as `GATE WAIVED <time> "<owner words>"` (AGENTS.md).
+- A probe proves the listed points and lines only. It does not prove the space between
+  them, printed shrinkage, or that a real connector fits.
+
+Worked example (`specs/examples/cutout-probe.spec.json`): a 16.5 x 9.0 mm USB-C
+pass-through centred on the origin of a 10 mm thick block, with the four corner void
+points inset 0.10 mm, solid points just outside the long walls, and a 2.0 mm wall
+between the opening and the next bay:
+
+```json
+{"id": "usbc", "type": "slot", "axis": "z", "center_mm": [0, 0, 0], "diameter_mm": 9.0, "tol_mm": 0.1,
+ "void_points_mm": [[8.15, 4.4, 0], [-8.15, 4.4, 0], [8.15, -4.4, 0], [-8.15, -4.4, 0], [0, 0, 0]],
+ "solid_points_mm": [[8.35, 0, 0], [-8.35, 0, 0], [0, 4.6, 0]],
+ "wall_at": [{"from_mm": [0, 0, 0], "dir": [1, 0, 0], "min_mm": 1.8, "max_mm": 2.2}]}
+```
+
+The same opening printed at 12.0 x 5.2 mm fails `feature_usbc_void[0..3]` (the corner
+points land in material); a 1.8 mm wall against `min_mm` 2.0 fails `feature_usbc_wall[0]`.
 
 ## Running the gate
 
@@ -116,9 +170,11 @@ in the report and export manifest, with matching objects and current byte hashes
 
 Every declared part needs a positive authored wall limit, actual passing wall
 samples, topology/dimensions/units/scales/bed screens, declared feature checks and
-STL roundtrip results. Declared overhang limits must pass too. Additional generic
+STL roundtrip results. Declared overhang limits must pass too. A declared `boss`/`slot`/`probe`
+feature must carry probes (all passing) or a valid waiver; a waived feature is accepted as
+"declared, not measured, waived" and listed under `waivers` in the audit result. Additional generic
 `required_checks` apply per part. Explicit `feature_*` names require declared owners
-and apply to those parts only. Unsupported boss/slot measurements and skipped
+and apply to those parts only. A boss/slot with neither probes nor a valid waiver and skipped
 fastener-table checks remain incomplete. Legitimate informational exclusions, such
 as unconfigured overhang or no declared features, are retained rather than hidden.
 
