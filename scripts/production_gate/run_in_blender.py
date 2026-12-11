@@ -162,7 +162,7 @@ def main(argv):
         json.dump(rep, fh, indent=2, default=str)
     bad = bool(rep["failed"]) or bool(rep["required_checks_missing"])
     sentinel(not bad, 1 if bad else 0, report=os.path.abspath(args.report),
-             failed=rep["failed"], parts=len(results),
+             failed=rep["failed"], parts=len(results), waivers=rep["waivers"],
              message="parts failed: %s" % ", ".join(rep["failed"]) if bad else "ok")
     return 1 if bad else 0
 

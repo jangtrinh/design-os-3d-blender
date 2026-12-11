@@ -81,7 +81,8 @@ def audit_with_pins(scene, spec_path, gate_path, export_dir):
     raw_pins = {}
     product_dir = infer_product_dir(spec_path, scene, gate_path, export_dir)
     code_paths = [Path(__file__).with_name(name) for name in
-                  ('coverage.py', 'coverage_checks.py', 'report.py', 'spec.py', '__init__.py')]
+                  ('coverage.py', 'coverage_checks.py', 'feature_probes.py', 'report.py',
+                   'spec.py', '__init__.py')]
     code_paths += [Path(__file__).parents[1] / (GATE_NAME + '.py'), Path(spec_mod.SCHEMA_PATH)]
     raw_code_hashes = {path.resolve(): sha256_file(path) for path in code_paths}
     code_hashes = {display_relpath(path, product_dir=None, repo_root=REPO_ROOT): digest
@@ -156,9 +157,11 @@ def audit_with_pins(scene, spec_path, gate_path, export_dir):
                        'gate_report': display_relpath(gate_path, product_dir=product_dir),
                        'export_dir': display_relpath(directory, product_dir=product_dir)},
             'evidence_pins': pins, 'parts': result_parts, 'failed': failed, 'problems': problems,
+            'waivers': [w for part in result_parts for w in part.get('waivers', [])],
             'exports': files, 'original_exclusions': report.get('exclusions', []),
             'original_unchecked': report.get('coverage', {}).get('unchecked', []),
-            'limits': ['Does not rerun geometric predicates or authenticate reports/source authors.',
+            'limits': ['A waived feature is declared and NOT measured: it is listed under waivers and never counted as a pass.',
+                       'Does not rerun geometric predicates or authenticate reports/source authors.',
                        'Does not prove the declared part/feature list exhausts the assembly or design requirements.',
                        'Wall/feature coverage retains the original sampling limits; no continuous or physical proof.',
                        'Manufacturing, materials, fit, strength, electronics and bench acceptance remain separate.']},

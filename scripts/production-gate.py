@@ -136,16 +136,19 @@ def main(argv=None):
 
 def _summarise(args, code, failed, payload, inputs, started):
     verdict = {0: "PASS", 1: "FAIL", 2: "INPUT INVALID", 3: "EXECUTION ERROR"}.get(code, "?")
-    detail = ""
+    detail = waiver_text = ""
     if os.path.isfile(args.report):
         with open(args.report, "r", encoding="utf-8") as fh:
             rep = json.load(fh)
         nfail = sum(1 for p in rep["parts"] for c in p["checks"] if c["status"] == "fail")
         detail = (" | %d part(s), %d failing check(s), %d unchecked item(s)"
                   % (len(rep["parts"]), nfail, len(rep["coverage"]["unchecked"])))
-    return ("GATE %s%s | failed=%s | scene=%s spec=%s | report=%s | %.1fs | "
+        waiver_text = "".join(
+            " | WAIVED %s/%s %s %r" % (w["part"], w["feature"], w["time"], w["owner_words"])
+            for w in rep.get("waivers") or [])
+    return ("GATE %s%s%s | failed=%s | scene=%s spec=%s | report=%s | %.1fs | "
             "DIGITAL CHECKS ONLY, not load/fit/print evidence"
-            % (verdict, detail, ",".join(failed) or "-", inputs["scene_sha256"][:12],
+            % (verdict, detail, waiver_text, ",".join(failed) or "-", inputs["scene_sha256"][:12],
                inputs["spec_sha256"][:12], args.report, time.time() - started))
 
 

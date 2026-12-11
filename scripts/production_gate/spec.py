@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 import os
 
+from .feature_probes import PROBE_FIELDS
+
 _SCHEMA_NAME = "build-spec.schema.json"
 _PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
 # Copy shipped beside the package (a synced repo) wins; the generator repo keeps
@@ -66,12 +68,16 @@ def _resolve(root, node):
 def _validate(root, node, value, path, errors):
     node = _resolve(root, node)
     if "anyOf" in node:
+        closest = None
         for sub in node["anyOf"]:
             trial = []
             _validate(root, sub, value, path, trial)
             if not trial:
                 return
-        errors.append("%s: matches none of the allowed forms" % path)
+            if closest is None or len(trial) < len(closest):
+                closest = trial
+        errors.append("%s: matches none of the allowed forms (closest form: %s)"
+                      % (path, "; ".join(closest or [])))
         return
     t = node.get("type")
     if t:
@@ -140,6 +146,20 @@ def validate(spec, schema=None):
             if fid in fids:
                 errors.append("spec.parts[%d].features[%d]: duplicate feature id %r" % (i, j, fid))
             fids.add(fid)
+            where = "spec.parts[%d].features[%d]" % (i, j)
+            if feat.get("type") == "probe" and not any(feat.get(k) for k in PROBE_FIELDS):
+                errors.append("%s: type 'probe' needs at least one of %s"
+                              % (where, ", ".join(PROBE_FIELDS)))
+            for k, wall in enumerate(feat.get("wall_at") or []):
+                if not isinstance(wall, dict):
+                    continue
+                lo, hi, direction = wall.get("min_mm"), wall.get("max_mm"), wall.get("dir")
+                if isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and lo > hi:
+                    errors.append("%s.wall_at[%d]: min_mm %s is above max_mm %s" % (where, k, lo, hi))
+                if (isinstance(direction, list) and direction
+                        and all(isinstance(c, (int, float)) for c in direction)
+                        and not any(direction)):
+                    errors.append("%s.wall_at[%d]: dir must not be the zero vector" % (where, k))
     if errors:
         raise SpecError("; ".join(errors))
     return spec

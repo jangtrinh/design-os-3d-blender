@@ -6,6 +6,9 @@ and measures a seat by the depth of the first hit. Extended here with a radial
 ring probe that measures the effective bore diameter, and with published table
 lookups (fastener_tables.py in this package).
 
+Features that are not holes are measured by probes (feature_probes.py) or, when
+they carry none, fail unless the spec records an owner waiver.
+
 What it proves: the modelled bore has that measured diameter along the ring at
 center_mm. What it does NOT prove: thread engagement, insert pull-out, printed
 hole shrinkage, or that a real screw passes.
@@ -14,7 +17,7 @@ from __future__ import annotations
 
 import math
 
-from . import fastener_tables, meshprep
+from . import fastener_tables, feature_probes, meshprep
 from .report import check, tol_check
 
 RING_RAYS = 24
@@ -106,14 +109,27 @@ def evaluate(bm, features, prefix="", part_dims_mm=None):
     tri = meshprep.triangulated(bm)
     tree = meshprep.bvh(tri)
     checks, measured, unchecked = [], {}, []
+    prober = None
     for idx, feat in enumerate(features or []):
         fid = feat.get("id") or "f%d" % idx
         tag = "%sfeature_%s_" % (prefix, fid)
+        has_probes = feature_probes.has_probes(feat)
+        if has_probes and prober is None:
+            prober = feature_probes.Prober(bm, tri, tree)
         if feat.get("type") != "hole":
-            checks.append(check(tag + "measured", "skip", feat.get("type"), None,
-                                "v1 measures type 'hole' only"))
-            unchecked.append("feature %s of type %s is not measured in v1"
-                             % (fid, feat.get("type")))
+            if has_probes:
+                checks.extend(feature_probes.evaluate(prober, feat, tag))
+                measured[fid] = {"probe_count": len(feature_probes.probe_check_names(feat, tag)),
+                                 "closed_solid": prober.closed}
+                continue
+            chk = feature_probes.unmeasured_check(tag, fid, feat)
+            checks.append(chk)
+            if chk["status"] == "waived":
+                unchecked.append("feature %s of type %s is waived, not measured (%s)"
+                                 % (fid, feat.get("type"), feat["waiver"]["time"]))
+            else:
+                unchecked.append("feature %s of type %s has no measurement: add probes or "
+                                 "a waiver" % (fid, feat.get("type")))
             continue
         u = meshprep.axis_vector(feat["axis"])
         c = Vector(tuple(float(v) for v in feat["center_mm"]))
@@ -208,6 +224,8 @@ def evaluate(bm, features, prefix="", part_dims_mm=None):
                                          "projected_max_mm": axis_hi,
                                          "approach_mm": AXIAL_APPROACH_MM,
                                          "ray_length_mm": axial_ray}}
+        if has_probes:
+            checks.extend(feature_probes.evaluate(prober, feat, tag))
         # --- fastener table ------------------------------------------------
         fst = feat.get("fastener")
         if fst:

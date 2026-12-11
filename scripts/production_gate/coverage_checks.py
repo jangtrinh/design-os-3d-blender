@@ -2,6 +2,8 @@
 import math
 from decimal import Decimal
 
+from .feature_probes import has_probes, probe_check_names, waiver_state
+
 ZERO_CHECKS = {'non_manifold_edges', 'non_contiguous_edges', 'wire_edges',
                'loose_verts', 'zero_area_faces', 'self_intersection_pairs'}
 TOPOLOGY = ZERO_CHECKS | {'shells', 'signed_volume_positive'}
@@ -40,10 +42,14 @@ def feature_checks(part):
         identifiers.add(ident)
         prefix = f'feature_{ident}_'
         if feature['type'] != 'hole':
-            names.add(prefix + 'measured')  # Current gate skips unsupported features.
+            # Probed features are measured by their probes; the rest expose only
+            # the single 'measured' check, which fails or is waived.
+            names.update(probe_check_names(feature, prefix) if has_probes(feature)
+                         else {prefix + 'measured'})
             continue
         names.update(prefix + suffix for suffix in ('diameter_mm', 'material_around'))
         names.add(prefix + ('depth_mm' if feature.get('depth_mm') is not None else 'bore_clear'))
+        names.update(probe_check_names(feature, prefix))
         if feature.get('keyed_flat_mm') is not None:
             names.add(prefix + 'keyed_flat_mm')
         fastener = feature.get('fastener') or {}
@@ -54,23 +60,53 @@ def feature_checks(part):
     return names
 
 
+def unprobed_non_holes(part):
+    """[(check name, feature id, feature)] for declared features nothing measures."""
+    rows = []
+    for i, feature in enumerate(part.get('features', [])):
+        if feature['type'] != 'hole' and not has_probes(feature):
+            ident = feature.get('id') or f'f{i}'
+            rows.append((f'feature_{ident}_measured', ident, feature))
+    return rows
+
+
 def inspect_part(part, observed, extra_required):
     """Return concrete missing/failed coverage, never infer a part from summary PASS."""
     if any(not isinstance(observed.get(key), dict) for key in ('allowed', 'measured')):
         raise ValueError('part allowed/measured fields must be objects')
     checks = index_rows(observed['checks'], 'name')
     for row in checks.values():
-        if row.get('status') not in ('pass', 'fail', 'skip', 'info'):
+        if row.get('status') not in ('pass', 'fail', 'skip', 'info', 'waived'):
             raise ValueError(f'invalid status for {row["name"]}')
     required = BASE_CHECKS | ROUNDTRIP | feature_checks(part) | set(extra_required)
     if part.get('max_overhang_area_pct') is not None:
         required.add('overhang_area_pct')
+    # A waived feature is "declared, not measured, waived": the owner's words in
+    # the SPEC (not the report) are what makes it acceptable, and it stays listed.
+    waived, waivers, problems_unmeasured = {}, [], []
+    for name, ident, feature in unprobed_non_holes(part):
+        if waiver_state(feature)[0]:
+            waived[name] = (ident, feature['waiver'])
+        else:
+            problems_unmeasured.append(
+                f'feature {ident}: type {feature["type"]} is declared but nothing measures it '
+                '(add probes or record a waiver)')
     problems = [f'{name}: missing or not pass' for name in sorted(required)
-                if checks.get(name, {}).get('status') != 'pass']
+                if checks.get(name, {}).get('status') != 'pass'
+                and not (name in waived and checks.get(name, {}).get('status') == 'waived')]
     problems.extend(f'{name}: failed check' for name, row in checks.items()
                     if row['status'] == 'fail' and name not in required)
-    problems.extend(f'feature {f.get("id", i)}: type {f["type"]} is not measured by gate v1'
-                    for i, f in enumerate(part.get('features', [])) if f['type'] != 'hole')
+    problems.extend(problems_unmeasured)
+    for name, (ident, waiver) in sorted(waived.items()):
+        value = checks.get(name, {}).get('value')
+        if checks.get(name, {}).get('status') != 'waived':
+            continue
+        if not isinstance(value, dict) or any(value.get(key) != waiver[key]
+                                              for key in ('time', 'owner_words')):
+            problems.append(f'{name}: waiver in the report differs from the spec')
+            continue
+        waivers.append({'part': part['id'], 'feature': ident, 'check': name,
+                        'time': waiver['time'], 'owner_words': waiver['owner_words']})
     if observed.get('object') != part['object'] or observed.get('status') != 'pass':
         problems.append('part object or status disagrees with the contract')
     try:
@@ -129,4 +165,5 @@ def inspect_part(part, observed, extra_required):
     except (KeyError, TypeError, ValueError, OverflowError) as exc:
         problems.append(f'incomplete or inconsistent measurements: {exc}')
     return {'id': part['id'], 'object': part['object'], 'required_checks': sorted(required),
-            'status': 'fail' if problems else 'pass', 'problems': problems}, checks
+            'status': 'fail' if problems else 'pass', 'problems': problems,
+            'waivers': waivers}, checks

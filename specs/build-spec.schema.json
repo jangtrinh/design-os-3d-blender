@@ -60,11 +60,40 @@
       }
     },
     "feature": {
+      "description": "A declared feature: a hole/boss/slot with its axis and size, or a 'probe' feature (pocket, bay, pass-through) described only by probes. A declared feature the gate cannot measure FAILS unless it carries probes or a waiver.",
+      "anyOf": [{"$ref": "#/$defs/solid_feature"}, {"$ref": "#/$defs/probe_feature"}]
+    },
+    "point_mm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "direction": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}, "description": "3-number direction; the zero vector is rejected by the gate."},
+    "wall_probe": {
+      "type": "object",
+      "required": ["from_mm", "dir", "min_mm", "max_mm"],
+      "properties": {
+        "from_mm": {"$ref": "#/$defs/point_mm"},
+        "dir": {"$ref": "#/$defs/direction"},
+        "min_mm": {"type": "number", "minimum": 0},
+        "max_mm": {"type": "number", "minimum": 0}
+      },
+      "description": "Thickness of the material met along dir: the distance between the first surface hit (entering the solid) and the next hit (leaving it) must lie in [min_mm, max_mm]. from_mm must be in the void. No hit fails."
+    },
+    "void_points_mm": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/point_mm"}, "description": "Optional. Points that must lie OUTSIDE the solid (world mm, same frame and units as center_mm). Checks: feature_<id>_void[i]."},
+    "solid_points_mm": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/point_mm"}, "description": "Optional. Points that must lie INSIDE the solid. Checks: feature_<id>_solid[i]."},
+    "wall_at": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/wall_probe"}, "description": "Optional. Wall-thickness lines. Checks: feature_<id>_wall[i]."},
+    "probe_surface_tol_mm": {"type": "number", "exclusiveMinimum": 0, "description": "Optional, default 0.05 mm. A void/solid point closer than this to the surface fails with 'on the surface' instead of passing by luck."},
+    "waiver": {
+      "type": "object",
+      "properties": {
+        "time": {"description": "ISO date/time of the owner decision. Non-empty string, checked by the gate."},
+        "owner_words": {"description": "The owner's own sentence, verbatim. Non-empty string, checked by the gate."}
+      },
+      "description": "Owner waiver for a declared feature that nothing measures. Both fields must be non-empty strings, otherwise the feature FAILS. A waived feature is never a pass: it is listed under report.waivers. Ignored when the feature carries probes."
+    },
+    "solid_feature": {
       "type": "object",
       "required": ["type", "axis", "center_mm", "diameter_mm", "tol_mm"],
       "properties": {
         "id": {"type": "string", "description": "Optional. Defaults to f<index>."},
-        "type": {"type": "string", "enum": ["hole", "boss", "slot"], "description": "REQUIRED. Only 'hole' is measured in v1; boss and slot are recorded and reported as unchecked."},
+        "type": {"type": "string", "enum": ["hole", "boss", "slot"], "description": "REQUIRED. 'hole' is measured directly. 'boss' and 'slot' are measured by their probe fields; with none they fail unless waived."},
         "axis": {"description": "REQUIRED. 'x' | 'y' | 'z' or a 3-number direction.", "anyOf": [{"type": "string", "enum": ["x", "y", "z"]}, {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}]},
         "center_mm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}, "description": "REQUIRED. A point on the feature axis, world mm."},
         "diameter_mm": {"type": "number", "exclusiveMinimum": 0, "description": "REQUIRED. Nominal diameter."},
@@ -72,7 +101,24 @@
         "tol_mm": {"type": "number", "exclusiveMinimum": 0, "description": "REQUIRED. Symmetric tolerance on the measured diameter (and depth if declared)."},
         "keyed_flat_mm": {"type": "number", "exclusiveMinimum": 0, "description": "Optional. Present => D-shaped (keyed) hole: nominal axis-to-flat distance. The diameter is then measured on the round part only and the flat is measured as its own check. Requires keyed_flat_dir."},
         "keyed_flat_dir": {"description": "Optional. Direction from the axis towards the flat ('x' | 'y' | 'z' or a 3-number direction, world). Required with keyed_flat_mm.", "anyOf": [{"type": "string", "enum": ["x", "y", "z"]}, {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}]},
-        "fastener": {"$ref": "#/$defs/fastener"}
+        "fastener": {"$ref": "#/$defs/fastener"},
+        "void_points_mm": {"$ref": "#/$defs/void_points_mm"},
+        "solid_points_mm": {"$ref": "#/$defs/solid_points_mm"},
+        "wall_at": {"$ref": "#/$defs/wall_at"},
+        "probe_surface_tol_mm": {"$ref": "#/$defs/probe_surface_tol_mm"},
+        "waiver": {"$ref": "#/$defs/waiver"}
+      }
+    },
+    "probe_feature": {
+      "type": "object",
+      "required": ["type", "id"],
+      "properties": {
+        "id": {"type": "string", "description": "REQUIRED. Names the checks: feature_<id>_void[i] / _solid[i] / _wall[i]."},
+        "type": {"type": "string", "enum": ["probe"], "description": "A pocket, bay or pass-through that is not a hole/boss/slot, described only by probes. At least one of void_points_mm, solid_points_mm, wall_at is required (checked by the gate)."},
+        "void_points_mm": {"$ref": "#/$defs/void_points_mm"},
+        "solid_points_mm": {"$ref": "#/$defs/solid_points_mm"},
+        "wall_at": {"$ref": "#/$defs/wall_at"},
+        "probe_surface_tol_mm": {"$ref": "#/$defs/probe_surface_tol_mm"}
       }
     },
     "fastener": {
