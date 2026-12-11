@@ -58,6 +58,7 @@ uvx design-os-3d-blender
 ## Documentation Links
 
 - [Project Landing](https://jangtrinh.github.io/design-os-3d-blender/): Overview of worked builds, verification contracts, and CLI commands.
+- [Tiếng Việt](https://jangtrinh.github.io/design-os-3d-blender/vi/): Vietnamese page for design-os-3d-blender: what it is, how to install it, stated limits, and an FAQ.
 - [DC-01 Desktop Companion Review](https://jangtrinh.github.io/design-os-3d-blender/reviews/dc-01/r03/): Interactive Three.js review with 3D model, carousel, and bill of materials.
 - [CK-001 Reference Keyboard Review](https://jangtrinh.github.io/design-os-3d-blender/reviews/ck-001/r02/): Mechanical keyboard delivery package with CAD proof.
 - [GitHub Repository](https://github.com/jangtrinh/design-os-3d-blender): Python automation scripts, test suites, and Blender runner.
