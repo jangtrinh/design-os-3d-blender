@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Production gate: does this .blend satisfy its build spec?
+"""Part gate: does this .blend satisfy its build spec?
 
-    python3 scripts/production-gate.py --scene part.blend --spec build.spec.json \
+    python3 <this-script> --scene part.blend --spec spec.json \
         --report out/report.json [--parts id,id] [--export-dir out/stl]
 
     Add --audit-report existing-gate.json and --export-dir existing/stl to audit
-    declared-part coverage/current hashes into a NEW --report, without Blender.
+    declared-part coverage/current hashes into --report, without Blender.
 
 Exit codes (frozen contract):
     0  every selected part passed every applicable check
@@ -15,11 +15,12 @@ Exit codes (frozen contract):
     3  execution error (uncaught exception, Blender crash, no sentinel)
 
 The last stdout line is always AGENT_OK <json> or AGENT_FAIL <json>.
-A pass is DIGITAL evidence only. See specs/README.md.
+A pass is DIGITAL evidence only.
 """
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
 import shutil
@@ -27,19 +28,30 @@ import subprocess
 import sys
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
 
-from production_gate import CHECKER_VERSION, spec as spec_mod  # noqa: E402
-from production_gate.report import sha256_file  # noqa: E402
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+# The same bytes ship in several repos under different names. The script name
+# (production-gate.py, part-gate.py) decides the package folder next to it
+# (production_gate/, part_gate/) and every label printed or written.
+GATE_NAME = os.path.splitext(os.path.basename(__file__))[0]
+PACKAGE = GATE_NAME.replace("-", "_")
+gate_pkg = importlib.import_module(PACKAGE)
+spec_mod = importlib.import_module(PACKAGE + ".spec")
+sha256_file = importlib.import_module(PACKAGE + ".report").sha256_file
+CHECKER_VERSION = gate_pkg.CHECKER_VERSION
 
 DEFAULT_BLENDER = os.environ.get(
     "BLENDER_BIN", "/Applications/Blender.app/Contents/MacOS/Blender")
-RUNNER = os.path.join(HERE, "production_gate", "run_in_blender.py")
+RUNNER = os.path.join(HERE, PACKAGE, "run_in_blender.py")
+VERBOSE_ENV_NAMES = (PACKAGE.upper() + "_VERBOSE", "PART_GATE_VERBOSE", "PRODUCTION_GATE_VERBOSE")
 
 
 def emit(ok, exit_code, message, **post):
-    payload = {"step": "production-gate", "postconditions": dict(post, exit_code=exit_code),
+    payload = {"step": GATE_NAME, "postconditions": dict(post, exit_code=exit_code),
                "error": None if ok else {"type": "GateFailure", "message": message,
                                          "traceback": None}}
     print(message)
@@ -57,6 +69,9 @@ def parse_args(argv=None):
                     help="write STLs/manifest; with --audit-report, read existing exports")
     ap.add_argument("--audit-report", default=None,
                     help="audit existing per-part coverage and STL hashes without launching Blender")
+    ap.add_argument("--overwrite-audit-report", action="store_true",
+                    help="with --audit-report, replace an existing --report file (default: refuse); "
+                         "inputs and the export directory are never overwritten")
     ap.add_argument("--blender", default=DEFAULT_BLENDER)
     ap.add_argument("--timeout", type=float, default=900.0)
     return ap.parse_args(argv)
@@ -66,7 +81,7 @@ def main(argv=None):
     started = time.time()
     args = parse_args(argv)
     if args.audit_report:
-        from production_gate.coverage import audit_command
+        audit_command = importlib.import_module(PACKAGE + ".coverage").audit_command
         return audit_command(args, emit)
     wanted = [p.strip() for p in args.parts.split(",")] if args.parts else None
     try:
@@ -92,12 +107,13 @@ def main(argv=None):
         cmd += ["--parts", ",".join(wanted)]
     if args.export_dir:
         cmd += ["--export-dir", args.export_dir]
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=args.timeout, check=False)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=args.timeout, check=False, env=env)
     except subprocess.TimeoutExpired:
         return emit(False, 3, "GATE ERROR: blender timed out after %ss" % args.timeout,
                     report=None)
-    if os.environ.get("PRODUCTION_GATE_VERBOSE"):
+    if any(os.environ.get(name) for name in VERBOSE_ENV_NAMES):
         sys.stderr.write(proc.stdout + proc.stderr)
     line = next((ln for ln in reversed(proc.stdout.splitlines())
                  if ln.startswith(("AGENT_OK ", "AGENT_FAIL "))), None)

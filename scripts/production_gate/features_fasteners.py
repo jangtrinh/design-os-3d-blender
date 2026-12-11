@@ -4,7 +4,7 @@ Ray-cast measurement promoted from builds/robot-arm-reference-v2/verify-fit-coup
 which proves a bore is clear by asserting the axial surface probe returns None
 and measures a seat by the depth of the first hit. Extended here with a radial
 ring probe that measures the effective bore diameter, and with published table
-lookups (scripts/production_gate/fastener_tables.py).
+lookups (fastener_tables.py in this package).
 
 What it proves: the modelled bore has that measured diameter along the ring at
 center_mm. What it does NOT prove: thread engagement, insert pull-out, printed

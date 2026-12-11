@@ -1,7 +1,17 @@
-"""Production gate predicates.
+"""Part gate predicates.
 
 Every module here answers ONE question about a mesh and returns check dicts
 shaped {name, status, value, limit, note}. status is pass | fail | info | skip.
-No module claims physical evidence; see specs/README.md.
+No module claims physical evidence.
+
+This package ships byte-identical in several repos under different folder names
+(see GATE_MANIFEST.json); never hard-code the folder name in logic.
 """
-CHECKER_VERSION = "1.0.2"
+import sys
+
+sys.dont_write_bytecode = True
+
+CHECKER_VERSION = "1.0.3"
+# Folder name with dashes (production_gate -> production-gate): labels the
+# entry script, STL header and manifest in whichever repo hosts this copy.
+GATE_NAME = __name__.split(".")[0].replace("_", "-")

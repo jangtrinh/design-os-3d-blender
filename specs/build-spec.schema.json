@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://blender.local/specs/build-spec.schema.json",
   "title": "Blender production build spec, v1",
-  "description": "Declares, BEFORE detailing, what a physical part must measure. scripts/production-gate.py enforces it against a .blend. Every field is in millimetres. Passing the gate is DIGITAL evidence only: geometry, dimensions and screens. It is not load, fit-trial, thermal or slicer evidence.",
+  "description": "Declares, BEFORE detailing, what a physical part must measure. the part gate enforces it against a .blend. Every field is in millimetres. Passing the gate is DIGITAL evidence only: geometry, dimensions and screens. It is not load, fit-trial, thermal or slicer evidence.",
   "type": "object",
   "required": ["units", "parts"],
   "properties": {
@@ -31,7 +31,8 @@
     },
     "printer_preset": {"type": "string", "enum": ["bambu-x1c-p1s-a1", "bambu-a1-mini", "bambu-lab-h3c"], "description": "Optional named printer build-volume preset used when print_volume_mm is omitted (bambu-lab-h3c => [330, 320, 325] mm)."},
     "print_volume_mm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "exclusiveMinimum": 0}, "description": "Optional. Printer build volume X,Y,Z in mm, default [256, 256, 256] (X1C/P1S/A1 shared bed). Overridable per part with the same field name."},
-    "brim_margin_mm": {"type": "number", "minimum": 0, "description": "Optional. Material added around the footprint by a brim, subtracted from usable bed X/Y, default 5. Overridable per part with the same field name."}
+    "brim_margin_mm": {"type": "number", "minimum": 0, "description": "Optional. Material added around the footprint by a brim, subtracted from usable bed X/Y, default 5. Overridable per part with the same field name."},
+    "max_floating_cantilever_edges": {"type": "integer", "minimum": 0, "description": "Optional (default 0). Spec-wide default maximum allowed unsupported floating cantilever lip edges; overridable per part."}
   },
   "$defs": {
     "part": {
@@ -48,6 +49,9 @@
         "min_wall_mm": {"type": "number", "exclusiveMinimum": 0, "description": "Optional. Minimum material thickness. Enforced by a RAY SCREEN, not an exhaustive proof."},
         "max_overhang_deg": {"type": "number", "description": "Optional (default 45). Angle from the build axis beyond which a face counts as an overhang."},
         "max_overhang_area_pct": {"type": "number", "description": "Optional. If present the overhang screen becomes a gate; if absent it is reported as info only."},
+        "allow_floating_inlay_z_mm": {"type": "number", "minimum": 0, "description": "Optional. Print-Z height (mm) of a multi-color SwapTek inlay backing seam excluded from floating_cantilever failures."},
+        "max_floating_cantilever_edges": {"type": "integer", "minimum": 0, "description": "Optional (default 0). Maximum allowed unsupported floating cantilever lip edges."},
+        "allow_floating_cantilever": {"type": "boolean", "description": "Optional (default false). If true, floating_cantilever is reported as info only."},
         "expected_shells": {"type": "integer", "minimum": 1, "description": "Optional (default 1). Number of separate closed surfaces the part must have."},
         "features": {"type": "array", "items": {"$ref": "#/$defs/feature"}, "description": "Optional. Measured features. Anything not listed here is NOT measured."},
         "printer_preset": {"type": "string", "enum": ["bambu-x1c-p1s-a1", "bambu-a1-mini", "bambu-lab-h3c"], "description": "Optional per-part printer build-volume preset (overrides spec-level printer_preset when print_volume_mm is absent)."},

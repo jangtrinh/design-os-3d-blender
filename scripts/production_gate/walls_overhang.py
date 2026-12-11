@@ -147,3 +147,117 @@ def overhang_checks(bm, orientation_up="+z", max_overhang_deg=45.0,
                       )], measured
     return [check(prefix + "overhang_area_pct", "pass" if pct <= max_area_pct else "fail",
                   round(pct, 3), {"max_pct": max_area_pct}, note)], measured
+
+
+def floating_cantilever_checks(
+    bm,
+    orientation_up="+z",
+    allow_floating_inlay_z_mm=None,
+    max_floating_edges=0,
+    prefix="",
+):
+    """Detect unsupported horizontal/near-horizontal convex downward lip edges.
+
+    Triangulates a non-destructive copy of bm so n-gon side walls cannot hide
+    cutout lips, then checks manifold edges with:
+      - length >= 1.5 mm
+      - edge midpoint print height Z_print in [0.4 mm, zspan - 0.25 mm)
+      - average adjacent face normal nz < -0.15 along orientation_up
+      - all adjacent face vertices >= edge_z - 0.05 mm
+      - convex dihedral edge (both adjacent faces lie inward of the other)
+      - downward BVH raycast air_below > 0.4 mm
+    Multi-color SwapTek backing seams at allow_floating_inlay_z_mm (+-0.12 mm)
+    are excluded when configured.
+    """
+    up = meshprep.axis_vector(orientation_up)
+    down = -up
+    tri = meshprep.triangulated(bm)
+    floating_edges = []
+    inlay_seam_edges = []
+    zspan = 0.0
+
+    if tri.verts:
+        zs_all = [v.co.dot(up) for v in tri.verts]
+        zmin = min(zs_all)
+        zspan = max(zs_all) - zmin
+        tree = meshprep.bvh(tri)
+        ray_max = max(zspan + 5.0, 500.0)
+
+        for e in tri.edges:
+            if not e.is_manifold or len(e.link_faces) != 2:
+                continue
+            elen = e.calc_length()
+            if elen < 1.5:
+                continue
+            v0, v1 = e.verts
+            z0 = v0.co.dot(up) - zmin
+            z1 = v1.co.dot(up) - zmin
+            edge_z = 0.5 * (z0 + z1)
+            if edge_z < 0.4 or edge_z >= zspan - 0.25:
+                continue
+
+            f0, f1 = e.link_faces
+            n0, n1 = f0.normal, f1.normal
+            if n0.length_squared == 0.0 or n1.length_squared == 0.0:
+                continue
+            n0u, n1u = n0.normalized(), n1.normalized()
+            avg_nz = 0.5 * (n0u + n1u).dot(up)
+            if avg_nz >= -0.15:
+                continue
+
+            if any((v.co.dot(up) - zmin) < edge_z - 0.05 for f in e.link_faces for v in f.verts):
+                continue
+
+            mid = 0.5 * (v0.co + v1.co)
+            c0, c1 = f0.calc_center_median(), f1.calc_center_median()
+            if not ((c1 - mid).dot(n0u) < -1e-4 and (c0 - mid).dot(n1u) < -1e-4):
+                continue
+
+            h_out = (n0u + n1u) - (n0u + n1u).dot(up) * up
+            h_in = -h_out.normalized() * 0.05 if h_out.length > 1e-6 else (up * 0.0)
+            hit_a = tree.ray_cast(mid + down * 0.06, down, ray_max)
+            air_a = hit_a[3] + 0.06 if hit_a[0] is not None else edge_z
+            hit_b = tree.ray_cast(mid + h_in + down * 0.06, down, ray_max)
+            air_b = hit_b[3] + 0.06 if hit_b[0] is not None else edge_z
+            air_below = min(edge_z, air_a, air_b)
+            if air_below <= 0.4:
+                continue
+
+            rec = {
+                "length_mm": round(elen, 3),
+                "z_print_mm": round(edge_z, 3),
+                "avg_nz": round(avg_nz, 3),
+                "air_below_mm": round(air_below, 3),
+                "mid_mm": [round(mid.x, 2), round(mid.y, 2), round(mid.z, 2)],
+            }
+            if (
+                allow_floating_inlay_z_mm is not None
+                and abs(edge_z - float(allow_floating_inlay_z_mm)) <= 0.12
+            ):
+                inlay_seam_edges.append(rec)
+            else:
+                floating_edges.append(rec)
+
+    tri.free()
+    measured = {
+        "floating_cantilever_edges": len(floating_edges),
+        "floating_cantilever_inlay_seam_edges_excluded": len(inlay_seam_edges),
+        "floating_cantilever_samples": floating_edges[:10],
+    }
+    note = (
+        "Convex downward lip edges >=1.5mm at Z_print>=0.4mm (excluding top "
+        "0.25mm) with avg nz<-0.15, all adj verts >= edge_z-0.05, and "
+        "downward BVH air_below>0.4mm."
+    )
+    if allow_floating_inlay_z_mm is not None:
+        note += " Excluded %d multi-color inlay seam edge(s) near Z_print=%.2f mm." % (
+            len(inlay_seam_edges), float(allow_floating_inlay_z_mm)
+        )
+    if max_floating_edges is None:
+        return [check(prefix + "floating_cantilever", "info", len(floating_edges), None,
+                      note + " Informational only (allow_floating_cantilever set)."
+                      )], measured
+    ok = len(floating_edges) <= int(max_floating_edges)
+    return [check(prefix + "floating_cantilever", "pass" if ok else "fail",
+                  len(floating_edges), {"max_edges": int(max_floating_edges)},
+                  note)], measured

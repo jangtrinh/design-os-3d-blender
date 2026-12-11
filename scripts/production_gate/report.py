@@ -1,14 +1,50 @@
-"""Report assembly for the production gate (frozen schema, see plan.md)."""
+"""Report assembly for the part gate (frozen schema)."""
 from __future__ import annotations
 
 import datetime
 import hashlib
 import os
+from pathlib import Path
 
 from . import CHECKER_VERSION
 
 SCHEMA_VERSION = 1
 STATUS_ORDER = {"fail": 0, "pass": 1, "info": 2, "skip": 3}
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def infer_product_dir(*paths) -> Path | None:
+    for raw in paths:
+        if not raw:
+            continue
+        p = Path(raw).resolve()
+        for anc in [p] + list(p.parents):
+            if (anc / "manifest.json").is_file() or ((anc / "cad").is_dir() and (anc / "qa").is_dir()):
+                return anc
+            if anc == REPO_ROOT:
+                break
+    return None
+
+
+def display_relpath(path, product_dir: Path | None = None, repo_root: Path | None = REPO_ROOT) -> str:
+    p = Path(path).resolve()
+    if product_dir is not None:
+        try:
+            return p.relative_to(product_dir.resolve()).as_posix()
+        except ValueError:
+            pass
+    if repo_root is not None:
+        try:
+            return p.relative_to(repo_root.resolve()).as_posix()
+        except ValueError:
+            pass
+    try:
+        rel = os.path.relpath(str(p), os.getcwd()).replace("\\", "/")
+        if ("/" + "Users/") not in rel:
+            return rel
+    except ValueError:
+        pass
+    return p.name
 
 
 def check(name, status, value=None, limit=None, note=""):
@@ -47,11 +83,12 @@ def assemble(scene, spec_path, spec, parts, units, blender_version, exclusions,
     missing_required = [r for r in required if r not in checked]
     for name in missing_required:
         unchecked.append("required_check %r never ran" % name)
+    product_dir = infer_product_dir(spec_path, scene)
     return {
         "schema_version": SCHEMA_VERSION,
         "inputs": {
-            "scene": os.path.abspath(scene) if scene else None,
-            "spec": os.path.abspath(spec_path),
+            "scene": display_relpath(scene, product_dir=product_dir) if scene else None,
+            "spec": display_relpath(spec_path, product_dir=product_dir),
             "scene_sha256": scene_sha or (sha256_file(scene) if scene and os.path.exists(scene) else None),
             "spec_sha256": spec_sha or sha256_file(spec_path),
         },

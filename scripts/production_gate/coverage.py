@@ -1,4 +1,4 @@
-"""Read-only completeness/current-byte audit of existing production-gate evidence.
+"""Read-only completeness/current-byte audit of existing gate evidence.
 
 Trust boundary: supplied reports are not authenticated. This verifies declared
 coverage and byte bindings; it does not rerun Blender predicates or authorize manufacture.
@@ -10,17 +10,19 @@ import math
 from pathlib import Path
 import struct
 
-from . import spec as spec_mod
+from . import GATE_NAME, spec as spec_mod
 from .coverage_checks import feature_checks, index_rows, inspect_part
-from .report import sha256_file
+from .report import REPO_ROOT, display_relpath, infer_product_dir, sha256_file
 
 AUDIT_VERSION = '1.0.0'
 
 
-def load_pinned(path, pins):
+def load_pinned(path, pins, raw_pins, product_dir=None):
     path = Path(path).resolve(strict=True)
     raw = path.read_bytes()
-    pins[str(path)] = hashlib.sha256(raw).hexdigest()
+    digest = hashlib.sha256(raw).hexdigest()
+    pins[display_relpath(path, product_dir=product_dir)] = digest
+    raw_pins[path] = digest
     def unique(pairs):
         result = {}
         for key, value in pairs:
@@ -38,7 +40,7 @@ def load_pinned(path, pins):
     return json.loads(raw, object_pairs_hook=unique, parse_constant=reject, parse_float=finite_float)
 
 
-def export_pin(part, entry, checks, directory, pins):
+def export_pin(part, entry, checks, directory, pins, raw_pins, product_dir=None):
     if entry['object'] != part['object'] or entry['units'] != 'mm':
         raise ValueError('STL manifest object/units mismatch')
     receipt = checks['roundtrip_import']['value']
@@ -51,7 +53,9 @@ def export_pin(part, entry, checks, directory, pins):
     if path.parent != directory:
         raise ValueError('STL escaped the supplied export directory')
     digest = sha256_file(path)
-    pins[str(path)] = digest
+    rel = display_relpath(path, product_dir=product_dir)
+    pins[rel] = digest
+    raw_pins[path] = digest
     if digest != receipt['sha256'] or digest != entry['sha256']:
         raise ValueError('STL bytes changed since the recorded roundtrip')
     triangles = entry['triangles']
@@ -64,31 +68,43 @@ def export_pin(part, entry, checks, directory, pins):
         raise ValueError('binary STL header count differs from its receipt')
     if path.stat().st_size != 84 + 50 * triangles:
         raise ValueError('binary STL length is incomplete or has extra data')
-    return {'path': str(path), 'sha256': digest, 'triangles': triangles}
+    return {'path': rel, 'sha256': digest, 'triangles': triangles}
 
 
 def audit(scene, spec_path, gate_path, export_dir):
+    """Audit result dict; see audit_with_pins for the raw evidence pins."""
+    return audit_with_pins(scene, spec_path, gate_path, export_dir)[0]
+
+
+def audit_with_pins(scene, spec_path, gate_path, export_dir):
     pins = {}
+    raw_pins = {}
+    product_dir = infer_product_dir(spec_path, scene, gate_path, export_dir)
     code_paths = [Path(__file__).with_name(name) for name in
                   ('coverage.py', 'coverage_checks.py', 'report.py', 'spec.py', '__init__.py')]
-    code_paths += [Path(__file__).parents[1] / 'production-gate.py', Path(spec_mod.SCHEMA_PATH)]
-    code_hashes = {str(path): sha256_file(path) for path in code_paths}
+    code_paths += [Path(__file__).parents[1] / (GATE_NAME + '.py'), Path(spec_mod.SCHEMA_PATH)]
+    raw_code_hashes = {path.resolve(): sha256_file(path) for path in code_paths}
+    code_hashes = {display_relpath(path, product_dir=None, repo_root=REPO_ROOT): digest
+                   for path, digest in raw_code_hashes.items()}
     scene = Path(scene).resolve(strict=True)
     directory = Path(export_dir).resolve(strict=True)
     if not scene.is_file() or not directory.is_dir():
         raise ValueError('scene file and export directory are required')
-    pins[str(scene)] = sha256_file(scene)
-    spec = load_pinned(spec_path, pins)
+    scene_digest = sha256_file(scene)
+    pins[display_relpath(scene, product_dir=product_dir)] = scene_digest
+    raw_pins[scene] = scene_digest
+    spec_resolved = Path(spec_path).resolve(strict=True)
+    spec = load_pinned(spec_resolved, pins, raw_pins, product_dir=product_dir)
     spec_mod.validate(spec)
-    report = load_pinned(gate_path, pins)
-    manifest = load_pinned(directory / 'manifest.json', pins)
+    report = load_pinned(gate_path, pins, raw_pins, product_dir=product_dir)
+    manifest = load_pinned(directory / 'manifest.json', pins, raw_pins, product_dir=product_dir)
     if not isinstance(report, dict) or not isinstance(manifest, dict):
         raise ValueError('report and manifest must be JSON objects')
     if any(not isinstance(report.get(key), dict) for key in ('inputs', 'coverage')):
         raise ValueError('report inputs/coverage must be objects')
     if (type(report['schema_version']) is not int or report['schema_version'] != 1
             or report['units'] != 'mm' or manifest['units'] != 'mm'):
-        raise ValueError('only production-gate v1 millimetre evidence is supported')
+        raise ValueError('only %s v1 millimetre evidence is supported' % GATE_NAME)
     if not isinstance(report.get('checker'), dict) or not report['checker'].get('version'):
         raise ValueError('source checker identity is missing')
     parts = index_rows(spec['parts'], 'id')
@@ -97,8 +113,8 @@ def audit(scene, spec_path, gate_path, export_dir):
     observed = index_rows(report['parts'], 'id')
     exports = index_rows(manifest['parts'], 'id')
     problems = []
-    expected_hashes = {'scene_sha256': pins[str(scene)],
-                       'spec_sha256': pins[str(Path(spec_path).resolve())]}
+    expected_hashes = {'scene_sha256': raw_pins[scene],
+                       'spec_sha256': raw_pins[spec_resolved]}
     if any(report['inputs'].get(key) != value for key, value in expected_hashes.items()):
         problems.append('source scene/spec no longer matches the gate report')
     if report.get('failed') != [] or report.get('required_checks_missing') != []:
@@ -120,29 +136,33 @@ def audit(scene, spec_path, gate_path, export_dir):
                     if not name.startswith('feature_') or name in relevant]
         result, checks = inspect_part(part, observed[ident], required)
         try:
-            files.append(export_pin(part, exports[ident], checks, directory, pins))
+            files.append(export_pin(part, exports[ident], checks, directory, pins, raw_pins, product_dir=product_dir))
         except (KeyError, TypeError, ValueError, OSError) as exc:
             result['problems'].append(f'export evidence: {exc}')
         result['status'] = 'fail' if result['problems'] else 'pass'
         result_parts.append(result)
     # Reject inputs altered while this audit was reading them.
-    if any(sha256_file(path) != digest for path, digest in {**pins, **code_hashes}.items()):
+    if any(sha256_file(path) != digest for path, digest in {**raw_pins, **raw_code_hashes}.items()):
         raise ValueError('evidence changed during the audit')
     failed = [part['id'] for part in result_parts if part['status'] == 'fail']
-    return {'schema_version': 1, 'audit_version': AUDIT_VERSION,
+    return ({'schema_version': 1, 'audit_version': AUDIT_VERSION,
             'status': 'PASS_DECLARED_PART_COVERAGE' if not problems and not failed else 'INCOMPLETE_DECLARED_PART_COVERAGE',
             'manufacture': 'BLOCKED', 'scope': 'Recorded coverage of declared parts and current evidence bytes only',
-            'timestamp': datetime.now(timezone.utc).isoformat(), 'source_checker': report['checker'],
+            'timestamp': datetime.now(timezone.utc).isoformat(),
+            'source_checker': report['checker'],
             'audit_source_hashes': code_hashes,
-            'inputs': {'scene': str(scene), 'spec': str(Path(spec_path).resolve()),
-                       'gate_report': str(Path(gate_path).resolve()), 'export_dir': str(directory)},
+            'inputs': {'scene': display_relpath(scene, product_dir=product_dir),
+                       'spec': display_relpath(spec_resolved, product_dir=product_dir),
+                       'gate_report': display_relpath(gate_path, product_dir=product_dir),
+                       'export_dir': display_relpath(directory, product_dir=product_dir)},
             'evidence_pins': pins, 'parts': result_parts, 'failed': failed, 'problems': problems,
             'exports': files, 'original_exclusions': report.get('exclusions', []),
             'original_unchecked': report.get('coverage', {}).get('unchecked', []),
             'limits': ['Does not rerun geometric predicates or authenticate reports/source authors.',
                        'Does not prove the declared part/feature list exhausts the assembly or design requirements.',
                        'Wall/feature coverage retains the original sampling limits; no continuous or physical proof.',
-                       'Manufacturing, materials, fit, strength, electronics and bench acceptance remain separate.']}
+                       'Manufacturing, materials, fit, strength, electronics and bench acceptance remain separate.']},
+            raw_pins)
 
 
 def audit_command(args, emit):
@@ -150,16 +170,19 @@ def audit_command(args, emit):
         if args.parts or not args.export_dir:
             raise ValueError('--audit-report needs --export-dir and does not allow --parts')
         output = Path(args.report).resolve()
-        if output.exists() or output.is_relative_to(Path(args.export_dir).resolve()):
-            raise ValueError('audit output must be a new file outside the original export directory')
-        result = audit(args.scene, args.spec, args.audit_report, args.export_dir)
-        if str(output) in result['evidence_pins']:
+        if output.is_relative_to(Path(args.export_dir).resolve()):
+            raise ValueError('audit output must be outside the original export directory')
+        if output.exists() and not getattr(args, 'overwrite_audit_report', False):
+            raise ValueError('audit output must be a new file (pass --overwrite-audit-report to replace a previous audit)')
+        result, raw_pins = audit_with_pins(args.scene, args.spec, args.audit_report, args.export_dir)
+        if output in raw_pins:
             raise ValueError('audit output would overwrite an input')
         output.parent.mkdir(parents=True, exist_ok=True)
-        with output.open('x', encoding='utf-8') as handle:
-            json.dump(result, handle, indent=2, allow_nan=False)
+        tmp_output = output.with_suffix(output.suffix + '.tmp')
+        tmp_output.write_text(json.dumps(result, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+        tmp_output.replace(output)
         passed = result['status'] == 'PASS_DECLARED_PART_COVERAGE'
-        return emit(passed, 0 if passed else 1, result['status'], report=str(output),
+        return emit(passed, 0 if passed else 1, result['status'], report=display_relpath(output),
                     parts=len(result['parts']), failed=result['failed'], manufacture='BLOCKED')
     except (ValueError, KeyError, TypeError, OverflowError, OSError, spec_mod.SpecError) as exc:
         return emit(False, 2, f'COVERAGE AUDIT INPUT INVALID: {exc}', report=None)

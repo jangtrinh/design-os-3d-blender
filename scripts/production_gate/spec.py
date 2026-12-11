@@ -11,8 +11,15 @@ from __future__ import annotations
 import json
 import os
 
-SCHEMA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__)))), "specs", "build-spec.schema.json")
+_SCHEMA_NAME = "build-spec.schema.json"
+_PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Copy shipped beside the package (a synced repo) wins; the generator repo keeps
+# the schema in specs/ two levels up.
+SCHEMA_PATH = next(
+    (path for path in (os.path.join(_PACKAGE_DIR, _SCHEMA_NAME),
+                       os.path.join(os.path.dirname(os.path.dirname(_PACKAGE_DIR)), "specs", _SCHEMA_NAME))
+     if os.path.isfile(path)),
+    os.path.join(_PACKAGE_DIR, _SCHEMA_NAME))
 
 _TYPES = {"object": dict, "array": list, "string": str, "integer": int,
           "number": (int, float), "boolean": bool}
