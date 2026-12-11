@@ -46,15 +46,15 @@
   ],
   "annotations": {
     "scripts/production_gate/coverage.py": {
-      "reviewed_sha256": "7877886e67a9be0522059dfc4345c9c171459ee20668b411092c96a103748c35",
-      "basis": "Independent source/caller review and read-only audit of the saved C03 twelve-family gate/STL evidence, 2026-09-18; behavioral regressions in test_coverage_audit.py.",
+      "reviewed_sha256": "edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f",
+      "basis": "Independent source/caller review and read-only audit of the saved C03 twelve-family gate/STL evidence, 2026-09-18; behavioral regressions in test_coverage_audit.py. Waiver derivation and output-path guards re-read and independently reviewed 2026-12-11.",
       "runtime": "Host Python standard library only; no Blender process or bpy import on the audit route",
-      "effects": "Reads explicit scene/spec/gate/manifest/STL files and auditor source hashes. The CLI creates a new audit JSON outside the original export directory; original artifacts are not changed.",
+      "effects": "Reads explicit scene/spec/gate/manifest/STL files and auditor source hashes. The CLI creates a new audit JSON outside the original export directory (it replaces a previous audit only with --overwrite-audit-report); original artifacts are not changed.",
       "caution": "Coverage/current-byte audit only: does not remeasure geometry or authenticate reports, authored requirements or prior checker code. Covers declared parts/features, not all assembly objects. Original wall/feature sampling limits persist; manufacture remains BLOCKED."
     },
     "scripts/production_gate/walls_overhang.py": {
-      "reviewed_sha256": "5da757ffa3f946e2b1a07158e07840bb82fb0c15ac34969d4e9f60cc4b63fd54",
-      "basis": "C03 source/caller review and Blender-backed thick/thin/empty/degenerate/coarse controls; historical 29 production regressions, 2026-09-17.",
+      "reviewed_sha256": "6bd44a3d6d8a079e8f108ca79c9e7ada8aea5c81b632a9eb953030344bca376d",
+      "basis": "C03 source/caller review and Blender-backed thick/thin/empty/degenerate/coarse controls; historical 29 production regressions, 2026-09-17. Floating-edge screen added, re-read and independently reviewed 2026-12-11.",
       "runtime": "Blender bmesh in a disposable gate process, world-space millimetres",
       "effects": "Copies and triangulates the input BMesh; returns numerical wall/overhang screens and sampling coverage without editing product geometry.",
       "caution": "Fallback samples positive-area triangles only when no nondegenerate triangle meets 0.3 mm2. Mixed-size faces can still hide unsampled thin regions. Rays and overhang percentages do not prove exhaustive thickness, printability, preload or physical strength."
@@ -2045,13 +2045,13 @@
           ],
           "steps": [
             "Identify the authored spec, exact saved scene, original v1 gate report and existing binary-STL export directory.",
-            "Run production-gate.py --audit-report with those explicit inputs and a new --report path; do not use --parts or rebuild the product.",
+            "Run production-gate.py --audit-report with those explicit inputs and a new --report path (--overwrite-audit-report replaces a previous audit only on request); do not use --parts or rebuild the product.",
             "Review per-part problems, byte pins and original exclusions; retain the separate physical manufacturing decision."
           ],
           "gates": [
-            "Every declared part must have a positive wall limit and passing non-skipped topology, dimension, wall, declared-feature and STL roundtrip checks.",
-            "Missing/duplicate parts or checks, unowned feature requirements, unsupported feature measurements and stale scene/spec/export bytes prevent coverage acceptance.",
-            "The audit route must work without Blender, preserve input files, reject existing output paths and keep manufacture BLOCKED."
+            "Every declared part must have a positive wall limit and passing non-skipped topology, dimension, wall, declared-feature and STL roundtrip checks; a declared feature with no probes counts only as waived, with the waiver read from the spec and listed in the audit.",
+            "Missing/duplicate parts or checks, unowned feature requirements, unsupported feature measurements, a waived status or waiver text that differs from the spec, and stale scene/spec/export bytes prevent coverage acceptance.",
+            "The audit route must work without Blender, preserve input files, reject an existing output path unless --overwrite-audit-report is passed (never an input or gate source file) and keep manufacture BLOCKED."
           ],
           "limitations": [
             "Report coverage does not authenticate reports or establish that the declared part/feature inventory exhausts the product requirements.",
@@ -2060,13 +2060,13 @@
           ],
           "review": {
             "kind": "static-routing-review",
-            "by": "Controller and independent source review, actual C03 evidence audit, 2026-09-18; declared coverage and current bytes only.",
+            "by": "Controller source re-read plus two independent source reviews of the waiver, probe and audit-output changes, 2026-12-11; hashes re-bound. Prior: Controller and independent source review, actual C03 evidence audit, 2026-09-18; declared coverage and current bytes only.",
             "source_hashes": {
-              "scripts/production_gate/coverage.py": "7877886e67a9be0522059dfc4345c9c171459ee20668b411092c96a103748c35",
-              "scripts/production_gate/coverage_checks.py": "df07f20b16e9484198f1f41d2e1e2563db4cfbf80ee9366011b24b7cc7c27b7e",
-              "scripts/production-gate.py": "85ba67d838058a3419e29b951d7f2e8c31aaa07057a4e20bdd001230e95d7294",
-              "tests/production-gate/test_coverage_audit.py": "8411ef0d80356407ff7f95bbc9f4faefb2509246397b6a0e77a886cdc8fb1b32",
-              "specs/README.md": "6c032881cd113f59cdba8a37a871b73db0bf9b97327de32c17e64ec920e1cc84"
+              "scripts/production_gate/coverage.py": "edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f",
+              "scripts/production_gate/coverage_checks.py": "e0fd454ef19bdca96aa53bf8d9b35f4b5f5982462b1b4f1acdfe0bb1a8ab936d",
+              "scripts/production-gate.py": "d88f8fb1ec57e88742547cc9dbd4f4ad8696da99113711b6172abb6bff7e876e",
+              "tests/production-gate/test_coverage_audit.py": "5e53b5708c7bc0cecdcaf14976c64ef352cdcca2f339f96dce449a2940ecf68a",
+              "specs/README.md": "1fe3c1808ba00affc31f3ec6c9414c393e6c713313be4ac099e3e58269eb196a"
             }
           }
         },
@@ -2085,23 +2085,23 @@
             "Fix only the root cause, retain failed evidence and rerun the affected check on the actual saved artifact without weakening requirements."
           ],
           "gates": [
-            "Filled bores, thin walls, empty/degenerate meshes and deliberate overtravel must be rejected by their applicable controls.",
+            "Filled bores, thin walls, empty/degenerate meshes and deliberate overtravel must be rejected by their applicable controls; a declared non-hole feature with neither probes nor a recorded waiver must fail rather than skip.",
             "Fine-face fallback activates only for an empty primary eligible set; minimum wall and geometry density remain unchanged, and the wall verdict must not depend on world offset (samples are taken in the bbox-centered `wall_sampling_frame`).",
             "Tolerance extrema and sampling scope must match the claim (nominal 3.0 mm plus worst case 3.2 mm, plus a negative overtravel control); export vertex splitting alone is not geometry loss."
           ],
           "limitations": [
             "Centroid/ring/surface samples are not exhaustive thickness, continuous collision or Hausdorff proof.",
             "The production mesh preparer uses the input object matrix; use a verified identity bake for constrained parts rather than infer evaluated-transform parity.",
-            "Thread pilots and nominal support contact do not establish final thread strength, preload, bearing or factory fit.",
+            "Thread pilots and nominal support contact do not establish final thread strength, preload, bearing or factory fit; point probes sample the listed points only, and the floating-edge screen gates only under a printer preset that opts in.",
             "Recentring the wall samples cannot restore detail an input mesh has already quantized away (huge world offsets)."
           ],
           "review": {
             "kind": "static-routing-review",
-            "by": "Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (AMEND; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: Controller and geometry reviewer, actual source and session failures, 2026-09-17.",
+            "by": "Controller source re-read plus two independent source reviews of the probe, unmeasured-feature and floating-edge changes, 2026-12-11; hashes re-bound. Prior: independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (AMEND; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller and geometry reviewer, actual source and session failures, 2026-09-17.",
             "source_hashes": {
               "knowledge/60-pipeline/geometry-diagnostic-workflow.md": "ea5b21d001d858ae48344d08f431476075d7ca5c6eab75b894f9793a0fe2b32a",
-              "scripts/production_gate/walls_overhang.py": "488c61bf10979a47074a94c61d56ad72f2bb69b51abd4a06bfa54e59096a9f4f",
-              "scripts/production_gate/features_fasteners.py": "dc01148370ad6ae8c78ab8c65900409e504d095ed7e45e823f4ed70a68f610ad",
+              "scripts/production_gate/walls_overhang.py": "6bd44a3d6d8a079e8f108ca79c9e7ada8aea5c81b632a9eb953030344bca376d",
+              "scripts/production_gate/features_fasteners.py": "a17dd4900502266d9c5fb5ba41997b1b78b8f6241c05fe4f978111b76ef26793",
               "tests/production-gate/test_small_surface_walls.py": "f3fa0c23e4fcf4a36a536228456d1b8e856b40ffbeaa7f95bd2bb7078fc804d3",
               "builds/reference-keyboard/scripts/export_compare.py": "906a0cbfb1a196c469c0f38bc45bd3ef5c2ce978e7dc87b35ddcb913b24be6cf"
             }
