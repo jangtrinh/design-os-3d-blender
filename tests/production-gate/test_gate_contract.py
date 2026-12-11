@@ -49,6 +49,17 @@ class TestContract(unittest.TestCase):
 
 
 class TestPositive(unittest.TestCase):
+    def test_manifest_file_is_stable_across_rerun_and_cwd(self):
+        exp = os.path.join(tmp(), "exp-stable")
+        recorded = []
+        for cwd in (None, tmp()):
+            code, out, _rep = run_gate("positive", fs.EXAMPLE, ["--export-dir", exp], cwd=cwd)
+            self.assertEqual(code, 0, out)
+            with open(os.path.join(exp, "manifest.json"), "r", encoding="utf-8") as fh:
+                recorded.append([e["file"] for e in json.load(fh)["parts"]])
+        self.assertEqual(recorded[0], recorded[1])
+        self.assertEqual(recorded[0], ["%s.stl" % p["id"] for p in fs.base()["parts"]])
+
     def test_pass_and_export_manifest(self):
         exp = os.path.join(tmp(), "exp")
         code, out, rep = run_gate("positive", fs.EXAMPLE, ["--export-dir", exp])
@@ -61,7 +72,8 @@ class TestPositive(unittest.TestCase):
         entry = man["parts"][0]
         self.assertEqual(len(entry["sha256"]), 64)
         self.assertGreater(entry["triangles"], 0)
-        self.assertTrue(os.path.isfile(entry["file"]))
+        self.assertEqual(entry["file"], "%s.stl" % entry["id"])
+        self.assertTrue(os.path.isfile(os.path.join(exp, entry["file"])))
         for k in range(3):
             self.assertAlmostEqual(entry["dims_mm"][k], [40.0, 20.0, 6.0][k], delta=0.05)
         st = statuses(rep)

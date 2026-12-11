@@ -45,12 +45,12 @@ def write_spec(spec, name):
     return fs.write(spec, os.path.join(tmp(), name))
 
 
-def run_gate(scene, spec_path, extra=(), report=None):
+def run_gate(scene, spec_path, extra=(), report=None, cwd=None):
     root = tmp()
     report = report or os.path.join(root, "report-%s-%d.json" % (scene, next(_SEQ)))
     cmd = [sys.executable, GATE, "--scene", os.path.join(root, scene + ".blend"),
            "--spec", spec_path, "--report", report] + list(extra)
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600, cwd=cwd)
     return proc.returncode, proc.stdout, load(report)
 
 

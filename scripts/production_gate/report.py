@@ -40,12 +40,6 @@ def display_relpath(path, product_dir: Path | None = None, repo_root: Path | Non
             return p.relative_to(repo_root.resolve()).as_posix()
         except ValueError:
             pass
-    try:
-        rel = os.path.relpath(str(p), os.getcwd()).replace("\\", "/")
-        if ("/" + "Users/") not in rel:
-            return rel
-    except ValueError:
-        pass
     return p.name
 
 

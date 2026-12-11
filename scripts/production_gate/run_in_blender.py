@@ -138,13 +138,12 @@ def main(argv):
         skipped = [p["id"] for p in spec["parts"] if p["id"] not in wanted]
         unchecked.extend("part %s: not selected by --parts" % s for s in skipped)
     keep = []
-    product_dir = report.infer_product_dir(args.spec, args.scene, args.export_dir)
     for part in parts:
         obj, bm, res = gate_part(part, spec, unchecked)
         results.append(res)
         if args.export_dir:
             os.makedirs(args.export_dir, exist_ok=True)
-            entries.append(export_roundtrip.export_part(bm, part, args.export_dir, product_dir=product_dir))
+            entries.append(export_roundtrip.export_part(bm, part, args.export_dir))
             keep.append((part, entries[-1], res))
         bm.free()
     if args.export_dir:
