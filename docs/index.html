@@ -3,17 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>design-os-3d-blender — an AI agent that builds parts natively in Blender, with the evidence</title>
+<title>design-os-3d-blender: free AI agent, Blender 5.2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23202020'/%3E%3C/svg%3E">
-<meta name="description" content="Agent skills, a verified bpy knowledge base, an AGENT_OK/AGENT_FAIL execution contract and a production gate for Blender 5.2. Worked builds: Nodestack modular desk storage, DC-01 desktop companion, CK-001 reference keyboard in a Three.js viewer, a robot arm, and mechanical plants.">
+<meta name="description" content="design-os-3d-blender is a free AI agent for Blender 5.2. Source-available (PolyForm Shield). It models parts, checks them, and shows the evidence.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://jangtrinh.github.io/design-os-3d-blender/">
+<link rel="alternate" hreflang="en" href="https://jangtrinh.github.io/design-os-3d-blender/">
+<link rel="alternate" hreflang="vi" href="https://jangtrinh.github.io/design-os-3d-blender/vi/">
+<link rel="alternate" hreflang="x-default" href="https://jangtrinh.github.io/design-os-3d-blender/">
 <link rel="alternate" type="text/plain" href="https://jangtrinh.github.io/design-os-3d-blender/llms.txt" title="LLM documentation">
 <meta property="og:type" content="website">
-<meta property="og:title" content="design-os-3d-blender — an AI agent that builds parts natively in Blender">
-<meta property="og:description" content="Worked builds with the evidence: Nodestack modular desk storage, DC-01 desktop companion, CK-001 reference keyboard in a Three.js viewer, a robot arm, and mechanical plants.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:title" content="design-os-3d-blender: free AI agent, Blender 5.2">
+<meta property="og:description" content="design-os-3d-blender is a free AI agent for Blender 5.2. Source-available (PolyForm Shield). It models parts, checks them, and shows the evidence.">
 <meta property="og:url" content="https://jangtrinh.github.io/design-os-3d-blender/">
+<meta property="article:modified_time" content="2026-12-11">
 <meta property="og:image" content="https://jangtrinh.github.io/design-os-3d-blender/reviews/ck-001/r02/CK-001-hero.jpg">
+<meta property="og:image:alt" content="CK-001 reference keyboard, revision B, native Full HD hero render">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,11 +38,33 @@
       "programmingLanguage": "Python",
       "runtimePlatform": "Blender 5.2 LTS",
       "license": "https://polyformproject.org/licenses/shield/1.0.0",
-      "author": { "@type": "Person", "name": "Jang Trịnh", "url": "https://github.com/jangtrinh" }
+      "author": { "@type": "Person", "name": "Jang Trịnh", "url": "https://github.com/jangtrinh" },
+      "dateModified": "2026-12-11",
+      "isAccessibleForFree": true
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://jangtrinh.github.io/design-os-3d-blender/#webpage",
+      "url": "https://jangtrinh.github.io/design-os-3d-blender/",
+      "name": "design-os-3d-blender: free AI agent, Blender 5.2",
+      "inLanguage": "en",
+      "dateModified": "2026-12-11",
+      "isAccessibleForFree": true,
+      "description": "design-os-3d-blender is a free AI agent for Blender 5.2. Source-available (PolyForm Shield). It models parts, checks them, and shows the evidence.",
+      "breadcrumb": { "@id": "https://jangtrinh.github.io/design-os-3d-blender/#breadcrumb" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://jangtrinh.github.io/design-os-3d-blender/#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Jang", "item": "https://jangtrinh.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "design-os-3d-blender", "item": "https://jangtrinh.github.io/design-os-3d-blender/" }
+      ]
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
+        { "@type": "Question", "name": "Is design-os-3d-blender free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. design-os-3d-blender is free, and nothing is sold. The license is source-available (PolyForm Shield 1.0.0): free to use and modify, including for paid client work. You may not resell it or build a competing product from it." } },
         { "@type": "Question", "name": "How does the AI agent interact with Blender?", "acceptedAnswer": { "@type": "Answer", "text": "Through verified bpy scripts executed via Blender background mode with an AGENT_OK or AGENT_FAIL exit contract." } },
         { "@type": "Question", "name": "Can the 3D models be reviewed interactively?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, each delivery package includes a Three.js WebGL viewer with orbit controls, layer explosion, and BOM catalog dimming." } }
       ]
@@ -158,7 +187,8 @@ strong{font-weight:var(--fw-semibold)}
 /* Headings hold rank through weight and space; the mono eyebrow is the instrument voice. */
 .ds-heading{display:flex;align-items:center;gap:var(--s-6);margin:0 0 var(--s-10);font-weight:var(--fw-display);text-wrap:balance}
 .ds-heading[data-level="1"]{display:block;max-width:22ch;font-size:clamp(var(--t-30),4.6vw,var(--t-48));font-weight:var(--fw-medium);line-height:var(--lh-tight);letter-spacing:var(--track-tight)}
-.ds-heading[data-level="2"]{font-size:var(--t-24);letter-spacing:var(--track-heading)}
+.ds-heading[data-level="1"] .product-name{display:block;margin-bottom:var(--s-4);font-family:var(--stack-mono);font-size:var(--t-14);font-weight:var(--fw-medium);letter-spacing:0;line-height:var(--lh-ui);color:var(--c-gray-1000)}
+.ds-heading[data-level="2"]{display:block;font-size:var(--t-24);letter-spacing:var(--track-heading);text-wrap:balance}
 .ds-heading[data-level="3"]{margin-bottom:var(--s-6);color:var(--c-gray-900);font-family:var(--stack-mono);font-size:var(--t-13);font-weight:var(--fw-body);letter-spacing:var(--track-flat);text-transform:uppercase}
 .ds-heading[data-level="3"]::after{content:"";flex:1;height:1px;background:var(--c-preview-border)}
 .eyebrow{margin-bottom:var(--s-8)}
@@ -365,6 +395,7 @@ ol.steps .ds-code{margin-top:var(--s-3)}
       <a class="ds-tab" href="#install">Install</a>
       <a class="ds-tab" href="#tools">Tools</a>
       <a class="ds-tab" href="#ecosystem">design:os</a>
+      <a class="ds-tab" href="vi/" hreflang="vi" lang="vi">Tiếng Việt</a>
       <a class="ds-tab" href="https://github.com/jangtrinh/design-os-3d-blender"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg></a>
     </div>
   </nav>
@@ -372,8 +403,8 @@ ol.steps .ds-code{margin-top:var(--s-3)}
   <main id="main" class="ds-shell-main">
     <section aria-labelledby="title">
       <p class="ds-heading eyebrow" data-level="3">design:os · 3D Blender · agent operating system</p>
-      <h1 id="title" class="ds-heading" data-level="1">An AI agent that builds parts natively in Blender, and shows its evidence.</h1>
-      <p class="lede">Agent skills, a verified bpy knowledge base, an <code>AGENT_OK</code> / <code>AGENT_FAIL</code> execution contract and a production gate for Blender 5.2 LTS. Every worked build below ships with what was checked and what was not.</p>
+      <h1 id="title" class="ds-heading" data-level="1"><span class="product-name">design-os-3d-blender:</span> An AI agent that builds parts natively in Blender, and shows its evidence.</h1>
+      <p class="lede">design-os-3d-blender is free. It gives coding agents a verified bpy knowledge base, an <code>AGENT_OK</code> / <code>AGENT_FAIL</code> execution contract and a production gate for Blender 5.2 LTS. The license is source-available (PolyForm Shield). Every worked build below ships with what was checked and what was not.</p>
       <p class="badges"><a href="https://github.com/jangtrinh/design-os-3d-blender/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Shield_1.0.0-202020?style=for-the-badge" alt="License: PolyForm Shield 1.0.0" height="28" onerror="this.onerror=null;this.hidden=true"></a>
         <a href="https://github.com/jangtrinh/design-os-3d-blender/commits/main"><img src="https://img.shields.io/github/last-commit/jangtrinh/design-os-3d-blender?style=for-the-badge&label=last%20commit" alt="Last commit" height="28" onerror="this.onerror=null;this.hidden=true"></a>
         <img src="https://img.shields.io/badge/Blender-5.2_LTS-EA7600?style=for-the-badge&logo=blender&logoColor=white" alt="Blender 5.2 LTS" height="28" onerror="this.onerror=null;this.hidden=true">
@@ -405,7 +436,7 @@ ol.steps .ds-code{margin-top:var(--s-3)}
 
   <main class="ds-shell-main">
     <section id="projects" data-pace="chapter" aria-labelledby="projects-h">
-      <h2 id="projects-h" class="ds-heading" data-level="2">Worked builds</h2>
+      <h2 id="projects-h" class="ds-heading" data-level="2">What does design-os-3d-blender build?</h2>
       <p>Names, status and evidence limits live next to each build. ORC images are derivatives of native renders whose source models are not in the public checkout; the keyboard, robot arm and watch winder are.</p>
       <ul class="projects">
         <li class="featured"><article class="ds-card project-card"><a class="tile" href="reviews/nodestack/r03/#assembly-guide"><div class="ds-card-stage capture-stage"><img src="reviews/nodestack/r03/nodestack-hero.jpg" width="1920" height="1080" alt="Nodestack 2×2 modular desk storage in studio render, native Blender Cycles" loading="eager" onerror="this.onerror=null;this.closest('article').hidden=true"></div></a><div class="project-body">
@@ -444,7 +475,7 @@ ol.steps .ds-code{margin-top:var(--s-3)}
     </section>
 
     <section id="install" class="install" data-pace="chapter" aria-labelledby="install-h">
-      <h2 id="install-h" class="ds-heading" data-level="2">Install and use</h2>
+      <h2 id="install-h" class="ds-heading" data-level="2">How do you install design-os-3d-blender?</h2>
       <p>Requirements: Blender 5.2.x, Python 3.10+, macOS or Linux. The host-side tests use the Python standard library only.</p>
       <div class="register">
         <div class="register-row" data-icon="none"><h3>0 · Model Context Protocol (MCP) — For Humans &amp; AI</h3><p>Instant zero-install setup via <code>uvx</code>. Equips Claude Desktop, Cursor, Antigravity, and Cline with verified Blender 5.2 knowledge, mechanical spec validation, and headless pass execution.</p>
@@ -481,7 +512,7 @@ python3 scripts/production-gate.py --scene builds/my-part/part.blend --spec buil
     </section>
 
     <section id="tools" data-pace="default" aria-labelledby="tools-h">
-      <h2 id="tools-h" class="ds-heading" data-level="2">Tools and skills</h2>
+      <h2 id="tools-h" class="ds-heading" data-level="2">How does design-os-3d-blender work with coding agents?</h2>
       <div class="register">
         <div class="register-row"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" data-size="20"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg><h3>Model Context Protocol Server</h3><p>FastMCP server exposing runtime inspection, verified bpy 5.2 knowledge base search, and spec validation tools with zero Blender dependency.</p></div>
         <div class="register-row"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" data-size="20"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></svg><h3>Core Blender skill</h3><p>Native scene execution, numerical checks and delivery recipes. <a href="https://github.com/jangtrinh/design-os-3d-blender/blob/main/.agents/skills/blender-agent-core/SKILL.md">blender-agent-core</a></p></div>
@@ -490,6 +521,21 @@ python3 scripts/production-gate.py --scene builds/my-part/part.blend --spec buil
         <div class="register-row"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" data-size="20"><path d="M224,128a8,8,0,0,1-8,8H104a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM104,72H216a8,8,0,0,0,0-16H104a8,8,0,0,0,0,16ZM216,184H104a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM43.58,55.16,48,52.94V104a8,8,0,0,0,16,0V40a8,8,0,0,0-11.58-7.16l-16,8a8,8,0,0,0,7.16,14.32ZM79.77,156.72a23.73,23.73,0,0,0-9.6-15.95,24.86,24.86,0,0,0-34.11,4.7,23.63,23.63,0,0,0-3.57,6.46,8,8,0,1,0,15,5.47,7.84,7.84,0,0,1,1.18-2.13,8.76,8.76,0,0,1,12-1.59A7.91,7.91,0,0,1,63.93,159a7.64,7.64,0,0,1-1.57,5.78,1,1,0,0,0-.08.11L33.59,203.21A8,8,0,0,0,40,216H72a8,8,0,0,0,0-16H56l19.08-25.53A23.47,23.47,0,0,0,79.77,156.72Z"/></svg><h3>Native pass pipeline</h3><p>Declared step dependencies, durable attempt journals and hash-checked resumption; execution status stays separate from acceptance.</p></div>
         <div class="register-row"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" data-size="20"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg><h3>Verification and production gate</h3><p>Scene checks, isolated previews, spec-bound digital geometry and export evidence; HQ coverage receipts before a guarded render.</p></div>
         <div class="register-row"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" data-size="20"><path d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z"/></svg><h3>MakerWorld publishing leg</h3><p>Bambu project validation and the documented publishing constraints.</p></div>
+      </div>
+    </section>
+
+    <section id="faq" data-pace="chapter" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="ds-heading" data-level="2">Is design-os-3d-blender free?</h2>
+      <p>Yes. design-os-3d-blender is free, and nothing is sold. The license is source-available (PolyForm Shield 1.0.0): free to use and modify, including for paid client work. You may not resell it or build a competing product from it.</p>
+      <div class="faq">
+        <details>
+          <summary>How does the AI agent interact with Blender? <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80a8,8,0,0,1,11.32-11.32L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+          <p>Through verified bpy scripts executed via Blender background mode with an AGENT_OK or AGENT_FAIL exit contract.</p>
+        </details>
+        <details>
+          <summary>Can the 3D models be reviewed interactively? <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80a8,8,0,0,1,11.32-11.32L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg></summary>
+          <p>Yes, each delivery package includes a Three.js WebGL viewer with orbit controls, layer explosion, and BOM catalog dimming.</p>
+        </details>
       </div>
     </section>
 
@@ -560,6 +606,7 @@ python3 scripts/production-gate.py --scene builds/my-part/part.blend --spec buil
       <nav class="ds-shell-footer-nav" aria-label="Footer">
         <a class="ds-tab" href="https://github.com/jangtrinh/design-os-3d-blender"><svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></svg>GitHub</a>
         <a class="ds-tab" href="https://github.com/jangtrinh/design-os-3d-blender/blob/main/LICENSE">PolyForm Shield</a>
+        <a class="ds-tab" href="vi/" hreflang="vi" lang="vi">Tiếng Việt</a>
         <a class="ds-tab" href="#main">Back to top</a>
       </nav>
       <ul class="listed-row">
