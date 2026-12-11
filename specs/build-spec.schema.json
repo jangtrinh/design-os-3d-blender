@@ -65,7 +65,7 @@
       "anyOf": [{"$ref": "#/$defs/solid_feature"}, {"$ref": "#/$defs/probe_feature"}]
     },
     "point_mm": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
-    "direction": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}, "description": "3-number direction; the zero vector is rejected by the gate."},
+    "direction": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}, "description": "3-number direction. Every component must be finite; a zero-length direction is rejected."},
     "wall_probe": {
       "type": "object",
       "required": ["from_mm", "dir", "min_mm", "max_mm"],
@@ -73,14 +73,15 @@
         "from_mm": {"$ref": "#/$defs/point_mm"},
         "dir": {"$ref": "#/$defs/direction"},
         "min_mm": {"type": "number", "minimum": 0},
-        "max_mm": {"type": "number", "minimum": 0}
+        "max_mm": {"type": "number", "minimum": 0},
+        "entry_max_mm": {"type": "number", "exclusiveMinimum": 0, "default": 5.0, "description": "Optional, default 5.0 mm. The first surface hit must lie within this distance of from_mm, otherwise the line fails with 'no wall within entry_max_mm' (it would be measuring a different wall). The measured distance is recorded as entry_distance_mm."}
       },
-      "description": "Thickness of the material met along dir: the distance between the first surface hit (entering the solid) and the next hit (leaving it) must lie in [min_mm, max_mm]. from_mm must be in the void. No hit fails."
+      "description": "Thickness of the material met along dir: the distance between the first surface hit (entering the solid) and the next hit (leaving it) must lie in [min_mm, max_mm], with min_mm <= max_mm. from_mm must be in the void and within entry_max_mm of that first hit. No hit fails. Every number must be finite (no NaN or Infinity)."
     },
-    "void_points_mm": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/point_mm"}, "description": "Optional. Points that must lie OUTSIDE the solid (world mm, same frame and units as center_mm). Checks: feature_<id>_void[i]."},
-    "solid_points_mm": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/point_mm"}, "description": "Optional. Points that must lie INSIDE the solid. Checks: feature_<id>_solid[i]."},
+    "void_points_mm": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/point_mm"}, "description": "Optional. Points that must lie OUTSIDE the solid (world mm, same frame and units as center_mm). Every coordinate must be finite. Void points alone prove nothing about the part, so a probe-measured feature (anything but a hole) needs at least one solid_points_mm entry or one wall_at entry too: without one the check feature_<id>_solid_anchor fails ('void-only probe set'). Checks: feature_<id>_void[i]."},
+    "solid_points_mm": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/point_mm"}, "description": "Optional. Points that must lie INSIDE the solid. Every coordinate must be finite. Place at least one just outside the opening: it anchors the probe set to the part (check feature_<id>_solid_anchor). Checks: feature_<id>_solid[i]."},
     "wall_at": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/wall_probe"}, "description": "Optional. Wall-thickness lines. Checks: feature_<id>_wall[i]."},
-    "probe_surface_tol_mm": {"type": "number", "exclusiveMinimum": 0, "description": "Optional, default 0.05 mm. A void/solid point closer than this to the surface fails with 'on the surface' instead of passing by luck."},
+    "probe_surface_tol_mm": {"type": "number", "exclusiveMinimum": 0, "description": "Optional, default 0.05 mm, must be finite. A void/solid point closer than this to the surface fails with 'on the surface' instead of passing by luck."},
     "waiver": {
       "type": "object",
       "properties": {
@@ -115,7 +116,7 @@
       "required": ["type", "id"],
       "properties": {
         "id": {"type": "string", "description": "REQUIRED. Names the checks: feature_<id>_void[i] / _solid[i] / _wall[i]."},
-        "type": {"type": "string", "enum": ["probe"], "description": "A pocket, bay or pass-through that is not a hole/boss/slot, described only by probes. At least one of void_points_mm, solid_points_mm, wall_at is required (checked by the gate)."},
+        "type": {"type": "string", "enum": ["probe"], "description": "A pocket, bay or pass-through that is not a hole/boss/slot, described only by probes. At least one of void_points_mm, solid_points_mm, wall_at is required, and a void-only set fails the check feature_<id>_solid_anchor (both checked by the gate, not by this schema)."},
         "void_points_mm": {"$ref": "#/$defs/void_points_mm"},
         "solid_points_mm": {"$ref": "#/$defs/solid_points_mm"},
         "wall_at": {"$ref": "#/$defs/wall_at"},

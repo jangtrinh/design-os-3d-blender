@@ -13,7 +13,7 @@ import struct
 import tempfile
 
 from . import GATE_NAME, spec as spec_mod
-from .coverage_checks import feature_checks, index_rows, inspect_part
+from .coverage_checks import feature_checks, index_rows, inspect_part, spec_waivers
 from .report import REPO_ROOT, display_relpath, infer_product_dir, sha256_file
 
 AUDIT_VERSION = '1.0.0'
@@ -144,6 +144,19 @@ def audit_with_pins(scene, spec_path, gate_path, export_dir):
             result['problems'].append(f'export evidence: {exc}')
         result['status'] = 'fail' if result['problems'] else 'pass'
         result_parts.append(result)
+    expected_waivers = sorted(
+        ({'part': ident, 'feature': feature, 'check': name,
+          'time': waiver['time'], 'owner_words': waiver['owner_words']}
+         for ident, part in parts.items()
+         for name, (feature, waiver) in spec_waivers(part).items()),
+        key=lambda row: json.dumps(row, sort_keys=True))
+    reported = report.get('waivers', [])
+    if not isinstance(reported, list) or any(not isinstance(row, dict) for row in reported):
+        reported = None
+    elif sorted(reported, key=lambda row: json.dumps(row, sort_keys=True, default=str)) != expected_waivers:
+        reported = None
+    if reported is None:
+        problems.append('report waivers differ from the waivers in the spec')
     # Reject inputs altered while this audit was reading them.
     if any(sha256_file(path) != digest for path, digest in {**raw_pins, **raw_code_hashes}.items()):
         raise ValueError('evidence changed during the audit')

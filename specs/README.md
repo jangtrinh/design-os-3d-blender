@@ -79,7 +79,7 @@ measured by **probes you author from the design**, never read off the mesh:
 |---|---|---|
 | `void_points_mm` | `[x, y, z]` OUTSIDE the solid | `feature_<id>_void[i]` |
 | `solid_points_mm` | `[x, y, z]` INSIDE the solid | `feature_<id>_solid[i]` |
-| `wall_at` | `{"from_mm": [x,y,z], "dir": [dx,dy,dz], "min_mm": n, "max_mm": n}`: `from_mm` in void; thickness = distance between the first surface hit (entering) and the next hit (leaving) must lie in `[min_mm, max_mm]`; no hit fails | `feature_<id>_wall[i]` |
+| `wall_at` | `{"from_mm": [x,y,z], "dir": [dx,dy,dz], "min_mm": n, "max_mm": n, "entry_max_mm": n}`: `from_mm` in void; thickness = distance between the first surface hit (entering) and the next hit (leaving) must lie in `[min_mm, max_mm]` (`min_mm` <= `max_mm`); the first hit must lie within `entry_max_mm` of `from_mm` (default 5.0), otherwise the line fails "no wall within entry_max_mm" because it would be measuring another wall; no hit fails | `feature_<id>_wall[i]` |
 
 - **Frame and units:** the same as `center_mm` of a hole: the scene's world space
   after modifiers and `matrix_world`, in millimetres (1 Blender unit = 1 m).
@@ -88,8 +88,18 @@ measured by **probes you author from the design**, never read off the mesh:
   not a hole/boss/slot) needs `id` and at least one probe field; `axis`, `center_mm`,
   `diameter_mm`, `tol_mm` are not needed there. `hole`, `boss` and `slot` keep their
   required fields.
+- **Finite numbers only.** Every probe coordinate, direction, limit and
+  `probe_surface_tol_mm` must be a finite number. NaN and Infinity (also `1e999`) are
+  rejected when the spec is loaded (exit 2), and a probe that still carries one fails
+  its own check instead of passing as empty space. A `dir` of zero length is invalid.
+- **Anchor to material.** A feature measured by probes (anything but a hole) needs at
+  least one `solid_points_mm` entry or one `wall_at` entry. Void points alone are
+  satisfied by space anywhere, also outside the part, so a void-only set fails the
+  check `feature_<id>_solid_anchor` ("void-only probe set: add a solid point just
+  outside the opening or a wall_at line"). Put a solid point 0.10 mm outside the
+  opening on each side you care about. The coverage audit requires this check to pass.
 - Each check carries the point and the measured value (`inside_solid`,
-  `surface_distance_mm`, `thickness_mm`). `probe_surface_tol_mm` (default 0.05) is
+  `surface_distance_mm`, `thickness_mm`, and for `wall_at` also `entry_distance_mm`). `probe_surface_tol_mm` (default 0.05) is
   the distance under which a point is declared "on the surface, move it" and fails:
   put points at least that far inside the opening, e.g. 0.10 mm inset from the
   nominal corner of the cutout.
@@ -117,7 +127,7 @@ between the opening and the next bay:
 {"id": "usbc", "type": "slot", "axis": "z", "center_mm": [0, 0, 0], "diameter_mm": 9.0, "tol_mm": 0.1,
  "void_points_mm": [[8.15, 4.4, 0], [-8.15, 4.4, 0], [8.15, -4.4, 0], [-8.15, -4.4, 0], [0, 0, 0]],
  "solid_points_mm": [[8.35, 0, 0], [-8.35, 0, 0], [0, 4.6, 0]],
- "wall_at": [{"from_mm": [0, 0, 0], "dir": [1, 0, 0], "min_mm": 1.8, "max_mm": 2.2}]}
+ "wall_at": [{"from_mm": [8.0, 0, 0], "dir": [1, 0, 0], "min_mm": 1.8, "max_mm": 2.2}]}
 ```
 
 The same opening printed at 12.0 x 5.2 mm fails `feature_usbc_void[0..3]` (the corner
@@ -172,7 +182,11 @@ Every declared part needs a positive authored wall limit, actual passing wall
 samples, topology/dimensions/units/scales/bed screens, declared feature checks and
 STL roundtrip results. Declared overhang limits must pass too. A declared `boss`/`slot`/`probe`
 feature must carry probes (all passing) or a valid waiver; a waived feature is accepted as
-"declared, not measured, waived" and listed under `waivers` in the audit result. Additional generic
+"declared, not measured, waived" and listed under `waivers` in the audit result. The audit takes
+the waived set from the SPEC: each spec-waived feature must read exactly `waived` in the report
+(a `pass` there is an edited report and is rejected), carry the spec's `time` and `owner_words`,
+and appear in the report's `waivers` list; a `waived` row or a `waivers` entry the spec does not
+back is rejected too. Additional generic
 `required_checks` apply per part. Explicit `feature_*` names require declared owners
 and apply to those parts only. A boss/slot with neither probes nor a valid waiver and skipped
 fastener-table checks remain incomplete. Legitimate informational exclusions, such
@@ -219,7 +233,7 @@ source review, visual judgment and physical qualification separate.
 | `bed_fit_footprint_mm` | **SCREEN.** Sorted footprint (plus brim margin) fits within usable bed X/Y: `min(footprint_xy) < min(bed_xy - 2*brim)` and `max(footprint_xy) < max(bed_xy - 2*brim)`. 90° in-plane rotation is allowed (slicer may swap X/Y) | That a diagonal or off-centre placement is possible; that the part will adhere; that supports will fit |
 | `bed_fit_height_mm` | **SCREEN.** Part height (Z axis) fits within bed Z dimension: `height < bed_z` | Print success, bridging, slicing behaviour, or support clearance |
 | `bed_fit_volume_source` | **INFO.** `print_volume_mm` resolved from part override, spec-level declaration, or default `[256, 256, 256]` (X1C/P1S/A1 shared bed) | — |
-| `bed_fit_com_stability` | **SCREEN, print-pose gated.** The closed-mesh centre of mass projects inside the first-layer convex hull (margin > 0), and for parts 25 mm or taller the tipping angle is at least 10° unless `allow_slender_upright` | That the part adheres or survives vibration; it assumes the modelled pose is the print pose, Z up. Gates only under `printer_preset: bambu-lab-h3c`; otherwise `info` with the measured values and the note "not gating: no print-pose preset declared" |
+| `bed_fit_com_stability` | **SCREEN, print-pose gated.** The closed-mesh centre of mass projects inside the first-layer convex hull (margin > 0), and for parts 25 mm or taller the tipping angle is at least 10° unless `allow_slender_upright` | That the part adheres or survives vibration; it assumes the modelled pose is the print pose, Z up. Gates only under `printer_preset: bambu-lab-h3c`; otherwise `info` with the measured values and the note "not gating: no print-pose preset declared", and the report's `coverage.unchecked` gains one line per part ("print-pose checks not gating: no print-pose preset declared") |
 | `bed_fit_slender_orientation` | **SCREEN, print-pose gated.** No pillar or blade at 25 mm or taller with height over 5x its equivalent diameter or 8x its short side, unless `allow_slender_upright` | The best orientation; it only flags the modelled one. Same gating rule as above |
 | `floating_cantilever` | **SCREEN, print-pose gated.** Count of convex downward lip edges with open air below, against `max_floating_cantilever_edges` (default 0) | That supports are unnecessary elsewhere; edges shorter than 1.5 mm and the top 0.25 mm are not counted. Same gating rule; `allow_floating_cantilever` forces `info` |
 | `bed_fit_a1_mini_compatible` | **INFO.** Part footprint (plus brim margin) and height also fit within A1 mini bed `[180, 180, 180]` mm. Informational only; **never fails the gate** | Actual A1 mini print success or compatibility with other machines |

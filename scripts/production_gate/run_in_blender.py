@@ -101,6 +101,9 @@ def gate_part(part, spec, unchecked):
         max_fc = spec["max_floating_cantilever_edges"]
     else:
         max_fc = 0
+    if not spec_mod.gates_print_pose(part, spec):
+        unchecked.append("part %s: print-pose checks not gating: no print-pose preset declared"
+                         % part["id"])
     c, m = walls_overhang.floating_cantilever_checks(
         bm,
         part.get("orientation_up", "+z"),

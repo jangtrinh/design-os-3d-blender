@@ -113,7 +113,8 @@ class TestCheckNames(unittest.TestCase):
         got = self.names(slot(void_points_mm=[[0, 0, 0]] * 2, solid_points_mm=[[1, 0, 0]],
                               wall_at=[wall]))
         self.assertEqual(got, {"feature_usb_void[0]", "feature_usb_void[1]",
-                               "feature_usb_solid[0]", "feature_usb_wall[0]"})
+                               "feature_usb_solid[0]", "feature_usb_wall[0]",
+                               "feature_usb_solid_anchor"})
 
     def test_hole_keeps_its_names_and_adds_probe_checks(self):
         hole = {"id": "h", "type": "hole", "void_points_mm": [[0, 0, 0]]}

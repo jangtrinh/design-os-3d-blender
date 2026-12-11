@@ -23,6 +23,8 @@ host-side coverage audit can use them.
 """
 from __future__ import annotations
 
+import math
+
 from .report import check
 
 PROBE_FIELDS = ("void_points_mm", "solid_points_mm", "wall_at")
@@ -34,6 +36,11 @@ PARITY_DIRECTIONS = (
     (-0.3714, -0.7428, 0.5571),
     (0.5025, 0.8040, -0.3216),
 )
+DEFAULT_ENTRY_MAX_MM = 5.0
+MIN_DIR_LENGTH = 1e-9
+SOLID_ANCHOR_NOTE = ("void-only probe set: add a solid point just outside the opening "
+                     "or a wall_at line")
+TOL_NOTE = "spec error: probe_surface_tol_mm must be a finite number above 0"
 STEP_PAST_SURFACE_MM = 1e-4
 BOUND_SLACK_MM = 1e-6
 MAX_CROSSINGS = 100000
@@ -41,6 +48,50 @@ MAX_CROSSINGS = 100000
 
 def has_probes(feat):
     return any(feat.get(name) for name in PROBE_FIELDS)
+
+
+def finite_number(value):
+    """True for a real, finite int or float (never a bool, NaN, Infinity or an int too big for a float)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def finite_vector(raw):
+    """[x, y, z] as floats, or None when raw is not three finite numbers."""
+    if not isinstance(raw, (list, tuple)) or len(raw) != 3:
+        return None
+    if not all(finite_number(c) for c in raw):
+        return None
+    try:
+        return [float(c) for c in raw]
+    except OverflowError:
+        return None
+
+
+def needs_solid_anchor(feat):
+    """A feature the probes alone measure (anything but a hole) must be anchored to material."""
+    return feat.get("type") != "hole" and has_probes(feat)
+
+
+def anchor_check_name(tag):
+    return tag + "solid_anchor"
+
+
+def anchor_check(tag, feat):
+    """Void points prove only that space is empty. A solid point or a wall line is what ties
+    the probe set to the part, so a set without one proves nothing about it."""
+    solids = len(feat.get("solid_points_mm") or [])
+    walls = len(feat.get("wall_at") or [])
+    value = {"solid_points": solids, "wall_at": walls}
+    limit = {"need": "at least one solid_points_mm entry or one wall_at entry"}
+    if solids or walls:
+        return check(anchor_check_name(tag), "pass", value, limit,
+                     "the probe set is anchored to material")
+    return check(anchor_check_name(tag), "fail", value, limit, SOLID_ANCHOR_NOTE)
 
 
 def probe_check_names(feat, tag):
@@ -131,15 +182,28 @@ class Prober:
                 % self.open_edges)
 
 
-def _pt(raw):
-    return [float(c) for c in raw]
+def _text_vector(raw):
+    """A JSON-safe echo of a coordinate list that may hold NaN/Infinity."""
+    try:
+        return [str(c) for c in raw]
+    except TypeError:
+        return [str(raw)]
+
+
+def _invalid(name, value, limit, why):
+    return check(name, "fail", value, limit, why)
 
 
 def _point_check(prober, tag, label, i, raw, want_inside, tol):
     name = "%s%s[%d]" % (tag, label, i)
-    pt = _pt(raw)
     limit = {"expect": "inside the solid" if want_inside else "outside the solid (void)",
              "surface_tol_mm": tol}
+    pt = finite_vector(raw)
+    if pt is None:
+        return _invalid(name, {"point_mm": _text_vector(raw)}, limit,
+                        "spec error: the point must be three finite numbers (no NaN or Infinity)")
+    if tol is None:
+        return _invalid(name, {"point_mm": pt}, limit, TOL_NOTE)
     if not prober.closed:
         return check(name, "fail", {"point_mm": pt}, limit, prober.not_closed_note())
     inside, votes, of, dist = prober.classify(prober._vec(pt))
@@ -155,12 +219,43 @@ def _point_check(prober, tag, label, i, raw, want_inside, tol):
                                                "inside" if inside else "outside"))
 
 
+
+def _wall_spec_problem(spec):
+    """(from, dir, lo, hi, entry_max) as floats, or (None, reason)."""
+    start = finite_vector(spec.get("from_mm"))
+    direction = finite_vector(spec.get("dir"))
+    if start is None:
+        return None, "spec error: from_mm must be three finite numbers (no NaN or Infinity)"
+    if direction is None:
+        return None, "spec error: dir must be three finite numbers (no NaN or Infinity)"
+    if math.hypot(*direction) < MIN_DIR_LENGTH:
+        return None, "spec error: dir must not be a zero-length vector"
+    lo, hi = spec.get("min_mm"), spec.get("max_mm")
+    if not (finite_number(lo) and finite_number(hi)):
+        return None, "spec error: min_mm and max_mm must be finite numbers"
+    if lo > hi:
+        return None, "spec error: min_mm %s is above max_mm %s" % (lo, hi)
+    entry_max = spec.get("entry_max_mm", DEFAULT_ENTRY_MAX_MM)
+    if not finite_number(entry_max) or entry_max <= 0:
+        return None, "spec error: entry_max_mm must be a finite number above 0"
+    return (start, direction, float(lo), float(hi), float(entry_max)), None
+
+
 def _wall_check(prober, tag, i, spec, tol):
     name = "%swall[%d]" % (tag, i)
-    start, d = _pt(spec["from_mm"]), prober._vec(_pt(spec["dir"])).normalized()
-    lo, hi = float(spec["min_mm"]), float(spec["max_mm"])
-    limit = {"min_mm": lo, "max_mm": hi}
+    if not isinstance(spec, dict):
+        return _invalid(name, None, None, "spec error: a wall_at entry must be an object")
+    parsed, why = _wall_spec_problem(spec)
+    if parsed is None:
+        return _invalid(name, {"from_mm": _text_vector(spec.get("from_mm")),
+                               "dir": _text_vector(spec.get("dir")), "thickness_mm": None},
+                        {"min_mm": str(spec.get("min_mm")), "max_mm": str(spec.get("max_mm"))}, why)
+    start, raw_dir, lo, hi, entry_max = parsed
+    d = prober._vec(raw_dir).normalized()
+    limit = {"min_mm": lo, "max_mm": hi, "entry_max_mm": entry_max}
     value = {"from_mm": start, "dir": [round(c, 6) for c in d], "thickness_mm": None}
+    if tol is None:
+        return _invalid(name, value, limit, TOL_NOTE)
     if not prober.closed:
         return check(name, "fail", value, limit, prober.not_closed_note())
     origin = prober._vec(start)
@@ -175,13 +270,19 @@ def _wall_check(prober, tag, i, spec, tol):
     if first is None:
         return check(name, "fail", value, limit,
                      "no surface hit along dir: there is no wall on this line")
+    value["entry_distance_mm"] = round(d1, 4)
+    if d1 > entry_max + BOUND_SLACK_MM:
+        return check(name, "fail", value, limit,
+                     "no wall within entry_max_mm: the first surface is %.4f mm from from_mm "
+                     "(entry_max_mm %.4f); move from_mm next to the wall or raise entry_max_mm"
+                     % (d1, entry_max))
     past = first + d * STEP_PAST_SURFACE_MM
     second, _n, _i, _d2 = prober.tree.ray_cast(past, d, prober.ray_len)
     if second is None:
         return check(name, "fail", value, limit,
                      "the ray entered the solid but found no exit surface")
     thick = (second - first).length
-    value.update(entry_distance_mm=round(d1, 4), thickness_mm=round(thick, 4))
+    value["thickness_mm"] = round(thick, 4)
     if thick > 4.0 * tol:
         mid_inside = prober.classify((first + second) * 0.5)[0]
         if not mid_inside:
@@ -195,7 +296,8 @@ def _wall_check(prober, tag, i, spec, tol):
 
 def evaluate(prober, feat, tag):
     """Probe checks for one feature (any type)."""
-    tol = float(feat.get("probe_surface_tol_mm", DEFAULT_SURFACE_TOL_MM))
+    tol = feat.get("probe_surface_tol_mm", DEFAULT_SURFACE_TOL_MM)
+    tol = float(tol) if finite_number(tol) and tol > 0 else None
     out = []
     for i, pt in enumerate(feat.get("void_points_mm") or []):
         out.append(_point_check(prober, tag, "void", i, pt, False, tol))
@@ -203,4 +305,6 @@ def evaluate(prober, feat, tag):
         out.append(_point_check(prober, tag, "solid", i, pt, True, tol))
     for i, spec in enumerate(feat.get("wall_at") or []):
         out.append(_wall_check(prober, tag, i, spec, tol))
+    if needs_solid_anchor(feat):
+        out.append(anchor_check(tag, feat))
     return out

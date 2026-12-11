@@ -24,7 +24,7 @@ HX, HY = 16.5 / 2.0 - INSET, 9.0 / 2.0 - INSET
 CORNERS = [[HX, HY, 0.0], [-HX, HY, 0.0], [HX, -HY, 0.0], [-HX, -HY, 0.0]]
 VOID_NOMINAL = CORNERS + [[0.0, 0.0, 0.0]]
 SOLID_NOMINAL = [[8.35, 0.0, 0.0], [-8.35, 0.0, 0.0], [0.0, 4.6, 0.0]]
-WALL_NOMINAL = [{"from_mm": [0.0, 0.0, 0.0], "dir": [1.0, 0.0, 0.0],
+WALL_NOMINAL = [{"from_mm": [8.0, 0.0, 0.0], "dir": [1.0, 0.0, 0.0],
                  "min_mm": 1.8, "max_mm": 2.2}]
 WAIVER = {"time": "2026-12-11T10:05:00+07:00",
           "owner_words": "Cu cho qua, se do bang thuoc cap truoc khi in"}
@@ -175,7 +175,7 @@ class TestProbes(ProbeGateCase):
                        if n.startswith("feature_usb_void")])
 
     def test_negative_control_thin_wall_fails_against_min(self):
-        wall = [{"from_mm": [0.0, 0.0, 0.0], "dir": [1, 0, 0], "min_mm": 2.0, "max_mm": 2.5}]
+        wall = [{"from_mm": [8.0, 0.0, 0.0], "dir": [1, 0, 0], "min_mm": 2.0, "max_mm": 2.5}]
         code, out, rep = self.probed("probe-thinwall", wall_at=wall)
         chk = self.checks(rep)["feature_usb_wall[0]"]
         self.assertEqual(chk["status"], "fail", chk)
@@ -231,7 +231,8 @@ class TestProbes(ProbeGateCase):
             self.assertIn("closed solid", names[name]["note"])
 
     def test_probe_type_feature_and_probes_on_a_hole(self):
-        probe = {"id": "bay", "type": "probe", "void_points_mm": VOID_NOMINAL[:1]}
+        probe = {"id": "bay", "type": "probe", "void_points_mm": VOID_NOMINAL[:1],
+                 "solid_points_mm": SOLID_NOMINAL[:1]}
         _, _, rep = self.gate("probe-nominal", spec_with(probe))
         self.assertEqual(self.checks(rep)["feature_bay_void[0]"]["status"], "pass")
         self.assertNotIn("feature_bay_measured", self.checks(rep))

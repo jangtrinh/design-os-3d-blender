@@ -9,9 +9,10 @@ Any violation is a CONTRACT error -> the gate exits 2.
 from __future__ import annotations
 
 import json
+import math
 import os
 
-from .feature_probes import PROBE_FIELDS
+from .feature_probes import MIN_DIR_LENGTH, PROBE_FIELDS, finite_vector
 
 _SCHEMA_NAME = "build-spec.schema.json"
 _PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -42,12 +43,24 @@ PRINTER_PRESETS_MM = {name: row["volume_mm"] for name, row in PRINTER_PRESETS.it
 NOT_GATING_NOTE = "not gating: no print-pose preset declared"
 
 
+class SpecError(Exception):
+    """Raised for any contract violation. Callers map this to exit code 2."""
+
+
+def _known_preset(name):
+    """The preset name, or a SpecError: an unknown name is never read as "no preset"."""
+    if not isinstance(name, str) or name not in PRINTER_PRESETS:
+        raise SpecError("printer_preset %r is not a known preset (known: %s)"
+                        % (name, ", ".join(sorted(PRINTER_PRESETS))))
+    return name
+
+
 def resolve_printer_preset(part, spec):
-    """part printer_preset > spec printer_preset; None when neither names a known preset."""
+    """part printer_preset > spec printer_preset; None when neither declares one.
+    A declared but unknown name raises SpecError instead of turning gating off."""
     for source in (part, spec):
-        name = source.get("printer_preset")
-        if name in PRINTER_PRESETS:
-            return name
+        if "printer_preset" in source:
+            return _known_preset(source["printer_preset"])
     return None
 
 
@@ -61,17 +74,15 @@ def resolve_print_volume_mm(part, spec):
     """part print_volume_mm > part printer_preset > spec print_volume_mm > spec printer_preset > default."""
     if "print_volume_mm" in part:
         return list(part["print_volume_mm"]), "part"
-    if "printer_preset" in part and part["printer_preset"] in PRINTER_PRESETS_MM:
-        return list(PRINTER_PRESETS_MM[part["printer_preset"]]), "part_preset:%s" % part["printer_preset"]
+    if "printer_preset" in part:
+        name = _known_preset(part["printer_preset"])
+        return list(PRINTER_PRESETS_MM[name]), "part_preset:%s" % name
     if "print_volume_mm" in spec:
         return list(spec["print_volume_mm"]), "spec"
-    if "printer_preset" in spec and spec["printer_preset"] in PRINTER_PRESETS_MM:
-        return list(PRINTER_PRESETS_MM[spec["printer_preset"]]), "spec_preset:%s" % spec["printer_preset"]
+    if "printer_preset" in spec:
+        name = _known_preset(spec["printer_preset"])
+        return list(PRINTER_PRESETS_MM[name]), "spec_preset:%s" % name
     return list(DEFAULT_VOLUME_MM), "default"
-
-
-class SpecError(Exception):
-    """Raised for any contract violation. Callers map this to exit code 2."""
 
 
 def _resolve(root, node):
@@ -135,6 +146,31 @@ def _validate(root, node, value, path, errors):
                 _validate(root, props[key], v, "%s.%s" % (path, key), errors)
 
 
+def _non_finite(node, path, errors):
+    """Every NaN or +-Infinity anywhere in the spec is a contract error: a probe that
+    carries one would otherwise be classified as plain empty space."""
+    if isinstance(node, float):
+        if not math.isfinite(node):
+            errors.append("%s: %r is not a finite number" % (path, node))
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            _non_finite(value, "%s.%s" % (path, key), errors)
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            _non_finite(value, "%s[%d]" % (path, i), errors)
+
+
+def _reject_constant(text):
+    raise ValueError("invalid JSON constant %s: coordinates and limits must be finite numbers" % text)
+
+
+def _finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("number %s is outside the finite range" % text)
+    return value
+
+
 def load_schema(path=SCHEMA_PATH):
     with open(path, "r", encoding="utf-8") as fh:
         return json.load(fh)
@@ -146,6 +182,7 @@ def validate(spec, schema=None):
     errors = []
     if not isinstance(spec, dict):
         raise SpecError("spec root must be a JSON object")
+    _non_finite(spec, "spec", errors)
     _validate(schema, schema, spec, "spec", errors)
     ids = set()
     for i, part in enumerate(spec.get("parts", []) if isinstance(spec.get("parts"), list) else []):
@@ -177,10 +214,9 @@ def validate(spec, schema=None):
                 lo, hi, direction = wall.get("min_mm"), wall.get("max_mm"), wall.get("dir")
                 if isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and lo > hi:
                     errors.append("%s.wall_at[%d]: min_mm %s is above max_mm %s" % (where, k, lo, hi))
-                if (isinstance(direction, list) and direction
-                        and all(isinstance(c, (int, float)) for c in direction)
-                        and not any(direction)):
-                    errors.append("%s.wall_at[%d]: dir must not be the zero vector" % (where, k))
+                vector = finite_vector(direction)
+                if vector is not None and math.hypot(*vector) < MIN_DIR_LENGTH:
+                    errors.append("%s.wall_at[%d]: dir must not be a zero-length vector" % (where, k))
     if errors:
         raise SpecError("; ".join(errors))
     return spec
@@ -193,7 +229,7 @@ def load(path):
     except OSError as exc:
         raise SpecError("cannot read spec: %s" % exc)
     try:
-        spec = json.loads(raw)
+        spec = json.loads(raw, parse_constant=_reject_constant, parse_float=_finite_float)
     except ValueError as exc:
         raise SpecError("spec is not valid JSON: %s" % exc)
     return validate(spec)

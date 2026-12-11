@@ -2,7 +2,8 @@
 import math
 from decimal import Decimal
 
-from .feature_probes import has_probes, probe_check_names, waiver_state
+from .feature_probes import (anchor_check_name, has_probes, needs_solid_anchor,
+                             probe_check_names, waiver_state)
 
 ZERO_CHECKS = {'non_manifold_edges', 'non_contiguous_edges', 'wire_edges',
                'loose_verts', 'zero_area_faces', 'self_intersection_pairs'}
@@ -46,6 +47,8 @@ def feature_checks(part):
             # the single 'measured' check, which fails or is waived.
             names.update(probe_check_names(feature, prefix) if has_probes(feature)
                          else {prefix + 'measured'})
+            if needs_solid_anchor(feature):
+                names.add(anchor_check_name(prefix))
             continue
         names.update(prefix + suffix for suffix in ('diameter_mm', 'material_around'))
         names.add(prefix + ('depth_mm' if feature.get('depth_mm') is not None else 'bore_clear'))
@@ -70,6 +73,12 @@ def unprobed_non_holes(part):
     return rows
 
 
+def spec_waivers(part):
+    """{check name: (feature id, waiver)} for every unprobed feature with a valid spec waiver."""
+    return {name: (ident, feature['waiver'])
+            for name, ident, feature in unprobed_non_holes(part) if waiver_state(feature)[0]}
+
+
 def inspect_part(part, observed, extra_required):
     """Return concrete missing/failed coverage, never infer a part from summary PASS."""
     if any(not isinstance(observed.get(key), dict) for key in ('allowed', 'measured')):
@@ -83,19 +92,28 @@ def inspect_part(part, observed, extra_required):
         required.add('overhang_area_pct')
     # A waived feature is "declared, not measured, waived": the owner's words in
     # the SPEC (not the report) are what makes it acceptable, and it stays listed.
-    waived, waivers, problems_unmeasured = {}, [], []
+    waived, waivers, problems_unmeasured = spec_waivers(part), [], []
     for name, ident, feature in unprobed_non_holes(part):
-        if waiver_state(feature)[0]:
-            waived[name] = (ident, feature['waiver'])
-        else:
+        if name not in waived:
             problems_unmeasured.append(
                 f'feature {ident}: type {feature["type"]} is declared but nothing measures it '
                 '(add probes or record a waiver)')
-    problems = [f'{name}: missing or not pass' for name in sorted(required)
-                if checks.get(name, {}).get('status') != 'pass'
-                and not (name in waived and checks.get(name, {}).get('status') == 'waived')]
+    # The spec decides what is waived. A waived feature must read exactly "waived": the
+    # gate never writes "pass" for it, so a "pass" there is an edited report.
+    problems = []
+    for name in sorted(required):
+        status = checks.get(name, {}).get('status')
+        if name in waived:
+            if status != 'waived':
+                problems.append(f'{name}: the spec waives this feature, so the report must say '
+                                f'waived (found {status!r})')
+        elif status != 'pass':
+            problems.append(f'{name}: missing or not pass')
     problems.extend(f'{name}: failed check' for name, row in checks.items()
                     if row['status'] == 'fail' and name not in required)
+    problems.extend(f'{name}: report says waived but the spec has no valid waiver for it'
+                    for name, row in checks.items()
+                    if row['status'] == 'waived' and name not in waived)
     problems.extend(problems_unmeasured)
     for name, (ident, waiver) in sorted(waived.items()):
         value = checks.get(name, {}).get('value')
