@@ -35,11 +35,12 @@ class TestSchema(unittest.TestCase):
     def test_probe_feature_needs_a_probe_field(self):
         with self.assertRaises(spec_mod.SpecError) as ctx:
             spec_mod.validate(with_feature({"id": "bay", "type": "probe"}))
-        self.assertIn("probe", str(ctx.exception))
+        self.assertIn("needs at least one of", str(ctx.exception))
 
     def test_probe_feature_needs_an_id(self):
-        with self.assertRaises(spec_mod.SpecError):
+        with self.assertRaises(spec_mod.SpecError) as ctx:
             spec_mod.validate(with_feature({"type": "probe", "void_points_mm": [[0, 0, 0]]}))
+        self.assertIn("missing required field 'id'", str(ctx.exception))
 
     def test_probe_feature_with_each_probe_field_is_valid(self):
         for extra in ({"void_points_mm": [[0, 0, 0]]}, {"solid_points_mm": [[1, 2, 3]]},

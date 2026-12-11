@@ -257,7 +257,7 @@ class TestCoverageAuditWaivers(ProbeGateCase):
         self.assertEqual(proc.returncode, 0, proc.stdout)
         return audit(os.path.join(self.tmp.name, "probe-nominal.blend"), spec_path, report, export)
 
-    def test_waived_feature_stays_visible_and_unwaived_unmeasured_is_incomplete(self):
+    def test_waived_feature_stays_visible_in_the_audit(self):
         type(self).seq += 1
         result = self.audit(spec_with(slot(waiver=WAIVER)))
         self.assertEqual(result["status"], "PASS_DECLARED_PART_COVERAGE", result)
@@ -265,6 +265,46 @@ class TestCoverageAuditWaivers(ProbeGateCase):
             "part": "probe-block", "feature": "usb", "check": "feature_usb_measured",
             "time": WAIVER["time"], "owner_words": WAIVER["owner_words"]}])
         self.assertEqual(result["manufacture"], "BLOCKED")
+
+    def test_audit_rejects_unwaived_unmeasured_feature_and_a_tampered_waiver(self):
+        type(self).seq += 1
+        # A report that says "waived" while the spec carries no waiver must not be blessed.
+        spec_path = fs.write(spec_with(slot(waiver=WAIVER)),
+                             os.path.join(self.tmp.name, "tamper-spec-%d.json" % self.seq))
+        export = os.path.join(self.tmp.name, "tamper-stl-%d" % self.seq)
+        report = os.path.join(self.tmp.name, "tamper-report-%d.json" % self.seq)
+        scene = os.path.join(self.tmp.name, "probe-nominal.blend")
+        proc = subprocess.run([sys.executable, GATE, "--scene", scene, "--spec", spec_path,
+                               "--report", report, "--export-dir", export],
+                              capture_output=True, text=True, timeout=600)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        sys.path.insert(0, os.path.dirname(GATE))
+        from production_gate.coverage import audit
+        from production_gate.report import sha256_file
+
+        def rewrite_spec(spec):
+            fs.write(spec, spec_path)
+            with open(report, "r", encoding="utf-8") as fh:
+                rep = json.load(fh)
+            rep["inputs"]["spec_sha256"] = sha256_file(spec_path)
+            return rep
+
+        def save(rep):
+            with open(report, "w", encoding="utf-8") as fh:
+                json.dump(rep, fh)
+
+        rep = rewrite_spec(spec_with(slot()))  # waiver removed from the spec
+        save(rep)
+        result = audit(scene, spec_path, report, export)
+        self.assertEqual(result["status"], "INCOMPLETE_DECLARED_PART_COVERAGE")
+        self.assertEqual(result["waivers"], [])
+        rep = rewrite_spec(spec_with(slot(waiver=WAIVER)))
+        row = next(c for c in rep["parts"][0]["checks"] if c["name"] == "feature_usb_measured")
+        row["value"]["owner_words"] = "different words"
+        save(rep)
+        result = audit(scene, spec_path, report, export)
+        self.assertEqual(result["status"], "INCOMPLETE_DECLARED_PART_COVERAGE")
+        self.assertTrue(any("differs from the spec" in p for p in result["parts"][0]["problems"]))
 
     def test_probed_feature_audits_as_measured(self):
         type(self).seq += 1
