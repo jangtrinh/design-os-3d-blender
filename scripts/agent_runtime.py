@@ -9,7 +9,8 @@ a line of stdout. Every payload therefore ends with one authoritative sentinel:
 
 Callers decide by the LAST sentinel line, exit code second. A forged sentinel
 printed with plain `print()` cannot win: only emit_ok/emit_fail are counted, and
-run_file emits the real verdict after the payload has finished.
+run_file emits the real verdict after the payload has finished. A payload that
+emits nothing but prints AGENT_FAIL as its last sentinel is reported as failed.
 
 Exit codes (background only): 0 pass - 1 requirement/assert failed - 2 invalid or
 missing input - 3 uncaught execution error.
@@ -98,6 +99,36 @@ def _finish(result, code):
     return result
 
 
+class _PrintedSentinel:
+    """Pass-through stdout that remembers the last sentinel line print() wrote."""
+
+    def __init__(self, stream):
+        self._stream = stream
+        self._line = ""
+        self.tag = None
+        self.detail = ""
+
+    def write(self, text):
+        for piece in str(text).splitlines(keepends=True):
+            self._line += piece
+            self._scan()
+            if piece.endswith(("\n", "\r")):
+                self._line = ""
+        return self._stream.write(text)
+
+    def writelines(self, lines):
+        for line in lines:
+            self.write(line)
+
+    def _scan(self):
+        match = re.match(r"(AGENT_OK|AGENT_FAIL)\b[:\s]*(.*)", self._line)
+        if match:
+            self.tag, self.detail = match.group(1), match.group(2).strip()
+
+    def __getattr__(self, name):
+        return getattr(self._stream, name)
+
+
 def run_file(path, argv=None):
     """Execute a payload file under the sentinel contract.
 
@@ -116,8 +147,9 @@ def run_file(path, argv=None):
         return _finish(emit_fail(step, exc), EXIT_INPUT)
 
     namespace = {"__name__": "__main__", "__file__": abspath, "__builtins__": __builtins__}
-    saved_argv = sys.argv
+    saved_argv, saved_stdout = sys.argv, sys.stdout
     sys.argv = [abspath] + list(argv or [])
+    printed = sys.stdout = _PrintedSentinel(saved_stdout)
     seq_before = _STATE["seq"]
     failure = None
     # _finish() itself raises SystemExit, so it must be called only after this
@@ -132,7 +164,7 @@ def run_file(path, argv=None):
     except BaseException as exc:  # noqa: BLE001 - catching everything is the point
         failure = exc
     finally:
-        sys.argv = saved_argv
+        sys.argv, sys.stdout = saved_argv, saved_stdout
 
     if failure is not None:
         return _finish(emit_fail(step, failure), exit_code_for(failure))
@@ -149,6 +181,9 @@ def run_file(path, argv=None):
         error_type = (verdict.get("error") or {}).get("type")
         code = EXIT_REQUIREMENTS if error_type == "AssertionError" else EXIT_ERROR
         return _finish(verdict, code)
+    if printed.tag == SENTINEL_FAIL:
+        reason = "payload printed AGENT_FAIL without emit_fail: %s" % printed.detail
+        return _finish(emit_fail(step, reason), EXIT_ERROR)
     return _finish(emit_ok(step), EXIT_OK)
 
 

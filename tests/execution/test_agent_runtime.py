@@ -129,6 +129,34 @@ class RunFileTest(unittest.TestCase):
         self.assertEqual(result["error"]["type"], "AssertionError")
         self.assertEqual(len(out.strip().splitlines()), 1)
 
+    def test_failure_printed_by_hand_is_not_reported_as_success(self):
+        for name, source, reason in (
+            ("colon.py", "print('AGENT_FAIL: wall too thin')\n", "wall too thin"),
+            ("record.py", "print('AGENT_FAIL', '{\"step\": \"wall\"}')\n", '{"step": "wall"}'),
+        ):
+            with self.subTest(name):
+                result, out = run_payload(write(self.tmp, name, source))
+                tag, obj = rt.parse_sentinel(out)
+                self.assertEqual(tag, rt.SENTINEL_FAIL)
+                self.assertIn(reason, obj["error"]["message"])
+                self.assertEqual(result["step"], name)
+
+    def test_success_after_a_failure_printed_by_hand_stays_green(self):
+        for name, source in (
+            ("emitted.py", "import agent_runtime as rt\n"
+                           "print('AGENT_FAIL: first try')\nrt.emit_ok('retry')\n"),
+            ("printed.py", "print('AGENT_FAIL: first try')\nprint('AGENT_OK: second try')\n"),
+            ("mention.py", "print('no AGENT_FAIL seen')\nprint('AGENT_FAILURES 0')\n"),
+        ):
+            with self.subTest(name):
+                _, out = run_payload(write(self.tmp, name, source))
+                self.assertEqual(rt.parse_sentinel(out)[0], rt.SENTINEL_OK)
+
+    def test_payload_stdout_is_restored(self):
+        before = sys.stdout
+        run_payload(write(self.tmp, "quiet.py", "print('hello')\n"))
+        self.assertIs(sys.stdout, before)
+
     def test_missing_payload_is_invalid_input(self):
         result, out = run_payload(os.path.join(self.tmp, "nope.py"))
         self.assertEqual(result["error"]["type"], "FileNotFoundError")

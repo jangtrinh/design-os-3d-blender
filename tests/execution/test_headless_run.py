@@ -91,6 +91,19 @@ class HeadlessRunContractTest(unittest.TestCase):
         self.assertIn("forged-last-line", proc.stdout)
         self.assertIn("refusing to report success", proc.stderr)
 
+    def test_failure_printed_by_hand_exits_nonzero(self):
+        proc = headless(fixture("payload-prints-failure-by-hand.py"))
+        self.assertEqual(proc.returncode, 3, msg=proc.stdout[-2000:])
+        tag, obj = rt.parse_sentinel(proc.stdout)
+        self.assertEqual(tag, rt.SENTINEL_FAIL)
+        self.assertIn("wall too thin", obj["error"]["message"])
+
+    def test_run_that_ends_without_a_verdict_exits_3(self):
+        proc = headless(fixture("payload-dies-without-a-verdict.py"))
+        self.assertIn("STARTED", proc.stdout)
+        self.assertEqual(proc.returncode, 3, msg=proc.stderr[-2000:])
+        self.assertIn("no AGENT_OK/AGENT_FAIL sentinel", proc.stderr)
+
     def test_forwards_args_after_double_dash(self):
         proc = headless(fixture("payload-argv-echo.py"), "--", "--parts", "a,b")
         self.assertEqual(proc.returncode, 0, msg=proc.stdout[-2000:])
@@ -132,6 +145,11 @@ class HeadlessRunContractTest(unittest.TestCase):
         proc = headless(fixture("payload-emit-ok.py"), env={"BLENDER_BIN": "/tmp/no-blender"})
         self.assertEqual(proc.returncode, 2)
         self.assertIn("not executable", proc.stderr)
+
+    def test_directory_as_blender_binary_is_input_error(self):
+        proc = headless(fixture("payload-emit-ok.py"), env={"BLENDER_BIN": FIXTURES})
+        self.assertEqual(proc.returncode, 2, msg=proc.stderr[-2000:])
+        self.assertIn("BLENDER_BIN", proc.stderr)
 
 
 if __name__ == "__main__":

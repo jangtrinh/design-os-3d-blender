@@ -6,8 +6,9 @@
 #
 # The exit code is decided by the LAST sentinel line the payload printed on
 # stdout (AGENT_OK -> 0, AGENT_FAIL -> 1/2/3), because Blender's own exit code
-# is unreliable in both directions. When the payload prints no sentinel we fall
-# back to Blender's exit code and say so on stderr.
+# is unreliable in both directions. Every normal run ends with a sentinel, so a
+# run without one died early and exits 3. Only HEADLESS_RAW=1 falls back to
+# Blender's exit code, and says so on stderr.
 #
 # Exit codes: 0 pass - 1 requirement/assert failed - 2 invalid input
 #             (missing script or Blender binary) - 3 execution error.
@@ -15,6 +16,7 @@
 # Env:
 #   BLENDER_BIN            override the Blender executable
 #   HEADLESS_KEEP_ADDONS=1 keep user prefs/add-ons (drops --factory-startup)
+#   HEADLESS_RAW=1         run the payload directly, without agent_runtime
 #
 # NOTE: not `set -e`. We must inspect Blender's exit code, not die on it.
 set -uo pipefail
@@ -22,7 +24,7 @@ set -uo pipefail
 BLENDER="${BLENDER_BIN:-/Applications/Blender.app/Contents/MacOS/Blender}"
 
 usage() {
-  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 die_input() { # message -> exit 2 (invalid/incomplete input)
@@ -60,7 +62,7 @@ done
 [[ -n "$SCRIPT" ]] || die_input "usage: headless-run.sh [--blend f.blend] <script.py> [-- args]"
 [[ -f "$SCRIPT" && -r "$SCRIPT" ]] || die_input "script not found or unreadable: $SCRIPT"
 [[ -n "$BLEND_FILE" ]] && { [[ -f "$BLEND_FILE" && -r "$BLEND_FILE" ]] || die_input "blend file not found or unreadable: $BLEND_FILE"; }
-[[ -x "$BLENDER" ]] || die_input "Blender binary not executable: $BLENDER (set BLENDER_BIN)"
+[[ -f "$BLENDER" && -x "$BLENDER" ]] || die_input "Blender binary not executable: $BLENDER (set BLENDER_BIN)"
 
 # --- build the Blender command ---------------------------------------------
 # (payload path was validated above; the launcher re-validates and reports exit 2)
@@ -107,6 +109,9 @@ elif [[ "$SENTINEL" == AGENT_FAIL\ * ]]; then
     1|2|3) exit "$BLENDER_RC" ;;
     *)     exit 3 ;;
   esac
+elif [[ "${HEADLESS_RAW:-0}" != "1" ]]; then
+  printf 'headless-run.sh: no AGENT_OK/AGENT_FAIL sentinel in stdout; the run died early (Blender exit %s)\n' "$BLENDER_RC" >&2
+  exit 3
 else
   printf 'headless-run.sh: no AGENT_OK/AGENT_FAIL sentinel in stdout; falling back to Blender exit %s (unreliable)\n' "$BLENDER_RC" >&2
   exit "$BLENDER_RC"
