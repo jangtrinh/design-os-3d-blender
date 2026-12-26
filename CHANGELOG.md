@@ -4,6 +4,19 @@ All notable changes to `design-os-3d-blender` are documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
+The first release after 0.1.0. It also contains everything listed under 1.0.0 below.
+
+### Fixed
+- `scripts/sanitize-delivery-assets.py` cuts metadata out of JPEG and WebP files instead of saving them again, so no pixel changes. It also handles IPTC blocks and no longer needs Pillow. A host path it cannot make repo-relative, a damaged image, and a photo that depends on its Exif rotation are now named and exit 1; before, they passed as clean. JSON files keep their formatting.
+- `scripts/check-sequence-continuity.py` compares each frame with the last readable one. One unreadable frame used to hide later jumps, and two stopped the check with an error.
+- MCP tool `validate_part_spec` answers a list, a text part or a wrong number with an error instead of crashing, and rejects a tolerance, wall or dimension that is not above 0. In a checkout it also runs the production gate's validator. The answer gains `checked_by`.
+- MCP tool `blender_runtime_status` names a `BLENDER_BIN` that it could not use.
+- `scripts/production-gate.py` and `scripts/prepare-for-h3c.py` exit 2 when `BLENDER_BIN` is not a program. Before, they exited 1, the code for a failed part. A gate run that writes no report no longer prints the counts of an earlier one, and `prepare-for-h3c.py` no longer reads the audit of an earlier run.
+- The Claude Code, Codex and Factory plugin manifests carry the package version. They said 1.0.0. `scripts/self_check.py` fails when they differ.
+- The README says which of the seven H3C products pass the current gate: two pass, five fail. The landing page no longer carries FAQ markup without a visible FAQ.
+
 ### Changed
 - Production gate 1.2.0: a spec field that only differs from a real one by case, separators, a plural `s` or a unit suffix (`min_wall` for `min_wall_mm`) exits 2 instead of silently dropping its check. Other extra fields stay allowed and are listed in `coverage.unchecked`. `signed_volume_positive` also fails when one body of a multi-shell part is inside out; the wall of a sealed cavity still passes. The report gains `inside_out_shells`.
 - `scripts/headless-run.sh`: a run that ends without a sentinel exits 3 instead of returning Blender's own code, and a payload that prints `AGENT_FAIL` by hand is reported as failed. `HEADLESS_RAW=1` keeps the old fallback.
@@ -17,6 +30,8 @@ All notable changes to `design-os-3d-blender` are documented in this file.
 - Production gate 1.0.3: merged the drifted studio copy (floating-cantilever, slender-orientation and COM-stability checks, repo-relative report paths); package is path-agnostic so the same files run in another repo. Added `scripts/gate-manifest.py` + `GATE_MANIFEST.json` to pin the shipped files, and tracked `scripts/fit_check.py`. `--overwrite-audit-report` opts in to replacing an existing audit output.
 
 ## [1.0.0] - 2026-10-14
+
+This number was used only in the plugin manifests. It was never tagged or packaged.
 
 ### Added
 - Standardized **AI-Ready Repository Delivery Package** (`.claude-plugin`, `.codex-plugin`, `.agents/plugins`, `.factory-plugin`).
