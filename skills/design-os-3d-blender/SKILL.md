@@ -25,7 +25,7 @@ Activate this skill when the user asks to:
 
 1. **Inspect Context**: Read the target repository or workspace constraints before mutating files.
 2. **Write the Build Spec**: Copy `specs/examples/bracket-m3.spec.json` and state the real sizes, wall minimum and holes before modelling. `specs/README.md` explains every field.
-3. **Build in Headless Blender**: Finish the script with `agent_runtime.emit_ok("step", measured=value)`, or let it raise. A printed `AGENT_OK` is not a verdict.
+3. **Build in Headless Blender**: Finish the script with `agent_runtime.emit_ok("step", measured=value)`, or let it raise. Never print the `AGENT_OK` line by hand.
 4. **Gate the Geometry**: Fix the part until the gate exits `0`. Never loosen the spec to get there.
 
 ```bash

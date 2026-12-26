@@ -33,8 +33,9 @@ def test_each_command_is_real_and_listed_once(doc):
         if flags:
             launcher = sys.executable if runner == "python3" else runner
             shown = subprocess.run([launcher, str(ROOT / script), "--help"],
-                                   capture_output=True, text=True, timeout=60).stdout
-            assert not [flag for flag in flags if flag not in shown], command
+                                   capture_output=True, text=True, timeout=60)
+            assert shown.returncode == 0, shown.stderr
+            assert set(flags) <= set(re.findall(r"--[a-z][\w-]*", shown.stdout)), command
 
 
 def test_skill_sends_a_part_through_the_launcher_and_the_geometry_gate():
