@@ -15,10 +15,10 @@
     "scripts/production_gate/meshprep.py": "c75f0725a7222557c079bed0527583af440760c9d44708c95d735f6740e042a4",
     "scripts/production_gate/report.py": "623f4f11139f621e68722b179f85401556ed58ee3057aaa2e90cec70a3d896a7",
     "scripts/production_gate/run_in_blender.py": "1ba21f6e2453d44c4ecf7d809093dcf282f63b942777e13c5f9af9ebefd4fdb1",
-    "scripts/production_gate/spec.py": "9fcf440a3035a44f4e8c632fe5eb8738c65c2b6aa5d5b5965435517c5884f083",
-    "scripts/production_gate/topology.py": "d9b29e494afd977b849d15edf6c39b9a24e7697c4af137f0d95ca63d112436b9",
+    "scripts/production_gate/spec.py": "81d80655f826562955a543e7f53f2e9516e08a1f173ab8e29a987db6ed8493b3",
+    "scripts/production_gate/topology.py": "db7e9773c4bf52a9e2fccd1c653bf6e7fdddf6ddbe836b5376cf3371301138c7",
     "scripts/production_gate/walls_overhang.py": "6bd44a3d6d8a079e8f108ca79c9e7ada8aea5c81b632a9eb953030344bca376d",
     "specs/build-spec.schema.json": "5a3e1ad4334cc1e8b261824c072c57ae50b1014619d93ddf81f52b0dded35a2a"
   },
-  "generator_commit": "7b4186e22b5689894ff7b85636141fc68e76f452"
+  "generator_commit": "4a5659930b08a739c4e951b4c58522fdf7fd785a"
 }
