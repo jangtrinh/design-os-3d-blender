@@ -210,7 +210,7 @@ When: When reusing a bpy boilerplate library instead of writing a new helper.
   Caution: Registry membership and bibliography do not qualify modules. Unrelated bearing bores, sag, gear features, joint limits and optical/physical behavior retain their module-specific cautions. Selected 5.2 API tests do not establish all-platform or manufacturing compliance.
 - `scripts/boilerplates/bp_core.py` — inspect-adapt; SHA256 `7d962bf5f50306ab985443f15f08e9b74b8f0de55d09bb30acacecd04b7efb4d`
   Caution: Use evaluated_mesh() in a with block; the unsafe bare getter was removed. Do not retain mesh RNA or mutate/re-evaluate inside the borrow. Other helpers remain unqualified: clean_scene deletes global objects, mode errors may be swallowed, named removals affect other users, and substring socket resolution is ambiguous.
-- `scripts/boilerplates/run_all_boilerplate_tests.py` — inspect-adapt; SHA256 `bce4755c515b1b9028e8a52c7c8d84eb86e6155e1a578e58db6424dee30e3f9f`
+- `scripts/boilerplates/run_all_boilerplate_tests.py` — inspect-adapt; SHA256 `32ae4065f4c57ded859c6f93daa15d49955fbac2a71094bfe0da50673d2bb92b`
   Caution: PASS = last-line AGENT_OK from the sentinel shim, not a magic string. --list prints the generated registry. A module PASS proves it runs and asserts its own postconditions, not standards-correct constants.
 
 **Steps**
@@ -854,7 +854,7 @@ When: When final exported-part delivery needs proof that every declared part has
 - `scripts/production_gate/coverage.py` — inspect-adapt; SHA256 `edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f`
   Caution: Coverage/current-byte audit only: does not remeasure geometry or authenticate reports, authored requirements or prior checker code. Covers declared parts/features, not all assembly objects. Original wall/feature sampling limits persist; manufacture remains BLOCKED.
 - `scripts/production_gate/coverage_checks.py` — inspect-adapt; SHA256 `e0fd454ef19bdca96aa53bf8d9b35f4b5f5982462b1b4f1acdfe0bb1a8ab936d`
-- `scripts/production-gate.py` — inspect-adapt; SHA256 `d88f8fb1ec57e88742547cc9dbd4f4ad8696da99113711b6172abb6bff7e876e`
+- `scripts/production-gate.py` — inspect-adapt; SHA256 `dc4473f0c99d8329c64a1adb18b19e062edf3ce036e558023c60a3dabe830e08`
 - `tests/production-gate/test_coverage_audit.py` — inspect-adapt; SHA256 `5e53b5708c7bc0cecdcaf14976c64ef352cdcca2f339f96dce449a2940ecf68a`
 - `specs/README.md` — read; SHA256 `b628d818920c23f3300335145aa59e304920058a385c74e2b82b9a41f14486a8`
 
