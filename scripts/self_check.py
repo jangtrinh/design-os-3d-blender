@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -31,9 +32,30 @@ REQUIRED_FILES = (
     "prompts/doctor.md",
 )
 
+VERSIONED_FILES = (
+    ".claude-plugin/plugin.json",
+    ".codex-plugin/plugin.json",
+    ".factory-plugin/plugin.json",
+    "server.json",
+    "src/design_os_3d_blender_mcp/__init__.py",
+)
+
+
+def version_issues(root: Path) -> list[str]:
+    """Name each file whose version differs from the package version in pyproject.toml."""
+    def version(rel: str) -> str | None:
+        path = root / rel
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        match = re.search(r'^\s*(?:"version"|version|__version__)\s*[:=]\s*"([^"]+)"', text, re.M)
+        return match.group(1) if match else None
+
+    package = version("pyproject.toml")
+    return [f"version in {rel} is {version(rel)}, the package is {package}"
+            for rel in VERSIONED_FILES if version(rel) != package or package is None]
+
 
 def main() -> int:
-    issues: list[str] = []
+    issues: list[str] = version_issues(ROOT)
     for rel in REQUIRED_JSON:
         p = ROOT / rel
         if not p.is_file():

@@ -1,0 +1,38 @@
+"""The plugin manifests and the landing page say what the package and the page say."""
+import html
+import importlib.util
+import json
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+_spec = importlib.util.spec_from_file_location("self_check", REPO / "scripts" / "self_check.py")
+self_check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(self_check)
+
+VERSIONED = [
+    ".claude-plugin/plugin.json",
+    ".codex-plugin/plugin.json",
+    ".factory-plugin/plugin.json",
+    "server.json",
+    "src/design_os_3d_blender_mcp/__init__.py",
+]
+
+
+def test_every_manifest_carries_the_package_version():
+    assert self_check.version_issues(REPO) == []
+
+
+@pytest.mark.parametrize("stale", VERSIONED)
+def test_a_manifest_with_another_version_is_named(tmp_path, stale):
+    for rel in ["pyproject.toml", *VERSIONED]:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / rel, tmp_path / rel)
+    path = tmp_path / stale
+    path.write_text(re.sub(r'(version(?:"|__)\s*[:=]\s*")[^"]+', r"\g<1>9.9.9", path.read_text(encoding="utf-8"), count=1),
+                    encoding="utf-8")
+    issues = [issue for issue in self_check.version_issues(tmp_path) if "9.9.9" in issue]
+    assert len(issues) == 1 and stale in issues[0]
