@@ -4,7 +4,7 @@ design-os-3d-blender-mcp: Model Context Protocol Server
 Evidence-first native Blender modeling and verification for Blender 5.2 LTS.
 """
 
-import importlib
+import importlib.util
 import json
 import math
 import os
@@ -199,6 +199,19 @@ def query_blender_knowledge(query: str, topic: str = "") -> str:
     return json.dumps(output, indent=2)
 
 
+def _gate_spec_module() -> Any:
+    """The production gate's spec module, loaded by file so no other production_gate can take its place."""
+    name = "_design_os_production_gate"
+    if name not in sys.modules:
+        folder = SCRIPTS_DIR / "production_gate"
+        found = importlib.util.spec_from_file_location(
+            name, folder / "__init__.py", submodule_search_locations=[str(folder)])
+        package = importlib.util.module_from_spec(found)
+        sys.modules[name] = package
+        found.loader.exec_module(package)
+    return importlib.import_module(name + ".spec")
+
+
 def _basic_spec_errors(spec: Any) -> List[str]:
     """Shape and range checks that need nothing but the parsed JSON."""
     def positive(value: Any) -> bool:
@@ -223,6 +236,9 @@ def _basic_spec_errors(spec: Any) -> List[str]:
         for req in ("id", "object", "target_dims_mm", "tol_mm", "min_wall_mm"):
             if req not in part:
                 errors.append(f"Part '{p_id}' missing required field: '{req}'")
+        for name in ("id", "object"):
+            if name in part and not (isinstance(part[name], str) and part[name].strip()):
+                errors.append(f"part[{idx}] field '{name}' must be a non-empty text, got {part[name]!r}")
         for name in ("tol_mm", "min_wall_mm"):
             if name in part and not positive(part[name]):
                 errors.append(f"Part '{p_id}' field '{name}' must be a number above 0, got {part[name]!r}")
@@ -265,9 +281,7 @@ def validate_part_spec(spec_path: str) -> str:
     if (SCRIPTS_DIR / "production_gate" / "spec.py").is_file():
         checked_by = "production gate"
         if not errors:
-            if str(SCRIPTS_DIR) not in sys.path:
-                sys.path.append(str(SCRIPTS_DIR))
-            gate_spec = importlib.import_module("production_gate.spec")
+            gate_spec = _gate_spec_module()
             try:
                 gate_spec.load(str(path))
             except gate_spec.SpecError as err:
