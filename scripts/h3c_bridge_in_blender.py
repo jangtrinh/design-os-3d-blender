@@ -199,7 +199,7 @@ def main():
             "manifold_pass": not any(c["status"] == "fail" for c in topo_c),
             "bed_fit_h3c_pass": not any(c["status"] == "fail" for c in bed_c),
             "overhang_area_pct": oh_m.get("overhang_area_pct"),
-            "min_wall_mm_measured": wall_m.get("min_wall_mm"),
+            "min_wall_mm_measured": wall_m["wall_min_mm"],
             "failed_checks": failed,
             "checks": all_checks,
         })
