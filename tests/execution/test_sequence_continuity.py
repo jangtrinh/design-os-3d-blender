@@ -85,6 +85,32 @@ class TestSequenceContinuity(unittest.TestCase):
         res_pass = check_sequence_continuity(self.test_dir, max_delta_luma=50.0, allowed_jump_indices={1})
         self.assertEqual(res_pass["status"], "pass")
 
+    def _create_sequence(self, levels):
+        for i, level in enumerate(levels):
+            if level is None:
+                (self.test_dir / f"f_{i:03d}.png").write_bytes(b"not an image")
+            else:
+                self._create_frame(f"f_{i:03d}.png", (level,) * 3)
+
+    def test_jump_after_unreadable_frames_is_reported(self):
+        for levels, expected in (
+            ([None, 100, 100, 200, 200], [0, 3]),
+            ([100, None, 100, 100, 200, 200], [1, 4]),
+            ([100, None, None, 100, 200, 200], [1, 2, 4]),
+            ([100, 100, None, 200, 200], [2, 3]),
+            ([100, 100, None], [2]),
+        ):
+            with self.subTest(levels=levels):
+                self._create_sequence(levels)
+                self.assertEqual(check_sequence_continuity(self.test_dir)["failed_indices"], expected)
+                for frame in self.test_dir.iterdir():
+                    frame.unlink()
+
+    def test_deliberate_jump_on_an_unreadable_frame_stays_allowed(self):
+        self._create_sequence([100, 100, None, 200, 200])
+        res = check_sequence_continuity(self.test_dir, allowed_jump_indices={2})
+        self.assertEqual(res["failed_indices"], [2])
+
     def test_channel_floor_filter(self):
         # Frame with normal red/green but 0 blue
         self._create_frame("f_000.png", (100, 100, 1))
