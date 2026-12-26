@@ -23198,12 +23198,12 @@
       "description": "",
       "headings": [],
       "kind": "execution-source",
-      "lines": 83,
+      "lines": 111,
       "loads_with": [],
       "name": null,
       "path": "tests/mcp/test_mcp_server.py",
       "related": [],
-      "sha256": "7e5403fc19a8dc48d0b2b7dcc6d6d57f5a23641c672b76a06d004b9d9363ed64",
+      "sha256": "668e7765d28388ce397d8a0fb19bb93b0d4b4f741ed6b12a344f08c6ca2b3b43",
       "tags": [],
       "title": "test_mcp_server.py",
       "use": "inspect-adapt"
@@ -23606,7 +23606,7 @@
     }
   },
   "schema": 1,
-  "source_digest": "e09098f242e57434765741a8900015a9cfa36f6f27e756da85fca8fcf2bd35c6",
+  "source_digest": "264686a6beea6c914f81713a213d6471261ba3451f10ad3f95a8711d515e0e35",
   "source_hashes": {
     ".agents/skills/blender-agent-core/SKILL.md": "2668920805d7e86f7dcccba670d997d11533cc859785a1b5cbd627671f51d667",
     ".agents/skills/blender-agent-core/references/assembly-sequences.md": "9488f39087d6e1f3d5827ec03cc571b95979247ccac162a212df0b367c97aef7",
@@ -24090,7 +24090,7 @@
     "tests/knowledge/test_catalog.py": "1c42b47950274ff064e105a87ac64483f51406a20468b293cb2ed9fa87833824",
     "tests/knowledge/test_documented_commands.py": "b79636bd23e9cb5d3301d00a66ef312122c1e7c79f873fe00e8dcd4d60e578bb",
     "tests/knowledge/test_evolution.py": "d24eb42b63e365e3fa0b1ffa181ea9d8f2e3ccf20fbe8230edf0b93827e4479a",
-    "tests/mcp/test_mcp_server.py": "7e5403fc19a8dc48d0b2b7dcc6d6d57f5a23641c672b76a06d004b9d9363ed64",
+    "tests/mcp/test_mcp_server.py": "668e7765d28388ce397d8a0fb19bb93b0d4b4f741ed6b12a344f08c6ca2b3b43",
     "tests/native-pipeline/fixtures/forged_artifact.py": "701d35dc56ec8c1a256ba27980a9278388ffd3c7d534f7568c9f7f141ddb991a",
     "tests/native-pipeline/fixtures/valid_artifact.py": "4fdd69443f5e51797523036ad1a36abf7b1e4a34b8b566a01547aa569a98808f",
     "tests/native-pipeline/test_journal.py": "ffb78a6040fc4a6624fcec8130c2f50c1f48a6435f954c271f996230ac2bd6c2",
