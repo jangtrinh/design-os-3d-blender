@@ -13,8 +13,9 @@ Why this exists:
    other byte, so the picture is never re-encoded. Colour profiles stay. In JSON files it rewrites paths
    under the repo to repo-relative paths and leaves every other character, hashes included, as it was.
 
-What it cannot fix it names, and exits 1: a host path outside the repo, a file that is not a readable
-image, and a photo whose Exif rotation would be lost (rotate the pixels first).
+What it cannot fix it names, leaves untouched, and exits 1: a host path outside the repo, broken JSON, a
+damaged image or one with more data behind the picture, and a photo whose Exif rotation would be lost
+(rotate the pixels first).
 
 Exit: 0 clean/sanitized, 1 dirty (under --check) or unresolvable, 2 bad arguments.
 """
@@ -30,10 +31,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 STRIP_PNG_CHUNKS = {b"tEXt", b"zTXt", b"iTXt", b"eXIf", b"prNu"}
-STRIP_WEBP_CHUNKS = {b"EXIF", b"XMP "}
-STRIP_JPEG_MARKERS = {0xE1, 0xED, 0xFE}  # Exif/XMP, IPTC, comment
+KEEP_WEBP_CHUNKS = {b"VP8X", b"ICCP", b"ANIM", b"ANMF", b"ALPH", b"VP8 ", b"VP8L"}
+KEEP_JPEG_MARKERS = {0xE0, 0xEE}  # JFIF and Adobe colour data; a colour profile is kept as well
+JPEG_MARKER = re.compile(rb"\xff[^\x00\xd0-\xd7\xff]")  # not a stuffed zero, restart or fill byte
 
-HOST_PATH = re.compile(r"(?<![\w.~-])/(?:Users|home)/[\w.]|[A-Za-z]:[\\/]Users[\\/]")
+HOST_PATH = re.compile(r"(?<![\w.~-])/(?:Users|home)/[\w.]|[A-Za-z]:[\\/](?i:Users)[\\/]")
+HOME = r"(?<![\w.~/-])/(?:Users|home)/"
+PATH_CHAR = r"[^\s\"'`:,;|()<>\[\]{}]"
 JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
@@ -54,35 +58,52 @@ def _exif_orientation(tiff: bytes) -> int:
     return 1
 
 
+def _end_of_picture(data: bytes, end: int) -> None:
+    """Refuse a second file behind the picture: phones store one there, with its own metadata."""
+    if data[end:].strip(b"\0"):
+        raise Unresolvable("data after the end of the picture")
+
+
 def _strip_png(data: bytes):
     out, dropped, offset = [PNG_SIGNATURE], [], len(PNG_SIGNATURE)
     while offset < len(data):
         end = offset + 12 + int.from_bytes(data[offset:offset + 4], "big")
         kind = data[offset + 4:offset + 8]
         if end > len(data):
-            raise Unresolvable("damaged PNG")
+            break
         if kind in STRIP_PNG_CHUNKS:
             dropped.append(data[offset + 8:end - 4] if kind == b"eXIf" else b"")
         else:
             out.append(data[offset:end])
         offset = end
         if kind == b"IEND":
-            return b"".join(out) + data[offset:], dropped
+            _end_of_picture(data, end)
+            return b"".join(out), dropped
     raise Unresolvable("damaged PNG")
 
 
 def _strip_jpeg(data: bytes):
-    out, dropped, offset = [data[:2]], [], 2
-    while offset + 4 <= len(data) and data[offset] == 0xFF:
+    out, dropped, offset, has_picture = [data[:2]], [], 2, False
+    while offset + 2 <= len(data) and data[offset] == 0xFF:
         marker = data[offset + 1]
         if marker == 0xFF:  # fill byte
             offset += 1
             continue
-        if marker == 0xDA:  # start of scan: the picture itself
-            return b"".join(out) + data[offset:], dropped
-        end = offset + 2 + int.from_bytes(data[offset + 2:offset + 4], "big")
-        if marker in STRIP_JPEG_MARKERS:
-            block = data[offset + 4:end]
+        if marker == 0xD9 and has_picture:
+            _end_of_picture(data, offset + 2)
+            return b"".join(out) + data[offset:offset + 2], dropped
+        size = int.from_bytes(data[offset + 2:offset + 4], "big")
+        end = offset + 2 + size
+        if size < 2 or end > len(data):
+            break
+        block = data[offset + 4:end]
+        if marker == 0xDA:  # start of scan: the encoded picture runs up to the next marker
+            following = JPEG_MARKER.search(data, end)
+            if not following:
+                break
+            end, has_picture = following.start(), True
+        is_profile = marker == 0xE2 and block.startswith(b"ICC_PROFILE\0")
+        if marker == 0xFE or 0xE0 <= marker <= 0xEF and marker not in KEEP_JPEG_MARKERS and not is_profile:
             dropped.append(block[6:] if block.startswith(b"Exif\0\0") else b"")
         else:
             out.append(data[offset:end])
@@ -91,19 +112,25 @@ def _strip_jpeg(data: bytes):
 
 
 def _strip_webp(data: bytes):
-    out, dropped, offset = [], [], 12
-    if int.from_bytes(data[4:8], "little") + 8 > len(data):
-        raise Unresolvable("damaged WebP")
-    while offset + 8 <= len(data):
+    out, dropped, offset, has_picture = [], [], 12, False
+    riff_end = 8 + int.from_bytes(data[4:8], "little")
+    while offset < riff_end <= len(data):
         size = int.from_bytes(data[offset + 4:offset + 8], "little")
-        end = offset + 8 + size + size % 2
+        end = offset + 8 + size
         kind = data[offset:offset + 4]
-        if kind in STRIP_WEBP_CHUNKS:
-            dropped.append(data[offset + 8:offset + 8 + size].removeprefix(b"Exif\0\0") if kind == b"EXIF" else b"")
+        if end > riff_end or kind == b"VP8X" and size < 10:
+            raise Unresolvable("damaged WebP")
+        padded_end = min(end + size % 2, riff_end)
+        if kind in KEEP_WEBP_CHUNKS:
+            out.append(data[offset:padded_end])
+            has_picture |= kind in (b"VP8 ", b"VP8L", b"ANMF")
         else:
-            out.append(data[offset:end])
-        offset = end
-    if out and out[0].startswith(b"VP8X"):  # clear the "has Exif" and "has XMP" flags
+            dropped.append(data[offset + 8:end].removeprefix(b"Exif\0\0") if kind == b"EXIF" else b"")
+        offset = padded_end
+    if not has_picture:
+        raise Unresolvable("damaged WebP")
+    _end_of_picture(data, riff_end)
+    if out[0].startswith(b"VP8X"):  # clear the "has Exif" and "has XMP" flags
         out[0] = out[0][:8] + bytes([out[0][8] & ~0x0C]) + out[0][9:]
     body = b"WEBP" + b"".join(out)
     return b"RIFF" + len(body).to_bytes(4, "little") + body, dropped
@@ -132,43 +159,43 @@ def strip_image_file_metadata(image_path: Path, write: bool = False) -> bool:
     return changed
 
 
-def _relativize(text: str, repo_name: str) -> str:
-    """Drop everything before the repo root, or before builds/, from each host path in text."""
-    home = r"(?<![\w.~-])/(?:Users|home)/"
-    if re.match(home, text) and not re.search(r"\s/", text):
-        inside = r"[^\"']*"   # the whole text is one path, which may hold spaces
-    else:
-        inside = r"[^\"'\s]*"
-    text = re.sub(rf"{home}{inside}/{re.escape(repo_name)}/(?=[^\s\"'])", "", text)
-    text = re.sub(rf"{home}{inside}/{re.escape(repo_name)}/?(?=[\s\"']|$)", ".", text)
-    return re.sub(rf"{home}{inside}/(?=builds/)", "", text)
+def _relativize(text: str, repo_root: str) -> str:
+    """Drop everything before the repo root, or before builds/, from each host path in text.
+
+    Only repo_root itself may hold spaces: in any other path a space could also start the next argument.
+    """
+    name = os.path.basename(repo_root)
+    other_checkout = rf"{HOME}{PATH_CHAR}*?/{re.escape(name)}"
+    for folder in (rf"(?<![\w.~/-]){re.escape(repo_root)}", other_checkout) if name else ():
+        text = re.sub(rf"{folder}/+(?!/)(?={PATH_CHAR})", "", text)
+        text = re.sub(rf"{folder}/*(?!{PATH_CHAR})", ".", text)
+    return re.sub(rf"{HOME}{PATH_CHAR}*?/(?=builds/)", "", text)
 
 
 def sanitize_json_paths(json_path: Path, repo_root: Path, write: bool = False) -> bool:
     """Relativize host paths in the strings of a JSON file; raise if one points outside the repo."""
     try:
         raw_text = json_path.read_bytes().decode("utf-8")
-    except UnicodeDecodeError:
-        raise Unresolvable("not UTF-8 text")
+        json.loads(raw_text.removeprefix("\ufeff"), strict=False)
+    except ValueError:
+        raise Unresolvable("not valid UTF-8 JSON")
 
+    root = os.path.abspath(repo_root)
     outside = []
 
     def clean(match):
         token = match.group(0)
-        try:
-            text = json.loads(token, strict=False)
-        except ValueError:
-            return token
-        relative = _relativize(text, repo_root.name)
+        text = json.loads(token, strict=False)
+        relative = _relativize(text, root)
         if HOST_PATH.search(relative):
             outside.append(relative)
-        return token if relative == text else json.dumps(relative, ensure_ascii=False)
+        return token if relative == text else json.dumps(relative, ensure_ascii="\\u" in token)
 
     new_text = JSON_STRING.sub(clean, raw_text)
-    if new_text != raw_text and write:
-        json_path.write_bytes(new_text.encode("utf-8"))
     if outside:
         raise Unresolvable(f"{len(outside)} host path(s) outside the repo, first: {outside[0][:120]}")
+    if new_text != raw_text and write:
+        json_path.write_bytes(new_text.encode("utf-8"))
     return new_text != raw_text
 
 

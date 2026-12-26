@@ -75,10 +75,10 @@ class TestSanitizeDeliveryAssets(unittest.TestCase):
         self.assertEqual(sanitized["other_build"], "builds/test/parts/foo.stl")
         self.assertEqual(sanitized["sha256"], "abcdef1234567890")
 
-    def run_cli(self, mode):
+    def run_cli(self, mode, root="/Users/someone/work/demo-repo"):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
-            code = mod.main(["--dir", str(self.test_dir), "--repo-root", "/Users/someone/work/demo-repo", mode])
+            code = mod.main(["--dir", str(self.test_dir), "--repo-root", root, mode])
         return code, out.getvalue()
 
     def save_image(self, name, orientation=None, **options):
@@ -135,7 +135,20 @@ class TestSanitizeDeliveryAssets(unittest.TestCase):
                 path.unlink()
 
     def test_file_that_is_not_an_image_is_not_called_clean(self):
-        for name, data in (("cut.jpg", b"\xff\xd8\xff\xe1\x40\x00Exif"), ("text.png", b"hello"), ("empty.webp", b"")):
+        jpeg, webp = (self.save_image(name).read_bytes() for name in ("whole.jpg", "whole.webp"))
+        for name in ("whole.jpg", "whole.webp"):
+            (self.test_dir / name).unlink()
+        for name, data in (
+            ("cut.jpg", b"\xff\xd8\xff\xe1\x40\x00Exif"),
+            ("cut-picture.jpg", jpeg[:-200]),
+            ("zero-length.jpg", b"\xff\xd8\xff\xda\x00\x00"),
+            ("text.png", b"hello"),
+            ("empty.webp", b""),
+            ("no-picture.webp", b"RIFF\x04\x00\x00\x00WEBP"),
+            ("short-header.webp", b"RIFF\x0c\x00\x00\x00WEBPVP8X\x00\x00\x00\x00"),
+            ("long-chunk.webp", b"RIFF\x10\x00\x00\x00WEBPVP8 \xff\x00\x00\x00abcd"),
+            ("cut-picture.webp", webp[:4] + (len(webp) - 208).to_bytes(4, "little") + webp[8:-200]),
+        ):
             with self.subTest(name=name):
                 path = self.test_dir / name
                 path.write_bytes(data)
@@ -154,6 +167,10 @@ class TestSanitizeDeliveryAssets(unittest.TestCase):
             "C:\\Users\\alice\\scene.blend",
             {"/Users/alice/key.blend": 1},
             "blender -b /Users/alice/scene.blend --python x.py",
+            "/Users/alice/bin/blender -b ./builds/part.blend",
+            "PATH=/Users/alice/private/bin:/Users/alice/work/other/scripts",
+            "c:\\users\\alice\\scene.blend",
+            "/Users/alice/Desktop/",
         ):
             with self.subTest(value=value):
                 path = self.test_dir / "report.json"
@@ -171,7 +188,9 @@ class TestSanitizeDeliveryAssets(unittest.TestCase):
         path.write_text(json.dumps({
             "cmd": f"blender -b {root}/builds/a.blend --python {root}/scripts/x.py",
             "quoted": f"open '{root}/builds/a.blend' now",
-            "spaced": "/Users/some one/My Work/demo-repo/builds/two words.blend",
+            "list": f"PATH={root}/bin:{root}/scripts",
+            "closed": f"see ({root}) and ({root}/), or {root}/docs/a.md",
+            "nested": "/Users/other/demo-repo/builds/demo-repo/a.stl",
             "root": root,
             "ratio": 1e-05,
             "note": "caf\u00e9",
@@ -182,13 +201,80 @@ class TestSanitizeDeliveryAssets(unittest.TestCase):
         self.assertEqual(json.loads(text), {
             "cmd": "blender -b builds/a.blend --python scripts/x.py",
             "quoted": "open 'builds/a.blend' now",
-            "spaced": "builds/two words.blend",
+            "list": "PATH=bin:scripts",
+            "closed": "see (.) and (.), or docs/a.md",
+            "nested": "builds/demo-repo/a.stl",
             "root": ".",
             "ratio": 1e-05,
             "note": "caf\u00e9",
         })
         self.assertIn('    "note": "caf\u00e9"', text)
         self.assertEqual(self.run_cli("--check")[0], 0)
+
+    def test_repo_folder_with_a_space_in_its_path(self):
+        root = "/Users/some one/My Work/demo-repo"
+        path = self.test_dir / "report.json"
+        path.write_text(json.dumps({"scene": f"{root}/builds/two words.blend", "cmd": f"blender -b {root}/a.blend"}))
+        self.assertEqual(self.run_cli("--write", root=root)[0], 0)
+        self.assertEqual(json.loads(path.read_text()), {"scene": "builds/two words.blend", "cmd": "blender -b a.blend"})
+
+    def test_escaped_characters_stay_escaped(self):
+        path = self.test_dir / "report.json"
+        path.write_text(r'{"a": "/Users/someone/work/demo-repo/caf\u00e9-\ud83d.stl"}')
+        self.assertEqual(self.run_cli("--write")[0], 0)
+        self.assertEqual(path.read_text(), r'{"a": "caf\u00e9-\ud83d.stl"}')
+
+    def test_relative_repo_root_means_that_folder(self):
+        path = self.test_dir / "report.json"
+        here = Path.cwd()
+        path.write_text(json.dumps({"scene": f"/Users/other/{here.name}/scripts/x.py"}))
+        self.assertEqual(self.run_cli("--write", root=".")[0], 0)
+        self.assertEqual(json.loads(path.read_text()), {"scene": "scripts/x.py"})
+        path.write_text(json.dumps({"scene": "/Users/alice/Desktop/"}))
+        for root in (".", "/"):
+            self.assertEqual(self.run_cli("--check", root=root)[0], 1)
+
+    def test_json_with_one_foreign_path_is_left_whole(self):
+        path = self.test_dir / "report.json"
+        path.write_text(json.dumps({"ok": "/Users/someone/work/demo-repo/builds/a.stl", "bad": "/Users/alice/x.blend"}))
+        before = path.read_bytes()
+        self.assertEqual(self.run_cli("--write")[0], 1)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_broken_json_is_not_called_clean(self):
+        path = self.test_dir / "report.json"
+        for text in ('{"scene": "C:\\Users\\alice\\scene.blend"}', '{"scene": "/Users/alice/x'):
+            with self.subTest(text=text):
+                path.write_text(text)
+                self.assertEqual(self.run_cli("--check")[0], 1)
+
+    def test_metadata_after_the_first_scan_is_removed(self):
+        path = self.save_image("scans.jpg", quality=80, progressive=True)
+        mod.strip_image_file_metadata(path, write=True)
+        clean = path.read_bytes()
+        second_scan = clean.index(b"\xff\xda", clean.index(b"\xff\xda") + 2)
+        note = b"\xff\xfe\x00\x0emade by me  "
+        path.write_bytes(clean[:second_scan] + note + clean[second_scan:-2] + note + clean[-2:])
+        self.assertTrue(mod.strip_image_file_metadata(path, write=True))
+        self.assertEqual(path.read_bytes(), clean)
+
+    def test_other_application_blocks_are_removed(self):
+        path = self.save_image("signed.jpg")
+        mod.strip_image_file_metadata(path, write=True)
+        clean = path.read_bytes()
+        path.write_bytes(clean[:2] + b"\xff\xeb\x00\x09made by" + clean[2:])
+        self.assertTrue(mod.strip_image_file_metadata(path, write=True))
+        self.assertEqual(path.read_bytes(), clean)
+
+    def test_second_file_behind_the_picture_is_reported(self):
+        for name in ("a.jpg", "a.png", "a.webp"):
+            with self.subTest(name=name):
+                path = self.save_image(name)
+                path.write_bytes(path.read_bytes() + path.read_bytes())
+                before = path.read_bytes()
+                self.assertEqual(self.run_cli("--write")[0], 1)
+                self.assertEqual(path.read_bytes(), before)
+                path.unlink()
 
     def test_text_that_only_looks_like_a_path_is_clean(self):
         path = self.test_dir / "report.json"
