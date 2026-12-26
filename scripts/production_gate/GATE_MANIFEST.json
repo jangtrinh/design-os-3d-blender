@@ -2,7 +2,7 @@
   "checker_version": "1.2.0",
   "files": {
     "scripts/fit_check.py": "a4ac9966fb8b1b91afbb7e035bef2d6d6b1bc5d07be4bfa7ad80ccfbc747c833",
-    "scripts/production-gate.py": "fe8edbf5fa4df7e6534868573fac909d8c1f7fb7fe8f2216bc02f3446102f2f1",
+    "scripts/production-gate.py": "dc4473f0c99d8329c64a1adb18b19e062edf3ce036e558023c60a3dabe830e08",
     "scripts/production_gate/__init__.py": "8998438d99bf9bf49daea6d055b87e677c5f6bbb2d1e7d90db206f7efba74e8c",
     "scripts/production_gate/bed_fit.py": "6060866b5e9e1b8d18f13ca1eb9cf4a69aa37e3585d772ae9caecb2c6a05e77c",
     "scripts/production_gate/coverage.py": "edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f",
@@ -20,5 +20,5 @@
     "scripts/production_gate/walls_overhang.py": "6bd44a3d6d8a079e8f108ca79c9e7ada8aea5c81b632a9eb953030344bca376d",
     "specs/build-spec.schema.json": "5a3e1ad4334cc1e8b261824c072c57ae50b1014619d93ddf81f52b0dded35a2a"
   },
-  "generator_commit": "66df84f5fb0ad96ed22601f41f91cd54585e1638"
+  "generator_commit": "690430f77121e34254c8c450e48e0f52e63e4b29"
 }
