@@ -669,8 +669,8 @@
       "caution": "Advertised inertia tensor is not computed/returned. Mass uses local evaluated coordinates without object/scene scale or validity guards. Counterbore concatenates capped cylinders, not a boolean union. Hull ignores modifiers."
     },
     "scripts/boilerplates/run_all_boilerplate_tests.py": {
-      "reviewed_sha256": "bce4755c515b1b9028e8a52c7c8d84eb86e6155e1a578e58db6424dee30e3f9f",
-      "basis": "Controller rerun 2026-09-06: 30/30 PASS, liar module FAIL, handled-operator-error PASS",
+      "reviewed_sha256": "32ae4065f4c57ded859c6f93daa15d49955fbac2a71094bfe0da50673d2bb92b",
+      "basis": "Source re-read 2026-12-26 after the BLENDER_BIN check changed. Prior: Controller rerun 2026-09-06: 30/30 PASS, liar module FAIL, handled-operator-error PASS",
       "runtime": "Python orchestrates subprocesses on import",
       "effects": "Spawns one --factory-startup Blender per module; writes nothing outside scratch.",
       "caution": "PASS = last-line AGENT_OK from the sentinel shim, not a magic string. --list prints the generated registry. A module PASS proves it runs and asserts its own postconditions, not standards-correct constants."
@@ -1312,11 +1312,11 @@
           ],
           "review": {
             "kind": "static-routing-review",
-            "by": "Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (AMEND; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: claude-controller re-review 2026-09-06 (audit program W4/W5: asserts added, runner sentinel, bp_render_camera Metal fix, formatting)",
+            "by": "Source re-read 2026-12-26: the runner now exits 2 when BLENDER_BIN is not a program; module selection and verdicts are unchanged, hash re-bound. Prior: Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (AMEND; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: claude-controller re-review 2026-09-06 (audit program W4/W5: asserts added, runner sentinel, bp_render_camera Metal fix, formatting)",
             "source_hashes": {
               "knowledge/00-foundations/python-agent-boilerplates.md": "8bd1b7f0b2ff3da98e52f037a1475ce4d2548526835beaf62e283caefd0c953d",
               "scripts/boilerplates/bp_core.py": "7d962bf5f50306ab985443f15f08e9b74b8f0de55d09bb30acacecd04b7efb4d",
-              "scripts/boilerplates/run_all_boilerplate_tests.py": "bce4755c515b1b9028e8a52c7c8d84eb86e6155e1a578e58db6424dee30e3f9f"
+              "scripts/boilerplates/run_all_boilerplate_tests.py": "32ae4065f4c57ded859c6f93daa15d49955fbac2a71094bfe0da50673d2bb92b"
             }
           }
         },
@@ -2060,11 +2060,11 @@
           ],
           "review": {
             "kind": "static-routing-review",
-            "by": "Source re-read 2026-12-26 after gate 1.2.0; the audit route is unchanged, and a spec with a misspelled field is now refused before it, hashes re-bound. Prior: Controller source re-read plus two independent source reviews of the waiver, probe and audit-output changes, 2026-12-11; hashes re-bound. Prior: Controller and independent source review, actual C03 evidence audit, 2026-09-18; declared coverage and current bytes only.",
+            "by": "Source re-read 2026-12-26: only the Blender lookup and the summary line changed; the audit route is unchanged, hash re-bound. Prior: Source re-read 2026-12-26 after gate 1.2.0; the audit route is unchanged, and a spec with a misspelled field is now refused before it, hashes re-bound. Prior: Controller source re-read plus two independent source reviews of the waiver, probe and audit-output changes, 2026-12-11; hashes re-bound. Prior: Controller and independent source review, actual C03 evidence audit, 2026-09-18; declared coverage and current bytes only.",
             "source_hashes": {
               "scripts/production_gate/coverage.py": "edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f",
               "scripts/production_gate/coverage_checks.py": "e0fd454ef19bdca96aa53bf8d9b35f4b5f5982462b1b4f1acdfe0bb1a8ab936d",
-              "scripts/production-gate.py": "d88f8fb1ec57e88742547cc9dbd4f4ad8696da99113711b6172abb6bff7e876e",
+              "scripts/production-gate.py": "dc4473f0c99d8329c64a1adb18b19e062edf3ce036e558023c60a3dabe830e08",
               "tests/production-gate/test_coverage_audit.py": "5e53b5708c7bc0cecdcaf14976c64ef352cdcca2f339f96dce449a2940ecf68a",
               "specs/README.md": "b628d818920c23f3300335145aa59e304920058a385c74e2b82b9a41f14486a8"
             }

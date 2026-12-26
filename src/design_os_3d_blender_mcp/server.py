@@ -4,7 +4,9 @@ design-os-3d-blender-mcp: Model Context Protocol Server
 Evidence-first native Blender modeling and verification for Blender 5.2 LTS.
 """
 
+import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -50,6 +52,8 @@ for cand in _CANDIDATE_ROOTS:
 
 KNOWLEDGE_DIR = REPO_ROOT / "knowledge"
 SPECS_DIR = REPO_ROOT / "specs"
+# Imported code comes from this server's own checkout only, never from the working directory.
+SCRIPTS_DIR = _CURRENT_DIR.parent.parent / "scripts"
 
 
 def find_blender_bin() -> Optional[str]:
@@ -105,6 +109,9 @@ def blender_runtime_status() -> str:
     catalog_path = KNOWLEDGE_DIR / "catalog.json"
     catalog_exists = catalog_path.is_file()
 
+    env_bin = os.environ.get("BLENDER_BIN")
+    ignored = f"BLENDER_BIN is not an executable file and was ignored: {env_bin}. " if env_bin and env_bin != blender_bin else ""
+
     payload = {
         "status": "ok",
         "blender_available": blender_bin is not None,
@@ -114,7 +121,7 @@ def blender_runtime_status() -> str:
         "python_version": sys.version.split()[0],
         "repo_root": str(REPO_ROOT),
         "knowledge_ready": catalog_exists,
-        "message": (
+        "message": ignored + (
             "Blender detected and ready for headless passes."
             if blender_bin
             else "Blender binary not detected. Set BLENDER_BIN environment variable for execution passes."
@@ -192,6 +199,55 @@ def query_blender_knowledge(query: str, topic: str = "") -> str:
     return json.dumps(output, indent=2)
 
 
+def _gate_spec_module() -> Any:
+    """The production gate's spec module, loaded by file so no other production_gate can take its place."""
+    name = "_design_os_production_gate"
+    if name not in sys.modules:
+        folder = SCRIPTS_DIR / "production_gate"
+        found = importlib.util.spec_from_file_location(
+            name, folder / "__init__.py", submodule_search_locations=[str(folder)])
+        package = importlib.util.module_from_spec(found)
+        sys.modules[name] = package
+        found.loader.exec_module(package)
+    return importlib.import_module(name + ".spec")
+
+
+def _basic_spec_errors(spec: Any) -> List[str]:
+    """Shape and range checks that need nothing but the parsed JSON."""
+    def positive(value: Any) -> bool:
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0
+
+    if not isinstance(spec, dict):
+        return [f"Spec must be a JSON object, got {type(spec).__name__}"]
+    errors: List[str] = []
+    if "schema_version" not in spec:
+        errors.append("Missing required field: schema_version")
+    if spec.get("units") != "mm":
+        errors.append("Field 'units' must be explicitly 'mm'")
+
+    parts = spec.get("parts", [])
+    if not isinstance(parts, list) or len(parts) == 0:
+        return errors + ["Spec must contain a non-empty 'parts' list"]
+    for idx, part in enumerate(parts):
+        if not isinstance(part, dict):
+            errors.append(f"part[{idx}] must be a JSON object, got {type(part).__name__}")
+            continue
+        p_id = part.get("id", f"part[{idx}]")
+        for req in ("id", "object", "target_dims_mm", "tol_mm", "min_wall_mm"):
+            if req not in part:
+                errors.append(f"Part '{p_id}' missing required field: '{req}'")
+        for name in ("id", "object"):
+            if name in part and not (isinstance(part[name], str) and part[name].strip()):
+                errors.append(f"part[{idx}] field '{name}' must be a non-empty text, got {part[name]!r}")
+        for name in ("tol_mm", "min_wall_mm"):
+            if name in part and not positive(part[name]):
+                errors.append(f"Part '{p_id}' field '{name}' must be a number above 0, got {part[name]!r}")
+        dims = part.get("target_dims_mm", [1, 1, 1])
+        if not (isinstance(dims, list) and len(dims) == 3 and all(positive(d) for d in dims)):
+            errors.append(f"Part '{p_id}' field 'target_dims_mm' must be three numbers above 0, got {dims!r}")
+    return errors
+
+
 @mcp.tool()
 def validate_part_spec(spec_path: str) -> str:
     """Validate a 3D part specification (spec.json) against design:os requirements.
@@ -220,28 +276,25 @@ def validate_part_spec(spec_path: str) -> str:
             "error": f"JSON parse error: {err}",
         }, indent=2)
 
-    errors: List[str] = []
-    if "schema_version" not in spec:
-        errors.append("Missing required field: schema_version")
-    if spec.get("units") != "mm":
-        errors.append("Field 'units' must be explicitly 'mm'")
+    errors = _basic_spec_errors(spec)
+    checked_by = "basic fields only; run scripts/production-gate.py for the full contract"
+    if (SCRIPTS_DIR / "production_gate" / "spec.py").is_file():
+        checked_by = "production gate"
+        if not errors:
+            gate_spec = _gate_spec_module()
+            try:
+                gate_spec.load(str(path))
+            except gate_spec.SpecError as err:
+                errors.append(str(err))
 
-    parts = spec.get("parts", [])
-    if not isinstance(parts, list) or len(parts) == 0:
-        errors.append("Spec must contain a non-empty 'parts' list")
-    else:
-        for idx, part in enumerate(parts):
-            p_id = part.get("id", f"part[{idx}]")
-            for req in ("id", "object", "target_dims_mm", "tol_mm", "min_wall_mm"):
-                if req not in part:
-                    errors.append(f"Part '{p_id}' missing required field: '{req}'")
-
+    parts = spec.get("parts") if isinstance(spec, dict) else None
     return json.dumps({
         "valid": len(errors) == 0,
         "spec_file": str(path),
-        "project": spec.get("project", ""),
+        "project": spec.get("project", "") if isinstance(spec, dict) else "",
         "parts_count": len(parts) if isinstance(parts, list) else 0,
         "errors": errors,
+        "checked_by": checked_by,
     }, indent=2)
 
 

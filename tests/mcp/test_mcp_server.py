@@ -3,9 +3,13 @@
 
 import asyncio
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 FIXTURES = Path(__file__).resolve().parents[1] / "execution" / "fixtures"
 SRC_DIR = Path(__file__).resolve().parents[2] / "src"
@@ -61,6 +65,70 @@ class TestMCPServerProtocol(unittest.TestCase):
         res = json.loads(res_raw)
         self.assertTrue(res["valid"])
         self.assertEqual(len(res["errors"]), 0)
+
+    def validate(self, spec):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "spec.json"
+            path.write_text(spec if isinstance(spec, str) else json.dumps(spec), encoding="utf-8")
+            return json.loads(server.validate_part_spec(str(path)))
+
+    def test_spec_with_a_wrong_shape_is_invalid_not_a_crash(self):
+        """A list root, a text part or a text dimension gets an answer."""
+        spec = json.loads((server.SPECS_DIR / "examples" / "bracket-m3.spec.json").read_text(encoding="utf-8"))
+        part = spec["parts"][0]
+        for name, bad in (
+            ("list root", [spec]),
+            ("text root", '"spec"'),
+            ("number root", "3"),
+            ("text part", {**spec, "parts": ["bracket"]}),
+            ("parts is an object", {**spec, "parts": {"id": "bracket"}}),
+            ("text dimensions", {**spec, "parts": [{**part, "target_dims_mm": "40x20x5"}]}),
+            ("two dimensions", {**spec, "parts": [{**part, "target_dims_mm": [40, 20]}]}),
+            ("negative dimension", {**spec, "parts": [{**part, "target_dims_mm": [40, -20, 5]}]}),
+            ("negative tolerance", {**spec, "parts": [{**part, "tol_mm": -0.2}]}),
+            ("zero tolerance", {**spec, "parts": [{**part, "tol_mm": 0}]}),
+            ("text tolerance", {**spec, "parts": [{**part, "tol_mm": "0.2"}]}),
+            ("infinite tolerance", json.dumps({**spec, "parts": [{**part, "tol_mm": float("inf")}]})),
+            ("negative wall", {**spec, "parts": [{**part, "min_wall_mm": -1}]}),
+            ("empty id", {**spec, "parts": [{**part, "id": ""}]}),
+            ("number object", {**spec, "parts": [{**part, "object": 3}]}),
+        ):
+            for with_gate in (True, False):
+                with self.subTest(name=name, with_gate=with_gate), mock.patch.object(
+                        server, "SCRIPTS_DIR", server.REPO_ROOT / ("scripts" if with_gate else "absent")):
+                    res = self.validate(bad)
+                    self.assertFalse(res["valid"], res)
+                    self.assertTrue(res["errors"], res)
+
+    def test_spec_the_gate_would_refuse_is_invalid(self):
+        """A spec that would stop the production gate is not called valid."""
+        spec = json.loads((server.SPECS_DIR / "examples" / "bracket-m3.spec.json").read_text(encoding="utf-8"))
+        spec["parts"].append(dict(spec["parts"][0]))
+        res = self.validate(spec)
+        self.assertFalse(res["valid"], res)
+        self.assertIn("duplicate part id", " ".join(res["errors"]))
+        self.assertEqual(res["checked_by"], "production gate")
+
+    def test_spec_check_ignores_a_module_of_the_working_directory(self):
+        """A production_gate folder where the server was started is not imported."""
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "production_gate").mkdir()
+            (Path(folder) / "production_gate" / "__init__.py").write_text("")
+            (Path(folder) / "production_gate" / "spec.py").write_text("raise SystemExit('wrong module')")
+            proc = subprocess.run(
+                [sys.executable, "-c",
+                 f"import sys; sys.path.append({str(server.REPO_ROOT / 'src')!r})\n"
+                 "from design_os_3d_blender_mcp import server\n"
+                 f"print(server.validate_part_spec({str(server.SPECS_DIR / 'examples' / 'bracket-m3.spec.json')!r}))"],
+                cwd=folder, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertTrue(json.loads(proc.stdout)["valid"], proc.stdout)
+
+    def test_status_names_a_blender_bin_it_could_not_use(self):
+        """A wrong BLENDER_BIN is reported even when another Blender is found."""
+        with mock.patch.dict(os.environ, {"BLENDER_BIN": "/no/such/blender"}):
+            status = json.loads(server.blender_runtime_status())
+        self.assertIn("/no/such/blender", status["message"])
 
     def test_sandbox_zero_blender_survival(self):
         """Ensure server tools survive in environments where Blender is not installed."""

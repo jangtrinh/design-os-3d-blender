@@ -87,12 +87,10 @@ def main(argv=None):
     try:
         if not os.path.isfile(args.scene):
             raise spec_mod.SpecError("scene not found: %s" % args.scene)
-        if not os.path.isfile(args.blender):
-            resolved = shutil.which(args.blender)
-            if resolved:
-                args.blender = resolved
-            else:
-                raise spec_mod.SpecError("blender binary not found: %s" % args.blender)
+        blender = shutil.which(args.blender)
+        if not blender:
+            raise spec_mod.SpecError("blender binary not found or not executable: %s" % args.blender)
+        args.blender = blender
         spec = spec_mod.load(args.spec)
         spec_mod.select_parts(spec, wanted)
     except spec_mod.SpecError as exc:
@@ -113,6 +111,9 @@ def main(argv=None):
     except subprocess.TimeoutExpired:
         return emit(False, 3, "GATE ERROR: blender timed out after %ss" % args.timeout,
                     report=None)
+    except OSError as exc:
+        return emit(False, 2, "GATE INPUT INVALID: cannot start blender %s: %s"
+                    % (args.blender, exc.strerror), report=None)
     if any(os.environ.get(name) for name in VERBOSE_ENV_NAMES):
         sys.stderr.write(proc.stdout + proc.stderr)
     line = next((ln for ln in reversed(proc.stdout.splitlines())
@@ -137,7 +138,12 @@ def main(argv=None):
 def _summarise(args, code, failed, payload, inputs, started):
     verdict = {0: "PASS", 1: "FAIL", 2: "INPUT INVALID", 3: "EXECUTION ERROR"}.get(code, "?")
     detail = waiver_text = ""
-    if os.path.isfile(args.report):
+    report = args.report
+    if code not in (0, 1):  # only a finished run writes the report
+        report = "not written"
+        if os.path.isfile(args.report):
+            report += " (%s is from an earlier run)" % args.report
+    elif os.path.isfile(args.report):
         with open(args.report, "r", encoding="utf-8") as fh:
             rep = json.load(fh)
         nfail = sum(1 for p in rep["parts"] for c in p["checks"] if c["status"] == "fail")
@@ -149,7 +155,7 @@ def _summarise(args, code, failed, payload, inputs, started):
     return ("GATE %s%s%s | failed=%s | scene=%s spec=%s | report=%s | %.1fs | "
             "DIGITAL CHECKS ONLY, not load/fit/print evidence"
             % (verdict, detail, waiver_text, ",".join(failed) or "-", inputs["scene_sha256"][:12],
-               inputs["spec_sha256"][:12], args.report, time.time() - started))
+               inputs["spec_sha256"][:12], report, time.time() - started))
 
 
 if __name__ == "__main__":

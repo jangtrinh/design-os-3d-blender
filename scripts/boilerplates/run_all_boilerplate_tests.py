@@ -136,8 +136,8 @@ def main(argv=None):
                          indent=2))
         return 0
 
-    if not os.path.exists(BLENDER_BIN):
-        print("BLENDER_BIN not found: %s" % BLENDER_BIN, file=sys.stderr)
+    if not (os.path.isfile(BLENDER_BIN) and os.access(BLENDER_BIN, os.X_OK)):
+        print("BLENDER_BIN is not an executable file: %s" % BLENDER_BIN, file=sys.stderr)
         return 2
 
     print("=" * 60)
@@ -152,7 +152,11 @@ def main(argv=None):
         results = []
         t0 = time.time()
         for path in scripts:
-            rec = run_one(path, shim_path)
+            try:
+                rec = run_one(path, shim_path)
+            except OSError as exc:
+                print("cannot start BLENDER_BIN %s: %s" % (BLENDER_BIN, exc.strerror), file=sys.stderr)
+                return 2
             results.append(rec)
             print("[%-4s] %-58s rc=%-3s %5.2fs  %s"
                   % (rec["verdict"], rec["module"], rec["rc"], rec["seconds"], rec["sentinel"]))

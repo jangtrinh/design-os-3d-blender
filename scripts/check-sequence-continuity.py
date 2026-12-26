@@ -73,7 +73,7 @@ def check_sequence_continuity(
         raise RuntimeError("PIL (Pillow) is required for check-sequence-continuity.py")
 
     min_channels = min_channels or {}
-    allowed_jump_indices = allowed_jump_indices or set()
+    allowed_jump_indices = set(allowed_jump_indices or ())
 
     frames = collect_frame_paths(frames_dir)
     if len(frames) < min_frames:
@@ -90,6 +90,7 @@ def check_sequence_continuity(
     frame_records = []
     violations = []
     failed_indices = set()
+    prev = None  # last readable frame
 
     for idx, path in enumerate(frames):
         try:
@@ -131,8 +132,7 @@ def check_sequence_continuity(
                 failed_indices.add(idx)
 
         # 3. Inter-frame continuity jump check
-        if idx > 0 and (idx not in allowed_jump_indices):
-            prev = frame_records[idx - 1]
+        if prev and not allowed_jump_indices.intersection(range(prev["index"] + 1, idx + 1)):
             delta_luma = abs(stats["luma"] - prev["luma"])
             delta_r = abs(stats["r"] - prev["r"])
             delta_g = abs(stats["g"] - prev["g"])
@@ -159,6 +159,7 @@ def check_sequence_continuity(
                     "prev_file": prev["file"],
                 })
                 failed_indices.add(idx)
+        prev = record
 
     sorted_failed_indices = sorted(failed_indices)
     failed_files = [frames[i].name for i in sorted_failed_indices if i < len(frames)]

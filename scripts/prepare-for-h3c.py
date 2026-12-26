@@ -84,15 +84,16 @@ def main(argv=None) -> int:
     inp = Path(args.input).expanduser().resolve()
     if not inp.exists():
         return _emit(False, 2, error=f"input not found: {inp}")
-    blender = args.blender if Path(args.blender).is_file() else shutil.which(args.blender)
+    blender = shutil.which(args.blender)
     if not blender:
-        return _emit(False, 2, error=f"blender binary not found: {args.blender}")
+        return _emit(False, 2, error=f"blender binary not found or not executable: {args.blender}")
 
     out_dir = Path(args.out_dir).expanduser().resolve()
     stl_dir = out_dir / "stls"
     out_dir.mkdir(parents=True, exist_ok=True)
     name = args.name or inp.stem
     blender_report = out_dir / "blender_audit.json"
+    blender_report.unlink(missing_ok=True)  # never read the audit of an earlier run
 
     cmd = [
         blender, "--factory-startup", "--disable-autoexec", "-b",
@@ -111,7 +112,10 @@ def main(argv=None) -> int:
     if args.recalc_normals:
         cmd.append("--recalc-normals")
 
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    except OSError as exc:
+        return _emit(False, 2, error=f"cannot start blender {blender}: {exc.strerror}")
     if proc.returncode != 0 or not blender_report.is_file():
         tail = "\n".join((proc.stdout + proc.stderr).splitlines()[-15:])
         return _emit(False, 3, error=f"blender worker failed (exit {proc.returncode})", tail=tail)
