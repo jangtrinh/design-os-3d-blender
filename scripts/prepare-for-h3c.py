@@ -84,8 +84,8 @@ def main(argv=None) -> int:
     inp = Path(args.input).expanduser().resolve()
     if not inp.exists():
         return _emit(False, 2, error=f"input not found: {inp}")
-    blender = args.blender if Path(args.blender).is_file() else shutil.which(args.blender)
-    if not blender or not os.access(blender, os.X_OK):
+    blender = shutil.which(args.blender)
+    if not blender:
         return _emit(False, 2, error=f"blender binary not found or not executable: {args.blender}")
 
     out_dir = Path(args.out_dir).expanduser().resolve()

@@ -87,14 +87,10 @@ def main(argv=None):
     try:
         if not os.path.isfile(args.scene):
             raise spec_mod.SpecError("scene not found: %s" % args.scene)
-        if not os.path.isfile(args.blender):
-            resolved = shutil.which(args.blender)
-            if resolved:
-                args.blender = resolved
-            else:
-                raise spec_mod.SpecError("blender binary not found: %s" % args.blender)
-        if not os.access(args.blender, os.X_OK):
-            raise spec_mod.SpecError("blender binary is not executable: %s" % args.blender)
+        blender = shutil.which(args.blender)
+        if not blender:
+            raise spec_mod.SpecError("blender binary not found or not executable: %s" % args.blender)
+        args.blender = blender
         spec = spec_mod.load(args.spec)
         spec_mod.select_parts(spec, wanted)
     except spec_mod.SpecError as exc:

@@ -57,6 +57,23 @@ def test_prepare_for_h3c_exits_2_when_blender_cannot_start(tmp_path, mode):
     assert proc.stdout.startswith("AGENT_FAIL ") and str(blender) in proc.stdout
 
 
+def test_prepare_for_h3c_finds_a_bare_name_on_the_path(tmp_path):
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "here").mkdir()
+    (tmp_path / "here" / "blender").write_text("a note")
+    program = tmp_path / "bin" / "blender"
+    program.write_text("#!/bin/sh\nexit 9\n")
+    program.chmod(0o755)
+    model = tmp_path / "model.stl"
+    model.write_text("solid x\nendsolid x\n")
+    proc = subprocess.run(
+        [sys.executable, str(REPO / "scripts" / "prepare-for-h3c.py"), "--input", str(model),
+         "--out-dir", str(tmp_path / "out"), "--blender", "blender"],
+        capture_output=True, text=True, cwd=tmp_path / "here",
+        env=dict(os.environ, PATH=f"{tmp_path / 'bin'}:/usr/bin:/bin"))
+    assert proc.returncode == 3 and "exit 9" in proc.stdout, proc.stdout + proc.stderr
+
+
 def test_prepare_for_h3c_ignores_the_audit_of_an_earlier_run(tmp_path):
     blender = tmp_path / "blender"
     blender.write_text("#!/bin/sh\nexit 0\n")

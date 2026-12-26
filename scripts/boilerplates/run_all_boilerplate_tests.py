@@ -152,7 +152,11 @@ def main(argv=None):
         results = []
         t0 = time.time()
         for path in scripts:
-            rec = run_one(path, shim_path)
+            try:
+                rec = run_one(path, shim_path)
+            except OSError as exc:
+                print("cannot start BLENDER_BIN %s: %s" % (BLENDER_BIN, exc.strerror), file=sys.stderr)
+                return 2
             results.append(rec)
             print("[%-4s] %-58s rc=%-3s %5.2fs  %s"
                   % (rec["verdict"], rec["module"], rec["rc"], rec["seconds"], rec["sentinel"]))
