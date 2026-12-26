@@ -8,8 +8,11 @@ Every pull request must pass the local self-check and repository test suite befo
 
 ```bash
 python3 scripts/self_check.py
-python3 scripts/self_check.py
+uv run --group dev pytest -q
+python3 scripts/blender-knowledge.py check
 ```
+
+The test suite starts headless Blender 5.2. Set `BLENDER_BIN` if it is not in `/Applications`.
 
 ## Guidelines
 
