@@ -136,8 +136,8 @@ def main(argv=None):
                          indent=2))
         return 0
 
-    if not os.path.exists(BLENDER_BIN):
-        print("BLENDER_BIN not found: %s" % BLENDER_BIN, file=sys.stderr)
+    if not (os.path.isfile(BLENDER_BIN) and os.access(BLENDER_BIN, os.X_OK)):
+        print("BLENDER_BIN is not an executable file: %s" % BLENDER_BIN, file=sys.stderr)
         return 2
 
     print("=" * 60)

@@ -38,6 +38,36 @@ def test_resolve_volume_precedence():
     ) == ([300.0, 300.0, 300.0], "part")
 
 
+def _prepare_with_blender(tmp_path, blender):
+    model = tmp_path / "model.stl"
+    model.write_text("solid x\nendsolid x\n")
+    return subprocess.run(
+        [sys.executable, str(REPO / "scripts" / "prepare-for-h3c.py"), "--input", str(model),
+         "--out-dir", str(tmp_path / "out")],
+        capture_output=True, text=True, env=dict(os.environ, BLENDER_BIN=str(blender)))
+
+
+@pytest.mark.parametrize("mode", [0o644, 0o755])
+def test_prepare_for_h3c_exits_2_when_blender_cannot_start(tmp_path, mode):
+    blender = tmp_path / "blender"
+    blender.write_text("not a program")
+    blender.chmod(mode)
+    proc = _prepare_with_blender(tmp_path, blender)
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert proc.stdout.startswith("AGENT_FAIL ") and str(blender) in proc.stdout
+
+
+def test_prepare_for_h3c_ignores_the_audit_of_an_earlier_run(tmp_path):
+    blender = tmp_path / "blender"
+    blender.write_text("#!/bin/sh\nexit 0\n")
+    blender.chmod(0o755)
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "blender_audit.json").write_text(json.dumps(
+        {"parts": [], "part_count": 0, "swaptek_9_tool_ok": True, "all_manifold": True, "all_fit_h3c_bed": True}))
+    proc = _prepare_with_blender(tmp_path, blender)
+    assert proc.returncode == 3, proc.stdout + proc.stderr
+
+
 @pytest.mark.skipif(not Path(BLENDER).is_file(), reason="Blender binary not installed")
 def test_prepare_for_h3c_multipart_e2e(tmp_path):
     # Create a real 2-part watertight .blend (simulating a 2-tool SwapTek assembly, 280x260x40 mm —

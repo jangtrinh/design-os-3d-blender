@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +50,35 @@ class TestContract(unittest.TestCase):
         code, out, _rep = run_gate("positive", path)
         self.assertEqual(code, 2, out)
         self.assertIn("missing from the scene", out)
+
+    def test_unusable_blender_exits_2(self):
+        folder = tempfile.mkdtemp(dir=tmp())
+        plain, broken = os.path.join(folder, "plain"), os.path.join(folder, "broken")
+        for path, mode in ((plain, 0o644), (broken, 0o755)):
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("not a program")
+            os.chmod(path, mode)
+        for blender in (plain, broken, folder, os.path.join(folder, "absent")):
+            with self.subTest(blender=os.path.basename(blender)):
+                proc = subprocess.run(
+                    [sys.executable, GATE, "--scene", fs.EXAMPLE, "--spec", fs.EXAMPLE,
+                     "--report", os.path.join(folder, "r.json")],
+                    capture_output=True, text=True, env=dict(os.environ, BLENDER_BIN=blender))
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertIn(blender, proc.stdout)
+                self.assertTrue(proc.stdout.strip().splitlines()[-1].startswith("AGENT_FAIL "))
+
+    def test_a_run_without_a_report_does_not_quote_the_earlier_one(self):
+        report = os.path.join(tmp(), "reused-report.json")
+        code, out, _rep = run_gate("positive", fs.EXAMPLE, report=report)
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 part(s)", out)
+        spec = fs.base()
+        spec["parts"][0]["object"] = "not-in-this-scene"
+        code, out, _rep = run_gate("positive", write_spec(spec, "gone.spec.json"), report=report)
+        self.assertEqual(code, 2, out)
+        self.assertNotIn("part(s)", out)
+        self.assertIn("from an earlier run", out)
 
 
 def _renamed(path, old, new):
