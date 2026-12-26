@@ -43,15 +43,18 @@ VERSIONED_FILES = (
 
 def version_issues(root: Path) -> list[str]:
     """Name each file whose version differs from the package version in pyproject.toml."""
-    def version(rel: str) -> str | None:
+    def versions(rel: str) -> list[str | None]:
         path = root / rel
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
-        match = re.search(r'^\s*(?:"version"|version|__version__)\s*[:=]\s*"([^"]+)"', text, re.M)
-        return match.group(1) if match else None
+        if text and path.suffix == ".json":
+            data = json.loads(text)
+            return [data.get("version"), *(p["version"] for p in data.get("packages", []) if "version" in p)]
+        match = re.search(r"""^(?:version|__version__)\s*=\s*["']([^"']+)""", text, re.M)
+        return [match.group(1) if match else None]
 
-    package = version("pyproject.toml")
-    return [f"version in {rel} is {version(rel)}, the package is {package}"
-            for rel in VERSIONED_FILES if version(rel) != package or package is None]
+    package = versions("pyproject.toml")[0]
+    return [f"version in {rel} is {found}, the package is {package}"
+            for rel in VERSIONED_FILES for found in versions(rel) if found != package or package is None]
 
 
 def main() -> int:

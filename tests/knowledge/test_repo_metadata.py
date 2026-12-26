@@ -38,6 +38,20 @@ def test_a_manifest_with_another_version_is_named(tmp_path, stale):
     assert len(issues) == 1 and stale in issues[0]
 
 
+def test_a_stale_package_entry_or_a_compact_manifest_is_read(tmp_path):
+    for rel in ["pyproject.toml", *VERSIONED]:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / rel, tmp_path / rel)
+    path = tmp_path / ".claude-plugin/plugin.json"
+    path.write_text(json.dumps(json.loads(path.read_text(encoding="utf-8"))), encoding="utf-8")
+    assert self_check.version_issues(tmp_path) == []
+    path = tmp_path / "server.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["packages"] = [{"version": "9.9.9"}]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert len(self_check.version_issues(tmp_path)) == 1
+
+
 def _squash(text):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
 
