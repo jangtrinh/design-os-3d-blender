@@ -47,8 +47,11 @@ def version_issues(root: Path) -> list[str]:
         path = root / rel
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
         if text and path.suffix == ".json":
-            data = json.loads(text)
-            return [data.get("version"), *(p["version"] for p in data.get("packages", []) if "version" in p)]
+            try:
+                data = json.loads(text)
+            except ValueError:
+                return [None]
+            return [data.get("version"), *(p["version"] for p in data.get("packages") or [] if "version" in p)]
         match = re.search(r"""^(?:version|__version__)\s*=\s*["']([^"']+)""", text, re.M)
         return [match.group(1) if match else None]
 

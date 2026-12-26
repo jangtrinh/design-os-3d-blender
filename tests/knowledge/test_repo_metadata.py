@@ -50,6 +50,9 @@ def test_a_stale_package_entry_or_a_compact_manifest_is_read(tmp_path):
     data["packages"] = [{"version": "9.9.9"}]
     path.write_text(json.dumps(data), encoding="utf-8")
     assert len(self_check.version_issues(tmp_path)) == 1
+    for broken in ("{bad", '{"packages": null}'):
+        path.write_text(broken, encoding="utf-8")
+        assert len(self_check.version_issues(tmp_path)) == 1
 
 
 def _squash(text):
