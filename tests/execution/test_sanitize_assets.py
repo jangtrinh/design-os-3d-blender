@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for scripts/sanitize-delivery-assets.py."""
 
+import binascii
 import contextlib
 import importlib.util
 import io
@@ -36,7 +37,6 @@ class TestSanitizeDeliveryAssets(unittest.TestCase):
         # Inject fake tEXt chunk
         # Chunk format: 4 bytes length, 4 bytes type (tEXt), data, 4 bytes CRC
         text_data = b"Software\x00Blender 5.2.0"
-        import binascii
         crc = binascii.crc32(b"tEXt" + text_data) & 0xffffffff
         chunk = len(text_data).to_bytes(4, "big") + b"tEXt" + text_data + crc.to_bytes(4, "big")
         
@@ -143,6 +143,7 @@ class TestSanitizeDeliveryAssets(unittest.TestCase):
             ("cut-picture.jpg", jpeg[:-200]),
             ("zero-length.jpg", b"\xff\xd8\xff\xda\x00\x00"),
             ("text.png", b"hello"),
+            ("no-picture.png", b"\x89PNG\r\n\x1a\n\x00\x00\x00\x00IEND\xae\x42\x60\x82"),
             ("empty.webp", b""),
             ("no-picture.webp", b"RIFF\x04\x00\x00\x00WEBP"),
             ("short-header.webp", b"RIFF\x0c\x00\x00\x00WEBPVP8X\x00\x00\x00\x00"),
@@ -169,6 +170,9 @@ class TestSanitizeDeliveryAssets(unittest.TestCase):
             "blender -b /Users/alice/scene.blend --python x.py",
             "/Users/alice/bin/blender -b ./builds/part.blend",
             "PATH=/Users/alice/private/bin:/Users/alice/work/other/scripts",
+            "https://ci.example/diff?a=/Users/alice/secret.blend&b=/Users/alice/demo-repo/builds/out.png",
+            "a=/Users/alice/secret.blend&b=./builds/out.png",
+            "/Users/alice/secret.blend->/Users/alice/other/builds/out.png",
             "c:\\users\\alice\\scene.blend",
             "/Users/alice/Desktop/",
         ):
@@ -259,12 +263,27 @@ class TestSanitizeDeliveryAssets(unittest.TestCase):
         self.assertEqual(path.read_bytes(), clean)
 
     def test_other_application_blocks_are_removed(self):
-        path = self.save_image("signed.jpg")
-        mod.strip_image_file_metadata(path, write=True)
-        clean = path.read_bytes()
-        path.write_bytes(clean[:2] + b"\xff\xeb\x00\x09made by" + clean[2:])
-        self.assertTrue(mod.strip_image_file_metadata(path, write=True))
-        self.assertEqual(path.read_bytes(), clean)
+        time_chunk = b"\0\0\0\x07tIME\x07\xea\x0c\x1a\x0c\0\0"
+        for name, at, block in (
+            ("signed.jpg", 2, b"\xff\xeb\x00\x09made by"),
+            ("thumbnail.jpg", 2, b"\xff\xe0\x00\x09JFXX\0\x10\0"),
+            ("dated.png", 33, time_chunk + binascii.crc32(time_chunk[4:]).to_bytes(4, "big")),
+        ):
+            with self.subTest(name=name):
+                path = self.save_image(name)
+                mod.strip_image_file_metadata(path, write=True)
+                clean = path.read_bytes()
+                path.write_bytes(clean[:at] + block + clean[at:])
+                self.assertTrue(mod.strip_image_file_metadata(path, write=True))
+                self.assertEqual(path.read_bytes(), clean)
+
+    def test_file_that_cannot_be_opened_is_reported_and_the_rest_is_cleaned(self):
+        (self.test_dir / "a.png").symlink_to(self.test_dir / "gone.png")
+        path = self.save_image("b.png")
+        code, out = self.run_cli("--write")
+        self.assertEqual(code, 1, out)
+        self.assertIn("a.png", out)
+        self.assertFalse(mod.strip_image_file_metadata(path))
 
     def test_second_file_behind_the_picture_is_reported(self):
         for name in ("a.jpg", "a.png", "a.webp"):

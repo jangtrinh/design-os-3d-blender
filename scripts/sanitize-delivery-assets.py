@@ -30,14 +30,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
-STRIP_PNG_CHUNKS = {b"tEXt", b"zTXt", b"iTXt", b"eXIf", b"prNu"}
+STRIP_PNG_CHUNKS = {b"tEXt", b"zTXt", b"iTXt", b"eXIf", b"tIME", b"prNu"}
 KEEP_WEBP_CHUNKS = {b"VP8X", b"ICCP", b"ANIM", b"ANMF", b"ALPH", b"VP8 ", b"VP8L"}
-KEEP_JPEG_MARKERS = {0xE0, 0xEE}  # JFIF and Adobe colour data; a colour profile is kept as well
+KEEP_JPEG_BLOCKS = (b"JFIF\0", b"Adobe", b"ICC_PROFILE\0")  # of the application blocks, only these affect the colours
 JPEG_MARKER = re.compile(rb"\xff[^\x00\xd0-\xd7\xff]")  # not a stuffed zero, restart or fill byte
 
 HOST_PATH = re.compile(r"(?<![\w.~-])/(?:Users|home)/[\w.]|[A-Za-z]:[\\/](?i:Users)[\\/]")
 HOME = r"(?<![\w.~/-])/(?:Users|home)/"
 PATH_CHAR = r"[^\s\"'`:,;|()<>\[\]{}]"
+FOLDERS = rf"{HOME}(?:(?!/(?:Users|home)/|[=&?]){PATH_CHAR})*?/"  # never runs on into a second path
 JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
@@ -65,7 +66,7 @@ def _end_of_picture(data: bytes, end: int) -> None:
 
 
 def _strip_png(data: bytes):
-    out, dropped, offset = [PNG_SIGNATURE], [], len(PNG_SIGNATURE)
+    out, dropped, offset, has_picture = [PNG_SIGNATURE], [], len(PNG_SIGNATURE), False
     while offset < len(data):
         end = offset + 12 + int.from_bytes(data[offset:offset + 4], "big")
         kind = data[offset + 4:offset + 8]
@@ -76,7 +77,8 @@ def _strip_png(data: bytes):
         else:
             out.append(data[offset:end])
         offset = end
-        if kind == b"IEND":
+        has_picture |= kind == b"IDAT"
+        if kind == b"IEND" and has_picture:
             _end_of_picture(data, end)
             return b"".join(out), dropped
     raise Unresolvable("damaged PNG")
@@ -102,8 +104,7 @@ def _strip_jpeg(data: bytes):
             if not following:
                 break
             end, has_picture = following.start(), True
-        is_profile = marker == 0xE2 and block.startswith(b"ICC_PROFILE\0")
-        if marker == 0xFE or 0xE0 <= marker <= 0xEF and marker not in KEEP_JPEG_MARKERS and not is_profile:
+        if marker == 0xFE or 0xE0 <= marker <= 0xEF and not block.startswith(KEEP_JPEG_BLOCKS):
             dropped.append(block[6:] if block.startswith(b"Exif\0\0") else b"")
         else:
             out.append(data[offset:end])
@@ -165,11 +166,11 @@ def _relativize(text: str, repo_root: str) -> str:
     Only repo_root itself may hold spaces: in any other path a space could also start the next argument.
     """
     name = os.path.basename(repo_root)
-    other_checkout = rf"{HOME}{PATH_CHAR}*?/{re.escape(name)}"
+    other_checkout = FOLDERS + re.escape(name)
     for folder in (rf"(?<![\w.~/-]){re.escape(repo_root)}", other_checkout) if name else ():
         text = re.sub(rf"{folder}/+(?!/)(?={PATH_CHAR})", "", text)
         text = re.sub(rf"{folder}/*(?!{PATH_CHAR})", ".", text)
-    return re.sub(rf"{HOME}{PATH_CHAR}*?/(?=builds/)", "", text)
+    return re.sub(rf"{FOLDERS}(?=builds/)", "", text)
 
 
 def sanitize_json_paths(json_path: Path, repo_root: Path, write: bool = False) -> bool:
@@ -232,7 +233,7 @@ def audit_and_sanitize(target_dir: Path, repo_root: Path = ROOT, write: bool = F
                     is_dirty = strip_image_file_metadata(p, write=write)
                 else:
                     is_dirty = sanitize_json_paths(p, repo_root=repo_root, write=write)
-            except Unresolvable as exc:
+            except (Unresolvable, OSError) as exc:
                 stats["unresolved"].append(f"{name}: {exc}")
                 continue
             if is_dirty:
