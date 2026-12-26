@@ -36,3 +36,20 @@ def test_a_manifest_with_another_version_is_named(tmp_path, stale):
                     encoding="utf-8")
     issues = [issue for issue in self_check.version_issues(tmp_path) if "9.9.9" in issue]
     assert len(issues) == 1 and stale in issues[0]
+
+
+def _squash(text):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
+
+
+@pytest.mark.parametrize("page", [p for p in (REPO / "docs/index.html", REPO / "docs/vi/index.html") if p.is_file()],
+                         ids=lambda p: str(p.relative_to(REPO)))
+def test_structured_faq_is_visible_on_the_page(page):
+    source = page.read_text(encoding="utf-8")
+    visible = _squash(re.sub(r"<(script|style)\b.*?</\1>", " ", source, flags=re.S))
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', source, re.S):
+        data = json.loads(block)
+        for node in data.get("@graph", [data]):
+            for item in node.get("mainEntity", []) if node.get("@type") == "FAQPage" else []:
+                assert _squash(item["name"]) in visible
+                assert _squash(item["acceptedAnswer"]["text"]) in visible
