@@ -11,7 +11,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-CHECKER_VERSION = "1.1.0"
+CHECKER_VERSION = "1.2.0"
 # Folder name with dashes (production_gate -> production-gate): labels the
 # entry script, STL header and manifest in whichever repo hosts this copy.
 GATE_NAME = __name__.split(".")[0].replace("_", "-")

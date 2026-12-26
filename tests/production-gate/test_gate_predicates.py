@@ -57,6 +57,40 @@ class TestNegatives(unittest.TestCase):
         self.assertEqual(rep["parts"][0]["measured"]["object_scale"], [2.0, 2.0, 2.0])
 
 
+class TestShellOrientation(unittest.TestCase):
+    def _gate(self, scene, dims, shells):
+        code, out, rep = run_gate(
+            scene, write_spec(fs.topology_only(dims, shells), scene + ".spec.json"))
+        return code, out, rep["parts"][0]["measured"], statuses(rep)
+
+    def test_inside_out_body_fails_although_total_volume_is_positive(self):
+        for scene, dims, shells in (("insideoutbody", (35.0, 20.0, 20.0), 2),
+                                    ("insideoutincavity", (20.0, 20.0, 20.0), 3)):
+            with self.subTest(scene):
+                code, out, measured, st = self._gate(scene, dims, shells)
+                self.assertGreater(measured["signed_volume_mm3"], 0)
+                self.assertEqual(code, 1, out)
+                self.assertEqual(st["shells"], "pass")
+                self.assertEqual(st["signed_volume_positive"], "fail")
+                self.assertEqual(measured["inside_out_shells"], 1)
+
+    def test_count_is_right_for_touching_and_single_shells(self):
+        for scene, shells, count in (("cornercavity", 2, 0), ("insideoutalone", 1, 1)):
+            with self.subTest(scene):
+                code, out, measured, _st = self._gate(scene, (20.0, 20.0, 20.0), shells)
+                self.assertEqual(code, 1, out)
+                self.assertEqual(measured["inside_out_shells"], count)
+
+    def test_separate_bodies_and_sealed_cavities_pass(self):
+        for scene, dims in (("twobodies", (35.0, 20.0, 20.0)),
+                            ("sealedcavity", (20.0, 20.0, 20.0))):
+            with self.subTest(scene):
+                code, out, measured, st = self._gate(scene, dims, 2)
+                self.assertEqual(code, 0, out)
+                self.assertEqual(st["signed_volume_positive"], "pass")
+                self.assertEqual(measured["inside_out_shells"], 0)
+
+
 class TestExecutionErrors(unittest.TestCase):
     def test_no_sentinel_from_blender_exits_3(self):
         stub = os.path.join(tmp(), "fake-blender")

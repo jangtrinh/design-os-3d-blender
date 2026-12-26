@@ -129,6 +129,46 @@ class RunFileTest(unittest.TestCase):
         self.assertEqual(result["error"]["type"], "AssertionError")
         self.assertEqual(len(out.strip().splitlines()), 1)
 
+    def test_failure_printed_by_hand_is_not_reported_as_success(self):
+        for name, source, reason in (
+            ("colon.py", "print('AGENT_FAIL: wall too thin')\n", "wall too thin"),
+            ("record.py", "print('AGENT_FAIL', '{\"step\": \"wall\"}')\n", '{"step": "wall"}'),
+            ("unfinished.py", "import sys\nsys.stdout.write('AGENT_FAIL: no newline')\n", "no newline"),
+            ("after_emit.py", "import agent_runtime as rt\n"
+                              "rt.emit_ok('first')\nprint('AGENT_FAIL: second step')\n", "second step"),
+            ("printed_ok.py", "print('AGENT_FAIL: first try')\nprint('AGENT_OK: second try')\n",
+             "first try"),
+            ("lookalike.py", "import sys\nprint('AGENT_FAIL: real')\nprint('AGENT_OK-ish')\n"
+                             "sys.stdout.write('AGENT_OK')\nsys.stdout.write('AY\\n')\n", "real"),
+        ):
+            with self.subTest(name):
+                result, out = run_payload(write(self.tmp, name, source))
+                tag, obj = rt.parse_sentinel(out)
+                self.assertEqual(tag, rt.SENTINEL_FAIL)
+                self.assertIn(reason, obj["error"]["message"])
+                self.assertEqual(result["step"], name)
+
+    def test_success_after_a_failure_printed_by_hand_stays_green(self):
+        for name, source in (
+            ("emitted.py", "import agent_runtime as rt\n"
+                           "print('AGENT_FAIL: first try')\nrt.emit_ok('retry')\n"),
+            ("unfinished.py", "print('busy', end='')\n"),
+            ("progress.py", "print('50%', end='\\r')\n"),
+            ("unfinished_emit.py", "import agent_runtime as rt\n"
+                                   "print('busy', end='')\nrt.emit_ok('mine')\n"),
+            ("mention.py", "print('no AGENT_FAIL seen')\nprint('AGENT_FAILURES 0')\n"),
+            ("lookalike.py", "import sys\nprint('AGENT_FAIL-safe on')\n"
+                             "sys.stdout.write('AGENT_FAIL')\nsys.stdout.write('URES 0\\n')\n"),
+        ):
+            with self.subTest(name):
+                _, out = run_payload(write(self.tmp, name, source))
+                self.assertTrue(out.split("\n")[-2].startswith(rt.SENTINEL_OK + " "), out)
+
+    def test_payload_stdout_is_restored(self):
+        before = sys.stdout
+        run_payload(write(self.tmp, "quiet.py", "print('hello')\n"))
+        self.assertIs(sys.stdout, before)
+
     def test_missing_payload_is_invalid_input(self):
         result, out = run_payload(os.path.join(self.tmp, "nope.py"))
         self.assertEqual(result["error"]["type"], "FileNotFoundError")

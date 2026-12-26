@@ -159,6 +159,61 @@ def fx_torus(out):
     return save(out, "torus")
 
 
+def boxes(boxes_mm):
+    """One mesh holding several closed boxes: (size_mm, centre_mm, inside_out)."""
+    bm = bmesh.new()
+    for size, at, inside_out in boxes_mm:
+        made = bmesh.ops.create_cube(bm, size=1.0)["verts"]
+        bmesh.ops.scale(bm, vec=tuple(v * MM for v in size), verts=made)
+        bmesh.ops.translate(bm, vec=tuple(v * MM for v in at), verts=made)
+        if inside_out:
+            faces = list({f for v in made for f in v.link_faces})
+            bmesh.ops.reverse_faces(bm, faces=faces)
+    return link(BRACKET, bm)
+
+
+BODY = ((20.0, 20.0, 20.0), (0.0, 0.0, 0.0), False)
+
+
+def fx_twobodies(out):
+    reset()
+    boxes([BODY, ((10.0, 10.0, 10.0), (20.0, 0.0, 0.0), False)])
+    return save(out, "twobodies")
+
+
+def fx_sealedcavity(out):
+    reset()
+    boxes([BODY, ((10.0, 10.0, 10.0), (0.0, 0.0, 0.0), True)])
+    return save(out, "sealedcavity")
+
+
+def fx_insideoutbody(out):
+    reset()
+    boxes([BODY, ((10.0, 10.0, 10.0), (20.0, 0.0, 0.0), True)])
+    return save(out, "insideoutbody")
+
+
+def fx_insideoutincavity(out):
+    """The inner body sits in a sealed cavity, so no solid surrounds it."""
+    reset()
+    boxes([BODY, ((10.0, 10.0, 10.0), (0.0, 0.0, 0.0), True),
+           ((4.0, 4.0, 4.0), (0.0, 0.0, 0.0), True)])
+    return save(out, "insideoutincavity")
+
+
+def fx_cornercavity(out):
+    """A cavity that touches the outer corner: broken, but not inside out."""
+    reset()
+    boxes([BODY, ((10.0, 10.0, 10.0), (-5.0, -5.0, -5.0), True)])
+    return save(out, "cornercavity")
+
+
+def fx_insideoutalone(out):
+    reset()
+    boxes([(BODY[0], BODY[1], True)])
+    return save(out, "insideoutalone")
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -166,7 +221,9 @@ def main(argv):
     os.makedirs(args.out, exist_ok=True)
     made = [fn(args.out) for fn in (
         fx_positive, fx_nonmanifold, fx_wrongdim, fx_thinwall, fx_missinghole,
-        fx_unappliedscale, fx_calibration, fx_selfintersect, fx_torus)]
+        fx_unappliedscale, fx_calibration, fx_selfintersect, fx_torus,
+        fx_twobodies, fx_sealedcavity, fx_insideoutbody, fx_insideoutincavity,
+        fx_cornercavity, fx_insideoutalone)]
     print("FIXTURES_OK " + ";".join(os.path.basename(p) for p in made))
 
 

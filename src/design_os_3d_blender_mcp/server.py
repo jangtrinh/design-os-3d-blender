@@ -274,15 +274,28 @@ def execute_blender_pass(script_path: str, blend_path: str = "") -> str:
             "message": f"Script file not found: {script_path}",
         }, indent=2)
 
-    cmd = [blender_bin, "-b"]
+    launcher = REPO_ROOT / "scripts" / "agent-run-headless.py"
+    if not launcher.is_file():
+        return json.dumps({
+            "status": "error",
+            "sentinel": "AGENT_FAIL",
+            "message": f"Launcher not found: {launcher}",
+        }, indent=2)
+
+    cmd = [blender_bin, "--factory-startup", "--disable-autoexec", "-b"]
     if blend_path:
         b_path = Path(blend_path)
         if not b_path.is_absolute():
             b_path = REPO_ROOT / b_path
-        if b_path.is_file():
-            cmd.append(str(b_path))
+        if not b_path.is_file():
+            return json.dumps({
+                "status": "error",
+                "sentinel": "AGENT_FAIL",
+                "message": f"Blend file not found: {blend_path}",
+            }, indent=2)
+        cmd.append(str(b_path))
 
-    cmd.extend(["--python", str(s_path)])
+    cmd.extend(["--python-exit-code", "3", "--python", str(launcher), "--", str(s_path)])
 
     try:
         proc = subprocess.run(
@@ -294,11 +307,12 @@ def execute_blender_pass(script_path: str, blend_path: str = "") -> str:
         )
         output = proc.stdout or ""
         lines = [ln.strip() for ln in output.splitlines() if ln.strip()]
-        last_line = lines[-1] if lines else ""
-        passed = "AGENT_OK" in last_line
+        verdicts = [ln for ln in lines if ln.startswith(("AGENT_OK ", "AGENT_FAIL "))]
+        last_line = verdicts[-1] if verdicts else ""
+        passed = last_line.startswith("AGENT_OK ") and proc.returncode == 0
 
         return json.dumps({
-            "status": "ok" if (passed and proc.returncode == 0) else "fail",
+            "status": "ok" if passed else "fail",
             "sentinel": "AGENT_OK" if passed else "AGENT_FAIL",
             "returncode": proc.returncode,
             "last_line": last_line,
@@ -331,8 +345,9 @@ Follow the design:os binding rules:
 2. All spatial coordinates and dimensions MUST be in millimeters (1 BU = 1 m; 1 mm = 0.001 BU).
 3. Ensure the part has declared origin/datum, explicit wall thickness (min 2.0 mm for FDM), and watertight geometry.
 4. Model mating interfaces, counterbores, and clearance tolerances before adding aesthetic fillets.
-5. End your pass script with numerical assertions and print the sentinel:
-   `print('AGENT_OK')` on success or `print('AGENT_FAIL: <reason>')` on error.
+5. End your pass script with numerical assertions, then report the measured values:
+   `import agent_runtime as rt; rt.emit_ok("{part_name}", width_mm=measured_width)`.
+   Let a failed assertion raise. A printed AGENT_OK is not a verdict.
 """
 
 

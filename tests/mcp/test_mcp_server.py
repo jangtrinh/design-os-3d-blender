@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import unittest
 
+FIXTURES = Path(__file__).resolve().parents[1] / "execution" / "fixtures"
 SRC_DIR = Path(__file__).resolve().parents[2] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
@@ -77,6 +78,33 @@ class TestMCPServerProtocol(unittest.TestCase):
             self.assertEqual(exec_res["sentinel"], "AGENT_FAIL")
         finally:
             server.find_blender_bin = orig_find
+
+
+@unittest.skipUnless(server.find_blender_bin(), "Blender not installed")
+class TestExecuteBlenderPass(unittest.TestCase):
+    """Run real payloads, so the tool is checked against what Blender prints."""
+
+    def run_pass(self, payload, **kwargs):
+        return json.loads(server.execute_blender_pass(str(FIXTURES / payload), **kwargs))
+
+    def test_a_verified_pass_is_reported_as_ok(self):
+        res = self.run_pass("payload-emit-ok.py")
+        self.assertEqual((res["status"], res["sentinel"], res["returncode"]), ("ok", "AGENT_OK", 0), res)
+        self.assertIn("fixture-clean", res["last_line"])
+
+    def test_a_failed_assertion_is_reported_as_fail(self):
+        res = self.run_pass("payload-assert-fails.py")
+        self.assertEqual((res["status"], res["sentinel"]), ("fail", "AGENT_FAIL"), res)
+        self.assertNotEqual(res["returncode"], 0)
+
+    def test_a_printed_ok_is_not_a_verdict(self):
+        res = self.run_pass("payload-liar.py")
+        self.assertEqual((res["status"], res["sentinel"]), ("fail", "AGENT_FAIL"), res)
+
+    def test_a_missing_blend_file_is_an_error(self):
+        res = self.run_pass("payload-emit-ok.py", blend_path="no-such-file.blend")
+        self.assertEqual(res["status"], "error", res)
+        self.assertIn("no-such-file.blend", res["message"])
 
 
 if __name__ == "__main__":

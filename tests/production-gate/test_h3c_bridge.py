@@ -79,3 +79,37 @@ def test_prepare_for_h3c_multipart_e2e(tmp_path):
     assert (out_dir / "h3c_twopart_h3c.3mf").is_file()
     assert (out_dir / "stls" / "base_plate.stl").is_file()
     assert (out_dir / "stls" / "accent_cap.stl").is_file()
+
+
+@pytest.mark.skipif(not Path(BLENDER).is_file(), reason="Blender binary not installed")
+def test_prepare_for_h3c_rejects_a_sheet_below_the_wall_minimum(tmp_path):
+    blend_path = tmp_path / "sheet.blend"
+    mk = (
+        "import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); "
+        "bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, 0.00015)); "
+        "a=bpy.context.active_object; a.name='sheet'; a.scale=(0.04, 0.04, 0.0003); "
+        "bpy.ops.object.transform_apply(scale=True); "
+        f"bpy.ops.wm.save_as_mainfile(filepath={str(blend_path)!r})"
+    )
+    r0 = subprocess.run([BLENDER, "--factory-startup", "-b", "--python-exit-code", "1", "--python-expr", mk],
+                        capture_output=True, text=True)
+    assert r0.returncode == 0, r0.stderr
+
+    def prepare(name, *extra):
+        out_dir = tmp_path / name
+        res = subprocess.run(
+            [sys.executable, str(REPO / "scripts" / "prepare-for-h3c.py"),
+             "--input", str(blend_path), "--out-dir", str(out_dir), *extra],
+            capture_output=True, text=True,
+        )
+        return res, json.loads((out_dir / "h3c_print_plan.json").read_text(encoding="utf-8"))
+
+    res, plan = prepare("default")
+    assert res.returncode == 1, res.stdout + "\n" + res.stderr
+    line = [ln for ln in res.stdout.splitlines() if ln.startswith("AGENT_FAIL ")][-1]
+    assert json.loads(line.split(" ", 1)[1])["failed_parts"] == {"sheet": ["wall_thickness_screen"]}
+    assert plan["parts"][0]["min_wall_mm_measured"] == pytest.approx(0.3, abs=0.02)
+
+    res, plan = prepare("allowed", "--min-wall-mm", "0.2")
+    assert res.returncode == 0, res.stdout + "\n" + res.stderr
+    assert plan["failed_parts"] == {}

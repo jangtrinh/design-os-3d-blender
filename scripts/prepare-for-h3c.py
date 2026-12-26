@@ -67,7 +67,7 @@ def parse_args(argv=None):
     ap.add_argument("--ground-z0", action="store_true", help="Center X/Y and drop lowest vertex to Z=0")
     ap.add_argument("--voxel-remesh-mm", type=float, default=None, help="Explicit voxel repair size in mm")
     ap.add_argument("--recalc-normals", action="store_true", help="Recalculate outward face normals before audit")
-    ap.add_argument("--min-wall-mm", type=float, default=1.2, help="Wall screen minimum in mm (default 1.2)")
+    ap.add_argument("--min-wall-mm", type=float, default=1.2, help="Fail a part whose sampled wall is thinner than this, in mm (default 1.2)")
     ap.add_argument("--max-overhang-deg", type=float, default=45.0)
     ap.add_argument("--brim-margin-mm", type=float, default=5.0)
     ap.add_argument("--blender", default=DEFAULT_BLENDER)
@@ -146,6 +146,8 @@ def main(argv=None) -> int:
     val_json = json.loads(val.stdout) if val.stdout.strip().startswith("{") else {"raw": val.stdout, "stderr": val.stderr}
     val_ok = val.returncode == 0
 
+    failed_parts = {p["id"]: p["failed_checks"] for p in audit["parts"] if p["failed_checks"]}
+
     print_plan = {
         "project": name,
         "target_printer": "Bambu Lab H3C (330x320x325 mm, SwapTek 9-tool, AMS 3H)",
@@ -167,6 +169,7 @@ def main(argv=None) -> int:
             "all_fit_h3c_bed": audit["all_fit_h3c_bed"],
             "bambu_3mf_valid": val_ok,
         },
+        "failed_parts": failed_parts,
         "parts": [
             {
                 "id": p["id"],
@@ -192,7 +195,8 @@ def main(argv=None) -> int:
     plan_path.write_text(json.dumps(print_plan, indent=2) + "\n", encoding="utf-8")
 
     overall_ok = (
-        audit["all_manifold"]
+        not failed_parts
+        and audit["all_manifold"]
         and audit["all_fit_h3c_bed"]
         and audit["swaptek_9_tool_ok"]
         and val_ok
@@ -200,7 +204,7 @@ def main(argv=None) -> int:
     return _emit(
         overall_ok, 0 if overall_ok else 1,
         plan=str(plan_path), bundle_3mf=str(out_3mf),
-        summary=print_plan["summary"],
+        summary=print_plan["summary"], failed_parts=failed_parts,
     )
 
 

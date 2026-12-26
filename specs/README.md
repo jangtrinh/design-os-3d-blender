@@ -59,6 +59,11 @@ gate did not make it.
    the gate fails. This field is aggregated across parts; it does not require that
    every part ran that check. Use the explicit audit below for per-part recorded coverage.
 
+When a real field is absent and another name differs from it only by case, separators,
+a plural `s` or a unit suffix, the gate exits 2 (`min_wall` for `min_wall_mm`), because
+the check behind it would otherwise be skipped. Any other extra field is allowed and listed in
+`coverage.unchecked[]`. Names starting with `$` are left alone.
+
 The generic schema intentionally supports partial diagnostics and does not require
 `min_wall_mm`. For the project's print/both completion procedure, every applicable
 production part must nevertheless have an independently authored positive wall
@@ -217,7 +222,7 @@ source review, visual judgment and physical qualification separate.
 | `non_manifold_edges`, `non_contiguous_edges`, `wire_edges`, `loose_verts`, `zero_area_faces` | The surface is closed, consistently wound and free of degenerate elements — a slicer can interpret it | That the shape is correct, printable, or strong |
 | `self_intersection_pairs` | No two non-adjacent triangles overlap: no hidden interpenetrating solid | Nothing about wall soundness; the BVH test is capped at 200 reported pairs |
 | `shells` | The part is the declared number of separate closed surfaces | That the shells are the *right* ones |
-| `signed_volume_positive` | Normals point outward and the solid encloses volume | Any dimensional or structural property |
+| `signed_volume_positive` | Normals point outward and the solid encloses volume. With several shells, each reversed one must be the wall of a sealed cavity | Any dimensional or structural property |
 | `bbox_dims_mm` | The world-space bounding box matches the declared size within tolerance | That interior geometry is right — a bounding box is three numbers |
 | `scale_applied` | Object scale is 1,1,1, so local mesh data equals world geometry | Nothing else; but without it, correct world dimensions can hide a mesh that exports wrong |
 | `scene_unit_system`, `scene_scale_length` | Millimetres in the report mean millimetres | — |

@@ -135,6 +135,7 @@ def main(argv):
     args = parse_args(argv)
     unchecked, entries, results = [], [], []
     spec = spec_mod.load(args.spec)
+    unchecked.extend("%s: field is not read by this gate" % f for f in spec_mod.unread_fields(spec))
     wanted = [p.strip() for p in args.parts.split(",")] if args.parts else None
     parts = spec_mod.select_parts(spec, wanted)
     if wanted:

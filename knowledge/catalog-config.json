@@ -102,11 +102,11 @@
       "caution": "Controlled calibration fixture, not autonomous learning or a general reconstruction benchmark. Do not run in a live GUI/product scene. Checks overall height and units, deliberately not every feature; actual critic must inspect the pictures. Manufacture NOT_REQUESTED."
     },
     "scripts/headless-run.sh": {
-      "reviewed_sha256": "10addcef6e93e60558f002882330593882b8050495e3c41a4760cf32efcc75f6",
-      "basis": "Controller runtime verification 2026-09-06 (tests/execution/test_headless_run.py) | re-verified 2026-10-13 after portable mktemp fix (GNU/BSD): tests/execution/test_headless_run.py 13/13 on macOS 5.2.0 and in Linux CI",
+      "reviewed_sha256": "5b3a09d5a58b7a779829f3cc67e690feb030a5a15e0f06837d508d213daed6c3",
+      "basis": "Controller runtime verification 2026-09-06 (tests/execution/test_headless_run.py) | re-verified 2026-10-13 after portable mktemp fix (GNU/BSD): tests/execution/test_headless_run.py 13/13 on macOS 5.2.0 and in Linux CI | re-verified 2026-12-26 on macOS 5.2.0 after a missing sentinel became exit 3",
       "runtime": "shell → Blender",
       "effects": "Runs payload through scripts/agent-run-headless.py → agent_runtime.run_file in a fresh --factory-startup process; writes whatever the payload writes.",
-      "caution": "Exit 0/1/2/3 derived from the last-line AGENT_OK/AGENT_FAIL sentinel; HEADLESS_RAW=1 bypasses the runtime and falls back to Blender's unreliable exit. Not a sandbox."
+      "caution": "Exit 0/1/2/3 derived from the last-line AGENT_OK/AGENT_FAIL sentinel; a run with no sentinel exits 3. HEADLESS_RAW=1 bypasses the runtime and falls back to Blender's unreliable exit. Not a sandbox."
     },
     "scripts/blender-socket-client.py": {
       "reviewed_sha256": "a3e6658a996c04746a79785199c89237058423c342078e36155e6478b961b1ee",
@@ -1280,11 +1280,11 @@
           ],
           "review": {
             "kind": "static-routing-review",
-            "by": "Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (KEEP; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: Controller review 2026-09-17; 16 runtime tests including the actual Blender facade/dependency fixture, included in the 48 execution regressions.",
+            "by": "Source re-read 2026-12-26 after the stdout watcher was added to run_file; load_lib and its dependency rules are unchanged, hashes re-bound. Prior: Independent static-routing review 2026-10-13 after the Hybrid UKMC knowledge upgrade (KEEP; plans/261013-0928-knowledge-ukmc-hybrid-upgrade/reports/topic-review.md); controller re-bound hashes. Prior: Controller review 2026-09-17; 16 runtime tests including the actual Blender facade/dependency fixture, included in the 48 execution regressions.",
             "source_hashes": {
-              "scripts/agent_runtime.py": "c7e85e03adef537002e0b3d071aa117537f78447ea587352bc146b40e43a5438",
+              "scripts/agent_runtime.py": "728dac272e7fdf516e2d359a3b91c60168d6c503a5aa8e4ff3f766e7952b1f31",
               "scripts/agent-verify-lib.py": "9257d42d4d94fcbae46d55e2ad94fdd94861b4225b6203436cc9ff80e8bc1a64",
-              "tests/execution/test_agent_runtime.py": "6df3ff0c8a896666a2a60c00eba8042c983574d2a41c18dac3943e8d0cf7e12e",
+              "tests/execution/test_agent_runtime.py": "08295bdbbd803cbfc4e2baeb32b3fbefe4014d85696829e17789ff3bfd117c20",
               "tests/execution/fixtures/verify-lib/reload_dependencies.py": "992ebe378854f93f8b9c6b111c28ee38f2646b371077cba09c658e05410799a4",
               "knowledge/00-foundations/native-api-contracts.md": "0a6abb42733af1ec4309affe49cb79a9f0c93e1c5b0e0dc1412ebbd1d1aa24d9"
             }
@@ -2060,13 +2060,13 @@
           ],
           "review": {
             "kind": "static-routing-review",
-            "by": "Controller source re-read plus two independent source reviews of the waiver, probe and audit-output changes, 2026-12-11; hashes re-bound. Prior: Controller and independent source review, actual C03 evidence audit, 2026-09-18; declared coverage and current bytes only.",
+            "by": "Source re-read 2026-12-26 after gate 1.2.0; the audit route is unchanged, and a spec with a misspelled field is now refused before it, hashes re-bound. Prior: Controller source re-read plus two independent source reviews of the waiver, probe and audit-output changes, 2026-12-11; hashes re-bound. Prior: Controller and independent source review, actual C03 evidence audit, 2026-09-18; declared coverage and current bytes only.",
             "source_hashes": {
               "scripts/production_gate/coverage.py": "edf3add5b52b25064c27294347c1e3f2f14a438b5cdfab633cb2ef4fc34fa48f",
               "scripts/production_gate/coverage_checks.py": "e0fd454ef19bdca96aa53bf8d9b35f4b5f5982462b1b4f1acdfe0bb1a8ab936d",
               "scripts/production-gate.py": "d88f8fb1ec57e88742547cc9dbd4f4ad8696da99113711b6172abb6bff7e876e",
               "tests/production-gate/test_coverage_audit.py": "5e53b5708c7bc0cecdcaf14976c64ef352cdcca2f339f96dce449a2940ecf68a",
-              "specs/README.md": "1fe3c1808ba00affc31f3ec6c9414c393e6c713313be4ac099e3e58269eb196a"
+              "specs/README.md": "b628d818920c23f3300335145aa59e304920058a385c74e2b82b9a41f14486a8"
             }
           }
         },
