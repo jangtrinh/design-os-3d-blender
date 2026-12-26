@@ -74,6 +74,13 @@ class TestShellOrientation(unittest.TestCase):
                 self.assertEqual(st["signed_volume_positive"], "fail")
                 self.assertEqual(measured["inside_out_shells"], 1)
 
+    def test_count_is_right_for_touching_and_single_shells(self):
+        for scene, shells, count in (("cornercavity", 2, 0), ("insideoutalone", 1, 1)):
+            with self.subTest(scene):
+                code, out, measured, _st = self._gate(scene, (20.0, 20.0, 20.0), shells)
+                self.assertEqual(code, 1, out)
+                self.assertEqual(measured["inside_out_shells"], count)
+
     def test_separate_bodies_and_sealed_cavities_pass(self):
         for scene, dims in (("twobodies", (35.0, 20.0, 20.0)),
                             ("sealedcavity", (20.0, 20.0, 20.0))):

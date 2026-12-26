@@ -15,6 +15,7 @@ from .report import check
 
 ZERO_AREA_MM2 = 1e-8  # mm^2; a triangle this small is degenerate at print scale
 MIN_SHELL_VOLUME_MM3 = 1e-6  # mm^3; below this the sign of a shell volume is rounding noise
+INSIDE_STEP_MM = 1e-3  # mm; far above float32 rounding, far below any printable wall
 
 
 def _self_intersection_pairs(bm, limit=200):
@@ -55,13 +56,6 @@ def _shells(bm):
     return shells
 
 
-def _shell_triangles(shell):
-    """(n, 3, 3) array of fan triangles in mm; face winding is kept."""
-    import numpy as np
-    return np.array([(f.verts[0].co, f.verts[i].co, f.verts[i + 1].co)
-                     for f in shell for i in range(1, len(f.verts) - 1)], dtype=float)
-
-
 def _signed_volume(tris):
     import numpy as np
     a, b, c = np.moveaxis(tris - tris[0, 0], 1, 0)
@@ -79,30 +73,38 @@ def _winding_number(tris, point):
     return float(solid.sum() / (2.0 * math.pi))
 
 
-def _inside_out_shells(shells):
-    """Count reversed shells that are not the wall of a cavity.
+def _point_inside_reversed(tris):
+    """A point just behind the largest triangle, whose normal points into the shell."""
+    import numpy as np
+    normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    lengths = np.linalg.norm(normals, axis=1)
+    k = int(lengths.argmax())
+    return tris[k].mean(axis=0) + normals[k] / lengths[k] * INSIDE_STEP_MM
+
+
+def _inside_out_shells(bm, shells):
+    """Count reversed closed shells that are not the wall of a cavity.
 
     A cavity wall is reversed too, but solid material surrounds it. The total
     signed volume cannot tell the two apart once another body outweighs it.
     """
-    closed = [s for s in shells if all(e.is_manifold for f in s for e in f.edges)]
-    if len(closed) < 2:
-        return 0
-    tris = [_shell_triangles(s) for s in closed]
-    bounds = [(t.min(axis=(0, 1)), t.max(axis=(0, 1))) for t in tris]
+    import numpy as np
+    shell_of = {f.index: i for i, shell in enumerate(shells) for f in shell}
+    corners = [[] for _ in shells]
+    for loops in bm.calc_loop_triangles():
+        corners[shell_of[loops[0].face.index]].append([loop.vert.co[:] for loop in loops])
+    closed = [np.array(tris, dtype=float) for tris, shell in zip(corners, shells)
+              if tris and all(e.is_manifold for f in shell for e in f.edges)]
     count = 0
-    for i, own in enumerate(tris):
+    for own in closed:
         if _signed_volume(own) > -MIN_SHELL_VOLUME_MM3:
             continue
-        points = own.reshape(-1, 3)
-        extremes = {int(k) for k in (*points.argmin(axis=0), *points.argmax(axis=0))}
-        for point in points[sorted(extremes)]:
-            around = sum(_winding_number(tris[j], point) for j, (lo, hi) in enumerate(bounds)
-                         if j != i and (lo <= point).all() and (point <= hi).all())
-            if around < 0.5:
-                count += 1
-                break
-    return count
+        point = _point_inside_reversed(own)
+        around = sum(_winding_number(tris, point) for tris in closed if tris is not own
+                     and (tris.min(axis=(0, 1)) <= point).all()
+                     and (point <= tris.max(axis=(0, 1))).all())
+        count += around < 0.5
+    return int(count)
 
 
 def evaluate(bm, expected_shells=1, prefix=""):
@@ -115,7 +117,7 @@ def evaluate(bm, expected_shells=1, prefix=""):
     pairs = _self_intersection_pairs(bm)
     shell_faces = _shells(bm)
     shells = len(shell_faces)
-    inside_out = _inside_out_shells(shell_faces)
+    inside_out = _inside_out_shells(bm, shell_faces)
     volume = bm.calc_volume(signed=True)  # mm^3
     area = sum(f.calc_area() for f in bm.faces)
     measured = {

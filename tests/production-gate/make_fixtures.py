@@ -201,6 +201,19 @@ def fx_insideoutincavity(out):
     return save(out, "insideoutincavity")
 
 
+def fx_cornercavity(out):
+    """A cavity that touches the outer corner: broken, but not inside out."""
+    reset()
+    boxes([BODY, ((10.0, 10.0, 10.0), (-5.0, -5.0, -5.0), True)])
+    return save(out, "cornercavity")
+
+
+def fx_insideoutalone(out):
+    reset()
+    boxes([(BODY[0], BODY[1], True)])
+    return save(out, "insideoutalone")
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -209,7 +222,8 @@ def main(argv):
     made = [fn(args.out) for fn in (
         fx_positive, fx_nonmanifold, fx_wrongdim, fx_thinwall, fx_missinghole,
         fx_unappliedscale, fx_calibration, fx_selfintersect, fx_torus,
-        fx_twobodies, fx_sealedcavity, fx_insideoutbody, fx_insideoutincavity)]
+        fx_twobodies, fx_sealedcavity, fx_insideoutbody, fx_insideoutincavity,
+        fx_cornercavity, fx_insideoutalone)]
     print("FIXTURES_OK " + ";".join(os.path.basename(p) for p in made))
 
 
