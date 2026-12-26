@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 
 from .feature_probes import MIN_DIR_LENGTH, PROBE_FIELDS, finite_vector
 
@@ -146,6 +147,52 @@ def _validate(root, node, value, path, errors):
                 _validate(root, props[key], v, "%s.%s" % (path, key), errors)
 
 
+_UNIT_SUFFIXES = {"mm", "deg", "pct", "up"}
+
+
+def _spellings(name):
+    """Forms under which two field names count as one: case, separators, a unit
+    suffix and a plural "s" are ignored."""
+    words = re.findall(r"[a-z0-9]+", re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name).lower())
+    stem = words[:]
+    while len(stem) > 1 and stem[-1] in _UNIT_SUFFIXES:
+        stem.pop()
+    return {"".join(words), "".join(stem).rstrip("s")} - {""}
+
+
+def _known_fields(root, node):
+    """Every field any allowed form of an object may carry."""
+    node = _resolve(root, node)
+    known = dict(node.get("properties", {}))
+    for sub in node.get("anyOf", []):
+        known.update(_known_fields(root, sub))
+    return known
+
+
+def _unknown_fields(root, node, value, path):
+    """Yield (path, field, intended) for each field the schema does not name.
+    intended is the absent known field it was most likely meant to be, or None."""
+    node = _resolve(root, node)
+    if isinstance(value, list) and node.get("items"):
+        for i, item in enumerate(value):
+            yield from _unknown_fields(root, node["items"], item, "%s[%d]" % (path, i))
+    known = _known_fields(root, node)
+    if not isinstance(value, dict) or not known:
+        return
+    for key, child in value.items():
+        if key in known:
+            yield from _unknown_fields(root, known[key], child, "%s.%s" % (path, key))
+        elif not key.startswith("$"):
+            meant = [k for k in known if k not in value and _spellings(k) & _spellings(key)]
+            yield path, key, meant[0] if meant else None
+
+
+def unread_fields(spec, schema=None):
+    """Paths of the extra fields a valid spec carries and no check reads."""
+    schema = schema or load_schema()
+    return ["%s.%s" % (path, key) for path, key, _ in _unknown_fields(schema, schema, spec, "spec")]
+
+
 def _non_finite(node, path, errors):
     """Every NaN or +-Infinity anywhere in the spec is a contract error: a probe that
     carries one would otherwise be classified as plain empty space."""
@@ -184,6 +231,8 @@ def validate(spec, schema=None):
         raise SpecError("spec root must be a JSON object")
     _non_finite(spec, "spec", errors)
     _validate(schema, schema, spec, "spec", errors)
+    errors.extend("%s: unknown field %r, did you mean %r?" % found
+                  for found in _unknown_fields(schema, schema, spec, "spec") if found[2])
     ids = set()
     for i, part in enumerate(spec.get("parts", []) if isinstance(spec.get("parts"), list) else []):
         if not isinstance(part, dict):

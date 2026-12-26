@@ -12,6 +12,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fixture_specs as fs  # noqa: E402
 from gate_harness import GATE, run_gate, statuses, tmp, write_spec  # noqa: E402
 
+sys.path.insert(0, os.path.join(fs.ROOT, "scripts"))
+from production_gate import spec as spec_mod  # noqa: E402
+
 
 class TestContract(unittest.TestCase):
     def test_sentinel_is_last_line(self):
@@ -46,6 +49,64 @@ class TestContract(unittest.TestCase):
         code, out, _rep = run_gate("positive", path)
         self.assertEqual(code, 2, out)
         self.assertIn("missing from the scene", out)
+
+
+def _renamed(path, old, new):
+    """The example spec with one field renamed; path walks to its container."""
+    spec = fs.base()
+    node = spec
+    for key in path:
+        node = node[key]
+    node[new] = node.pop(old)
+    return spec
+
+
+class TestMisspelledFields(unittest.TestCase):
+    PART = ("parts", 0)
+
+    def test_near_miss_is_rejected_and_names_the_real_field(self):
+        for path, old, new in (
+            (self.PART, "min_wall_mm", "min_wall"),
+            (self.PART, "min_wall_mm", "minWallMm"),
+            (self.PART, "min_wall_mm", "min-wall-mm"),
+            (self.PART, "features", "feature"),
+            ((), "required_checks", "required_check"),
+            (self.PART + ("features", 0), "tol_mm", "tol"),
+        ):
+            with self.subTest(new):
+                with self.assertRaises(spec_mod.SpecError) as caught:
+                    spec_mod.validate(_renamed(path, old, new))
+                self.assertIn(repr(new), str(caught.exception))
+                self.assertIn(repr(old), str(caught.exception))
+
+    def test_unrelated_extra_fields_are_allowed_and_listed(self):
+        spec = fs.base()
+        spec["$schema"] = "build-spec.schema.json"
+        spec["constants"] = {"min_wall": 2}
+        spec["parts"][0]["note"] = "printed flat"
+        self.assertCountEqual(spec_mod.unread_fields(spec_mod.validate(spec)),
+                              ["spec.constants", "spec.parts[0].note"])
+
+    def test_near_miss_beside_the_real_field_is_only_listed(self):
+        spec = fs.base()
+        spec["parts"][0]["min_wall"] = 9.0
+        self.assertEqual(spec_mod.unread_fields(spec_mod.validate(spec)),
+                         ["spec.parts[0].min_wall"])
+
+    def test_gate_exits_2_on_a_misspelled_wall_minimum(self):
+        path = write_spec(_renamed(self.PART, "min_wall_mm", "min_wall"), "min-wall.spec.json")
+        code, out, rep = run_gate("thinwall", path)
+        self.assertEqual(code, 2, out)
+        self.assertIn("min_wall_mm", out)
+        self.assertIsNone(rep)
+
+    def test_gate_report_lists_fields_it_did_not_read(self):
+        spec = fs.base()
+        spec["parts"][0]["surface_finish"] = "matte"
+        code, out, rep = run_gate("positive", write_spec(spec, "extra-field.spec.json"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("spec.parts[0].surface_finish: field is not read by this gate",
+                      rep["coverage"]["unchecked"])
 
 
 class TestPositive(unittest.TestCase):
