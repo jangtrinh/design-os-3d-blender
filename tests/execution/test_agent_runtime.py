@@ -133,6 +133,11 @@ class RunFileTest(unittest.TestCase):
         for name, source, reason in (
             ("colon.py", "print('AGENT_FAIL: wall too thin')\n", "wall too thin"),
             ("record.py", "print('AGENT_FAIL', '{\"step\": \"wall\"}')\n", '{"step": "wall"}'),
+            ("unfinished.py", "import sys\nsys.stdout.write('AGENT_FAIL: no newline')\n", "no newline"),
+            ("after_emit.py", "import agent_runtime as rt\n"
+                              "rt.emit_ok('first')\nprint('AGENT_FAIL: second step')\n", "second step"),
+            ("lookalike.py", "import sys\nprint('AGENT_FAIL: real')\nprint('AGENT_OK-ish')\n"
+                             "sys.stdout.write('AGENT_OK')\nsys.stdout.write('AY\\n')\n", "real"),
         ):
             with self.subTest(name):
                 result, out = run_payload(write(self.tmp, name, source))
@@ -146,7 +151,12 @@ class RunFileTest(unittest.TestCase):
             ("emitted.py", "import agent_runtime as rt\n"
                            "print('AGENT_FAIL: first try')\nrt.emit_ok('retry')\n"),
             ("printed.py", "print('AGENT_FAIL: first try')\nprint('AGENT_OK: second try')\n"),
+            ("unfinished.py", "print('busy', end='')\n"),
+            ("unfinished_emit.py", "import agent_runtime as rt\n"
+                                   "print('busy', end='')\nrt.emit_ok('mine')\n"),
             ("mention.py", "print('no AGENT_FAIL seen')\nprint('AGENT_FAILURES 0')\n"),
+            ("lookalike.py", "import sys\nprint('AGENT_FAIL-safe on')\n"
+                             "sys.stdout.write('AGENT_FAIL')\nsys.stdout.write('URES 0\\n')\n"),
         ):
             with self.subTest(name):
                 _, out = run_payload(write(self.tmp, name, source))

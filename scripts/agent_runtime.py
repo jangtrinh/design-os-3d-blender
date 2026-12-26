@@ -9,8 +9,8 @@ a line of stdout. Every payload therefore ends with one authoritative sentinel:
 
 Callers decide by the LAST sentinel line, exit code second. A forged sentinel
 printed with plain `print()` cannot win: only emit_ok/emit_fail are counted, and
-run_file emits the real verdict after the payload has finished. A payload that
-emits nothing but prints AGENT_FAIL as its last sentinel is reported as failed.
+run_file emits the real verdict after the payload has finished. The exception is
+a payload whose last sentinel line is a printed AGENT_FAIL: it is reported failed.
 
 Exit codes (background only): 0 pass - 1 requirement/assert failed - 2 invalid or
 missing input - 3 uncaught execution error.
@@ -56,6 +56,8 @@ def _sentinel(tag, step, postconditions, error):
     payload = {"step": str(step), "postconditions": postconditions or {}, "error": error}
     # ensure_ascii keeps the record on a single line even for exotic messages.
     line = "%s %s" % (tag, json.dumps(payload, ensure_ascii=True, sort_keys=True))
+    if isinstance(sys.stdout, _WatchedStdout):
+        sys.stdout.end_line()
     sys.stdout.write(line + "\n")
     sys.stdout.flush()
     _STATE["seq"] += 1
@@ -99,8 +101,8 @@ def _finish(result, code):
     return result
 
 
-class _PrintedSentinel:
-    """Pass-through stdout that remembers the last sentinel line print() wrote."""
+class _WatchedStdout:
+    """Pass-through stdout that remembers the last sentinel line written to it."""
 
     def __init__(self, stream):
         self._stream = stream
@@ -111,8 +113,10 @@ class _PrintedSentinel:
     def write(self, text):
         for piece in str(text).splitlines(keepends=True):
             self._line += piece
-            self._scan()
             if piece.endswith(("\n", "\r")):
+                match = re.match(r"(AGENT_OK|AGENT_FAIL)(?:[:\s]+(.*))?$", self._line.rstrip())
+                if match:
+                    self.tag, self.detail = match.group(1), match.group(2) or ""
                 self._line = ""
         return self._stream.write(text)
 
@@ -120,10 +124,10 @@ class _PrintedSentinel:
         for line in lines:
             self.write(line)
 
-    def _scan(self):
-        match = re.match(r"(AGENT_OK|AGENT_FAIL)\b[:\s]*(.*)", self._line)
-        if match:
-            self.tag, self.detail = match.group(1), match.group(2).strip()
+    def end_line(self):
+        """A sentinel is only found at the start of a line, so close an open one."""
+        if self._line:
+            self.write("\n")
 
     def __getattr__(self, name):
         return getattr(self._stream, name)
@@ -149,7 +153,7 @@ def run_file(path, argv=None):
     namespace = {"__name__": "__main__", "__file__": abspath, "__builtins__": __builtins__}
     saved_argv, saved_stdout = sys.argv, sys.stdout
     sys.argv = [abspath] + list(argv or [])
-    printed = sys.stdout = _PrintedSentinel(saved_stdout)
+    watched = sys.stdout = _WatchedStdout(saved_stdout)
     seq_before = _STATE["seq"]
     failure = None
     # _finish() itself raises SystemExit, so it must be called only after this
@@ -164,6 +168,7 @@ def run_file(path, argv=None):
     except BaseException as exc:  # noqa: BLE001 - catching everything is the point
         failure = exc
     finally:
+        watched.end_line()
         sys.argv, sys.stdout = saved_argv, saved_stdout
 
     if failure is not None:
@@ -171,19 +176,20 @@ def run_file(path, argv=None):
 
     # The payload returned without raising. Honour its own verdict when it
     # emitted one - including emit_fail, so a payload that catches its error and
-    # reports it honestly still comes back red. A merely printed sentinel is not
-    # a verdict: only emit_ok/emit_fail move the counter.
-    last = _STATE["last"]
-    if _STATE["seq"] > seq_before and last:
+    # reports it honestly still comes back red. A printed AGENT_OK is not a
+    # verdict: only emit_ok/emit_fail move the counter. A printed AGENT_FAIL with
+    # no emit_ok after it is taken at its word.
+    last = _STATE["last"] if _STATE["seq"] > seq_before else None
+    if watched.tag == SENTINEL_FAIL and not (last and last[0] == SENTINEL_FAIL):
+        reason = "payload printed AGENT_FAIL without emit_fail: %s" % watched.detail
+        return _finish(emit_fail(step, reason), EXIT_ERROR)
+    if last:
         tag, verdict = last
         if tag == SENTINEL_OK:
             return _finish(verdict, EXIT_OK)
         error_type = (verdict.get("error") or {}).get("type")
         code = EXIT_REQUIREMENTS if error_type == "AssertionError" else EXIT_ERROR
         return _finish(verdict, code)
-    if printed.tag == SENTINEL_FAIL:
-        reason = "payload printed AGENT_FAIL without emit_fail: %s" % printed.detail
-        return _finish(emit_fail(step, reason), EXIT_ERROR)
     return _finish(emit_ok(step), EXIT_OK)
 
 
