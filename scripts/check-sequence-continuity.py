@@ -73,7 +73,7 @@ def check_sequence_continuity(
         raise RuntimeError("PIL (Pillow) is required for check-sequence-continuity.py")
 
     min_channels = min_channels or {}
-    allowed_jump_indices = allowed_jump_indices or set()
+    allowed_jump_indices = set(allowed_jump_indices or ())
 
     frames = collect_frame_paths(frames_dir)
     if len(frames) < min_frames:
