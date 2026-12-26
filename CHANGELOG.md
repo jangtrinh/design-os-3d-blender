@@ -9,11 +9,11 @@ All notable changes to `design-os-3d-blender` are documented in this file.
 The first release after 0.1.0. It also contains everything listed under 1.0.0 below.
 
 ### Fixed
-- `scripts/sanitize-delivery-assets.py` cuts metadata out of JPEG and WebP files instead of saving them again, so no pixel changes. It also handles IPTC blocks and no longer needs Pillow. A host path it cannot make repo-relative, a damaged image, and a photo that depends on its Exif rotation are now named and exit 1; before, they passed as clean. JSON files keep their formatting.
+- `scripts/sanitize-delivery-assets.py` cuts metadata out of JPEG and WebP files instead of saving them again, so no pixel changes. It also handles IPTC blocks and no longer needs Pillow. It names what it cannot clean, leaves that file untouched and exits 1: a host path outside the repo, broken JSON, a damaged image, more data behind the picture, or a photo that depends on its Exif rotation. Before, these passed as clean. JSON files keep their formatting.
 - `scripts/check-sequence-continuity.py` compares each frame with the last readable one. One unreadable frame used to hide later jumps, and two stopped the check with an error.
 - MCP tool `validate_part_spec` answers a list, a text part or a wrong number with an error instead of crashing, and rejects a tolerance, wall or dimension that is not above 0. In a checkout it also runs the production gate's validator. The answer gains `checked_by`.
 - MCP tool `blender_runtime_status` names a `BLENDER_BIN` that it could not use.
-- `scripts/production-gate.py` and `scripts/prepare-for-h3c.py` exit 2 when `BLENDER_BIN` is not a program. Before, they exited 1, the code for a failed part. A gate run that writes no report no longer prints the counts of an earlier one, and `prepare-for-h3c.py` no longer reads the audit of an earlier run.
+- `scripts/production-gate.py`, `scripts/prepare-for-h3c.py` and the boilerplate runner exit 2 when `BLENDER_BIN` is not a program. Before, they exited 1, the code for a failed part. A gate run that writes no report no longer prints the counts of an earlier one, and `prepare-for-h3c.py` no longer reads the audit of an earlier run.
 - The Claude Code, Codex and Factory plugin manifests carry the package version. They said 1.0.0. `scripts/self_check.py` fails when they differ.
 - The README says which of the seven H3C products pass the current gate: two pass, five fail. The landing page no longer carries FAQ markup without a visible FAQ.
 
