@@ -59,9 +59,9 @@ gate did not make it.
    the gate fails. This field is aggregated across parts; it does not require that
    every part ran that check. Use the explicit audit below for per-part recorded coverage.
 
-A field name that only differs from a real one by case, separators, a plural `s` or
-a unit suffix is refused with exit 2 (`min_wall` for `min_wall_mm`), because the check
-behind it would otherwise be skipped. Any other extra field is allowed and listed in
+When a real field is absent and another name differs from it only by case, separators,
+a plural `s` or a unit suffix, the gate exits 2 (`min_wall` for `min_wall_mm`), because
+the check behind it would otherwise be skipped. Any other extra field is allowed and listed in
 `coverage.unchecked[]`. Names starting with `$` are left alone.
 
 The generic schema intentionally supports partial diagnostics and does not require

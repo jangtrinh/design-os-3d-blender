@@ -87,6 +87,13 @@ class TestMisspelledFields(unittest.TestCase):
         self.assertCountEqual(spec_mod.unread_fields(spec_mod.validate(spec)),
                               ["spec.constants", "spec.parts[0].note"])
 
+    def test_hole_fields_on_a_probe_are_listed_not_suggested(self):
+        spec = fs.base()
+        spec["parts"][0]["features"] = [{"id": "bay", "type": "probe", "void_points_mm": [[0, 0, 0]],
+                                         "diameter": 5.0, "depth_mm": 2.0}]
+        self.assertCountEqual(spec_mod.unread_fields(spec_mod.validate(spec)),
+                              ["spec.parts[0].features[0].diameter", "spec.parts[0].features[0].depth_mm"])
+
     def test_near_miss_beside_the_real_field_is_only_listed(self):
         spec = fs.base()
         spec["parts"][0]["min_wall"] = 9.0

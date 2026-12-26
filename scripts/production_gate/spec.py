@@ -160,12 +160,19 @@ def _spellings(name):
     return {"".join(words), "".join(stem).rstrip("s")} - {""}
 
 
-def _known_fields(root, node):
-    """Every field any allowed form of an object may carry."""
+def _known_fields(root, node, value):
+    """Fields of the form this value matches; of every allowed form if it matches none."""
     node = _resolve(root, node)
     known = dict(node.get("properties", {}))
-    for sub in node.get("anyOf", []):
-        known.update(_known_fields(root, sub))
+    forms = node.get("anyOf", [])
+    matching = []
+    for form in forms:
+        errors = []
+        _validate(root, form, value, "", errors)
+        if not errors:
+            matching.append(form)
+    for form in matching or forms:
+        known.update(_known_fields(root, form, value))
     return known
 
 
@@ -176,7 +183,7 @@ def _unknown_fields(root, node, value, path):
     if isinstance(value, list) and node.get("items"):
         for i, item in enumerate(value):
             yield from _unknown_fields(root, node["items"], item, "%s[%d]" % (path, i))
-    known = _known_fields(root, node)
+    known = _known_fields(root, node, value)
     if not isinstance(value, dict) or not known:
         return
     for key, child in value.items():
